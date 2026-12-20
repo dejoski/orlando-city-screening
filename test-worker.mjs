@@ -62,6 +62,15 @@ test('AI visits, call taps and saved estimates retain source and first landing',
  assert.deepEqual([row.landing,row.visits,row.phone_taps,row.saved_forms],['/pool-screen-price-tracker/',1,1,1]);
  await Promise.all(tasks);
 });
+test('directory channel survives the Worker and daily lead report',async()=>{
+ const sample={...data,channel:'Florida Home Network',campaign:'listing',message:'Screen panel estimate from directory'};
+ for(const event of ['visit','phone_click'])assert.ok((await post('events',{...sample,event,placement:'hero'})).ok);
+ const {id}=await (await post('leads',sample)).json();
+ assert.equal(db.prepare('select campaign from leads where id=?').get(id).campaign,'listing');
+ const row=db.prepare('select * from daily where channel=?').get(sample.channel);
+ assert.deepEqual([row.visits,row.phone_taps,row.saved_forms],[1,1,1]);
+ await Promise.all(tasks);
+});
 test('IndexNow submits canonical pages once, confirms key and ignores query strings',async()=>{
  const requests=[],original=global.fetch;
  const manifest=JSON.parse(readFileSync('docs/assets/public-pages.json'));

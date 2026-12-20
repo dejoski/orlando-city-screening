@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const test = require('node:test');
 const script = readFileSync('docs/assets/site.js','utf8');
 
-function fixture(live, response, prefix='', pathname='/', origin='https://example.invalid',referrer='',search='') {
+function fixture(live, response, prefix='', pathname='/', origin='https://example.invalid',referrer='',search='',track=false) {
   const fields = {};
   const values = {website:'',service:'screen-repair',name:'Sample',phone:'4075550132',city:'Orlando',message:'Two roof panels'};
   for(const [key,value] of Object.entries(values)){
@@ -26,10 +26,29 @@ function fixture(live, response, prefix='', pathname='/', origin='https://exampl
     location:{origin,pathname,search,hostname:new URL(origin).hostname},window:{},URLSearchParams,URL,crypto:require('node:crypto').webcrypto,AbortController,setTimeout,clearTimeout,
     fetch:async (url,options)=>{posts.push(JSON.parse(options.body));return {ok:true,json:async()=>response}}
   };
+  if(track)context.window.navigator={};
   runInNewContext(script,context);
   const form=nodes['#lead-form'];
   return {listeners,events:()=>context.window.dataLayer||[],send:()=>form.onsubmit({preventDefault(){}}),form,fields,posts,status:nodes['#status']};
 }
+test('directory visits, phone taps and estimates agree without storing referring URLs',async()=>{
+ for(const [ref,qs,expected] of [
+  ['','?utm_source=floridahomenetwork&utm_medium=referral&utm_campaign=listing','Florida Home Network'],
+  ['https://orlando-city-screening-llc.bestyell.com/private','','BestYell'],
+  ['https://techtools.cz/launchpad-api/private','','TechTools'],
+  ['https://www.theflguide.com/private','','The Florida Guide'],
+  ['https://bestyell.com.example.com/private','','Referral'],
+  ['https://notbestyell.com/private','','Referral'],
+  ['https://sitecity.org/private','?utm_source=mail','Tagged'],
+  ['https://bestyell.com/private','?gclid=private','Paid']
+ ]){
+  const f=fixture(true,{ok:true,id:'qa'},'','/','https://example.invalid',ref,qs,true);
+  f.listeners.phone_click();await f.send();
+  assert.deepEqual(f.posts.map(r=>r.event),['visit','phone_click',undefined]);
+  assert.ok(f.posts.every(p=>p.channel===expected&&p.session===f.posts[0].session));
+  assert.ok(!JSON.stringify(f.posts).includes('private'));
+ }
+});
 test('preview stays local',async()=>{
   const flow=fixture(false);
   await flow.send();assert.equal(flow.posts.length,0);assert.match(flow.status.textContent,/Nothing sent/);

@@ -103,7 +103,17 @@ function attribution(){
      ['Copilot',/^(?:copilot[.]microsoft[.]com|copilot)$/],
      ['Grok',/^(?:(?:www[.])?grok[.]com|grok)$/]
    ].find(([,pattern])=>pattern.test(viaHost));
-   info.channel=paid?'Paid':ai?ai[0]:params.has('utm_source')||params.has('utm_medium')?'Tagged':!ref||ref===location.hostname?'Direct':
+   // Only pass public directory labels to the inbox. Discard paths and query strings.
+   const directory=[
+     ['Florida Home Network','floridahomenetwork.com'],
+     ['BestYell','bestyell.com'],['TechTools','techtools.cz'],
+     ['CityLocal Orlando','citylocalorlando.com'],['Near Me Orlando','nearmeorlando.com'],
+     ['Orlando Mom','orlandomom.com'],['This Is Florida','thisisflorida.us'],
+     ['The Florida Guide','theflguide.com'],['SiteCity','sitecity.org'],
+     ['NoSignupTools','nosignuptools.com'],['FreeNoSignup','freenosignup.com'],
+     ['IgnLab','launch.ignlab.net'],['Zearches','zearches.com'],['SchemaFinder','schemafinder.com']
+   ].find(([,host])=>viaHost===host||viaHost.endsWith('.'+host)||(tag==='floridahomenetwork'&&host==='floridahomenetwork.com'));
+   info.channel=paid?'Paid':ai?ai[0]:directory?directory[0]:params.has('utm_source')||params.has('utm_medium')?'Tagged':!ref||ref===location.hostname?'Direct':
      google?'Google organic':
      /(^|\.)(bing|duckduckgo|yahoo|ecosia)\.(com|org)$/.test(ref)?'Other search':
      /(^|\.)(instagram|facebook|tiktok|pinterest)\.com$/.test(ref)?'Social':'Referral';

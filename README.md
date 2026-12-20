@@ -50,7 +50,13 @@ The public tracker is /pool-screen-price-tracker/. Append one dated object to pr
 
 Run python3 -B build.py, python3 -B verify.py and node --test test-form.cjs test-prices.cjs test-worker.mjs before releasing. Keep docs/assets/orlando-panel-prices.csv in the deployed asset manifest. Deploy the worker with its existing restricted email binding, D1 database, owner and salt. Confirm /projects/, /pool-screen-price-tracker/, CSV, sitemap and public service pages. Never use the old numbered page total as an acceptance threshold.
 
-The two albums are on BuildZoom under Orlando City Screening LLC. Link to the original gallery until reproduction rights are established. The Google Maps place ID matches the number and company name. Directory review counts differ, so avoid hardcoding review totals. Home Services Partners and Winter Garden Top Rated point to a .com. Confirm ownership and preferred canonical site with the client before requesting listing changes. No listing has been claimed.
+The two albums are on BuildZoom under Orlando City Screening LLC. Link to the original gallery until reproduction rights are established. The Google Maps place ID matches the number and company name. Directory review counts differ, so avoid hardcoding review totals. Home Services Partners and Winter Garden Top Rated point to a .com. Confirm ownership and preferred canonical site with the client before requesting listing changes.
+
+### Directory referrals
+
+On 2026-12-20, [Florida Home Network](https://floridahomenetwork.com/pro/orlando-city-screening-llc-orlando/) and [BestYell](https://orlando-city-screening-llc.bestyell.com/) marked their new listings claimed after domain email verification. [TechTools](https://techtools.cz/launchpad-api/listing/24620-orlando-pool-screen-price-tracker) links to the tracker. Check for an existing entry before submitting anywhere. Keep management URLs and verification codes private.
+
+The inbox groups visits, tap events and saved estimates by a fixed list of directory names. A recognized source tag takes precedence over a host, and paid clicks take precedence over either. A source is directional evidence only. Browsers can drop a referrer, and campaign tags can be copied. A directory in the allowlist is not evidence of a published link. Verify a public link before counting the referring domain.
 
 ## Discovery and lead attribution
 
