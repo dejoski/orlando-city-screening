@@ -1,0 +1,72 @@
+// Node-only integration check of the form controller. No network calls.
+const { readFileSync } = require('node:fs');
+const { runInNewContext } = require('node:vm');
+const assert = require('node:assert/strict');
+const test = require('node:test');
+const script = readFileSync('docs/assets/site.js','utf8');
+
+function fixture(live, response) {
+  const fields = {};
+  const values = {website:'',service:'screen-repair',name:'Sample',phone:'4075550132',city:'Orlando',message:'Two roof panels'};
+  for(const [key,value] of Object.entries(values)){
+    fields[key] = {value,setCustomValidity(msg){this.error=msg},reportValidity(){}};
+  }
+  const option={textContent:'Pool screen repair'};
+  Object.assign(fields.service,{selectedOptions:[option],querySelector:()=>option});
+  const submit={disabled:true};
+  const node=()=>({dataset:{},focus(){}});
+  const nodes={'#lead-form':{dataset:{origin:'https://example.invalid',endpoint:live?'https://example.invalid/leads':''},
+    elements:{namedItem:name=>fields[name]},querySelector:()=>submit,reset(){this.cleared=true}}};
+  const posts=[];
+  const listeners={};
+  nodes['#lead-form'].addEventListener=(key,fn)=>{listeners[key]=fn};
+  const phone={dataset:{placement:'hero'},addEventListener(key,fn){listeners['phone_'+key]=fn}};
+  const context={
+    document:{querySelector:key=>nodes[key]??=node(),querySelectorAll:s=>s==='a.call'?[phone]:[],addEventListener(){},body:{dataset:{route:'/screen-repair/'}}},
+    location:{origin:'https://example.invalid',search:''},window:{},URLSearchParams,AbortController,setTimeout,clearTimeout,
+    fetch:async (url,options)=>{posts.push(JSON.parse(options.body));return {ok:true,json:async()=>response}}
+  };
+  runInNewContext(script,context);
+  const form=nodes['#lead-form'];
+  return {listeners,events:()=>context.window.dataLayer||[],send:()=>form.onsubmit({preventDefault(){}}),form,fields,posts,status:nodes['#status']};
+}
+test('preview stays local',async()=>{
+  const flow=fixture(false);
+  await flow.send();assert.equal(flow.posts.length,0);assert.match(flow.status.textContent,/Nothing sent/);
+});
+test('city required and honeypot blocks automated posts',async()=>{
+  const flow=fixture(true);
+  flow.fields.city.value='   ';await flow.send();assert.ok(flow.fields.city.error);
+  flow.fields.city.value='Orlando';flow.fields.website.value='bot';await flow.send();
+  assert.equal(flow.posts.length,0);
+});
+test('one request for concurrent clicks, notes survive, receipt required',async()=>{
+  const flow=fixture(true,{ok:true,id:'mock-1'});
+  await Promise.all([flow.send(),flow.send()]);
+  assert.equal(flow.posts.length,1);assert.equal(flow.posts[0].message,'Two roof panels');
+  assert.equal(flow.posts[0].city,'Orlando');assert.match(flow.status.textContent,/mock-1/);
+  assert.equal(flow.form.cleared,true);
+  const failed=fixture(true,{ok:true});await failed.send();assert.ok(!failed.form.cleared);
+  assert.match(failed.status.textContent,/couldn’t confirm/);
+});
+test('preview separates intent from saved requests and keeps user input out of events',async()=>{
+  const flow=fixture(false);
+  flow.listeners.phone_click();
+  flow.listeners.input();
+  await flow.send();
+  const events=JSON.parse(JSON.stringify(flow.events()));
+  assert.deepEqual(events,[
+    {event:'phone_click',placement:'hero',page:'/screen-repair/'},
+    {event:'estimate_start',placement:'form',page:'/screen-repair/'}
+  ]);
+});
+test('only confirmed receipts count as saved requests',async()=>{
+  const failed=fixture(true,{ok:true});
+  await failed.send();
+  assert.equal(failed.events().length,0);
+  const saved=fixture(true,{ok:true,id:'receipt-1'});
+  await saved.send();
+  assert.deepEqual(JSON.parse(JSON.stringify(saved.events())),[
+    {event:'estimate_saved',placement:'estimate',page:'/screen-repair/'}
+  ]);
+});
