@@ -1,7 +1,7 @@
 const root='https://orlandocityscreening.top';
 const services=['Help me decide','Pool screen repair','Pool cage rescreening','Patio & porch screening','New pool enclosures','Lanai screening','Storm damage screen repair'];
 const routes=['/','/pool-screen-price-tracker/','/projects/','/pool-enclosures/','/screen-repair/','/rescreening/','/storm-damage-screen-repair/','/patio-porch-screening/','/lanai-screening/','/pool-screen-cost/','/screen-mesh/','/repair-or-rescreen/','/enclosure-planning/'];
-const channels=['Google organic','Other search','Direct','Paid','Referral','Social','Tagged','Unknown'];
+const channels=['ChatGPT','Claude','Perplexity','Gemini','Copilot','Grok','Google organic','Other search','Direct','Paid','Referral','Social','Tagged','Unknown'];
 const json=(data,status=200,extra={})=>Response.json(data,{status,headers:{'cache-control':'private, no-store','x-robots-tag':'noindex','X-Content-Type-Options':'nosniff',...extra}});
 const fail=(status=400)=>json({ok:false},status);
 const token=()=>crypto.randomUUID().replaceAll('-','');
@@ -122,6 +122,36 @@ async function api(r,env,path,ctx){
  if(Math.random()<0.02)ctx.waitUntil(env.DB.batch([stmt(env,'DELETE FROM quota WHERE expires<?',now()),stmt(env,'DELETE FROM auth WHERE expires<?',now()),stmt(env,'DELETE FROM events WHERE created<? AND NOT EXISTS(SELECT 1 FROM calls WHERE calls.event_id=events.id)',now()-86400*400)]));
  return json({ok:true});
 }
+// IndexNow receives only canonical paths compiled into this site, never request data.
+const publicKey='1647f3b0d713d1f03c52b9dfd6ed54f8';
+let checked=false;
+async function notifyIndex(env){
+ if(checked)return;
+ const manifests=await env.ASSETS.fetch(new Request(root+'/assets/public-pages.json'));
+ if(!manifests.ok)return;
+ const current=await manifests.json();
+ if(!routes.every(path=>/^[0-9a-f]{64}$/.test(current[path])))return;
+ const state=await stmt(env,'SELECT * FROM discovery WHERE id=1').first();
+ const previous=JSON.parse(state?.accepted||'{}');
+ const urlList=routes.filter(path=>current[path]!==previous[path]).map(path=>root+path);
+ if(!urlList.length){checked=true;return}
+ const time=now();
+ const lock=await stmt(env,`INSERT INTO discovery(id,attempted,status,submitted) VALUES(1,?,0,?)
+    ON CONFLICT(id) DO UPDATE SET attempted=excluded.attempted,status=0,submitted=excluded.submitted
+    WHERE discovery.attempted=? AND (discovery.status IN (200,202) OR discovery.attempted < ?)
+    RETURNING attempted`,time,urlList.length,state?.attempted??-1,time-3600).first();
+ if(!lock)return;
+ let status=0;
+ try{
+  const res=await fetch('https://api.indexnow.org/indexnow',{method:'POST',headers:{'Content-Type':'application/json; charset=utf-8'},
+    body:JSON.stringify({host:new URL(root).hostname,key:publicKey,urlList})});
+  status=res.status;
+ }catch{}
+ const ok=status===200||status===202;
+ await stmt(env,'UPDATE discovery SET accepted=?,status=? WHERE id=1 AND attempted=?',
+  ok?JSON.stringify(current):(state?.accepted||'{}'),status,time).run();
+ checked=ok;
+}
 export default {
  async fetch(r,env,ctx){
   const u=new URL(r.url),path=u.pathname;
@@ -132,6 +162,9 @@ export default {
    const route=(match[2]||'/').replace(/index\.html$/,'').replace(/\/?$/,'/');
    if(routes.includes(route)){u.searchParams.set('area',match[1]);return Response.redirect(root+route+u.search,301)}
   }
+  if(path==='/'+publicKey+'.txt'&&['GET','HEAD'].includes(r.method))
+   return new Response(r.method==='HEAD'?null:publicKey,{headers:{'Content-Type':'text/plain; charset=utf-8','X-Robots-Tag':'noindex'}});
+  if(r.method==='GET'&&path==='/sitemap.xml'&&!u.search)ctx.waitUntil(notifyIndex(env).catch(()=>{}));
   return env.ASSETS.fetch(r);
  }
 };

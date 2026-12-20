@@ -51,3 +51,13 @@ The public tracker is /pool-screen-price-tracker/. Append one dated object to pr
 Run python3 -B build.py, python3 -B verify.py and node --test test-form.cjs test-prices.cjs test-worker.mjs before releasing. Keep docs/assets/orlando-panel-prices.csv in the deployed asset manifest. Deploy the worker with its existing restricted email binding, D1 database, owner and salt. Confirm /projects/, /pool-screen-price-tracker/, CSV, sitemap and public service pages. Never use the old numbered page total as an acceptance threshold.
 
 The two albums are on BuildZoom under Orlando City Screening LLC. Link to the original gallery until reproduction rights are established. The Google Maps place ID matches the number and company name. Directory review counts differ, so avoid hardcoding review totals. Home Services Partners and Winter Garden Top Rated point to a .com. Confirm ownership and preferred canonical site with the client before requesting listing changes. No listing has been claimed.
+
+## Discovery and lead attribution
+
+[Live price comparison](https://orlandocityscreening.top/pool-screen-price-tracker/) · [Public price observations](https://orlandocityscreening.top/assets/orlando-panel-prices.csv) · [Project references](https://orlandocityscreening.top/projects/)
+
+Apply the additive discovery table in schema.sql before upgrading the Worker. The build computes content hashes for public HTML. A GET of /sitemap.xml after publishing triggers a background IndexNow notification for changed canonical pages only. Recheck with SELECT attempted,status,submitted FROM discovery. Status 200 or 202 means received or queued. Neither confirms indexing. A failed request retries on a sitemap visit after one hour. The public key file is served by the Worker. Update the routes list with any new public page.
+
+The private inbox groups recognized ChatGPT, Claude, Perplexity, Gemini, Copilot and Grok referrers and source tags by first landing page. Paid clicks take priority. Referrer paths and prompt text are discarded. Google AI features cannot be isolated from normal search here. A referral cannot establish that an answer recommended the business. Phone taps need manual confirmation. Exclude QA traffic with utm_campaign=deployment-qa.
+
+For each monthly review record the exact date, engine and unbranded prompts for Orlando panel repair, cost with a visit minimum, and full rescreening. Record the company mention, cited URL, recommendation, and factual errors separately. Preserve a zero when no source matches. Compare recognized leads by source and landing page in the inbox with the preceding period.

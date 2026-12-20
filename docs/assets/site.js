@@ -92,7 +92,18 @@ function attribution(){
    Object.assign(info,{channel:old.channel,landing:old.landing,session:old.session,campaign:old.campaign});
   }else{
    info.session=crypto.randomUUID();info.campaign=campaign;
-   info.channel=paid?'Paid':params.has('utm_source')||params.has('utm_medium')?'Tagged':!ref||ref===location.hostname?'Direct':
+   // Classify only recognizable traffic. Never infer AI Overviews from Google Search.
+   const tag=(params.get('utm_source')||'').trim().toLowerCase();
+   const viaHost=tag||ref;
+   const ai=[
+     ['ChatGPT',/^(?:(?:www[.])?chatgpt[.]com|chat[.]openai[.]com|chatgpt)$/],
+     ['Perplexity',/^(?:(?:www[.])?perplexity[.]ai|perplexity)$/],
+     ['Claude',/^(?:(?:www[.])?claude[.]ai|claude)$/],
+     ['Gemini',/^(?:gemini[.]google[.]com|gemini)$/],
+     ['Copilot',/^(?:copilot[.]microsoft[.]com|copilot)$/],
+     ['Grok',/^(?:(?:www[.])?grok[.]com|grok)$/]
+   ].find(([,pattern])=>pattern.test(viaHost));
+   info.channel=paid?'Paid':ai?ai[0]:params.has('utm_source')||params.has('utm_medium')?'Tagged':!ref||ref===location.hostname?'Direct':
      google?'Google organic':
      /(^|\.)(bing|duckduckgo|yahoo|ecosia)\.(com|org)$/.test(ref)?'Other search':
      /(^|\.)(instagram|facebook|tiktok|pinterest)\.com$/.test(ref)?'Social':'Referral';

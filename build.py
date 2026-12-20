@@ -155,7 +155,7 @@ def render(key=''):
         if key in guides:
             business={'@context':'https://schema.org','@type':'CollectionPage' if key=='projects' else 'WebPage','name':subject,'url':BASE_URL+path,'publisher':business}
             if key==SLUG:
-                business['mainEntity']={'@type':'Dataset','name':'Orlando pool screen repair panel prices','description':metadata[key][1],'url':BASE_URL+path,'dateModified':latest['date'],'temporalCoverage':history[0]['date']+'/'+latest['date'],'spatialCoverage':'Central Florida','creator':{'@type':'Organization','name':'Orlando City Screening website'},'citation':[r['url'] for r in latest['rates']],'distribution':{'@type':'DataDownload','encodingFormat':'text/csv','contentUrl':BASE_URL+'/assets/orlando-panel-prices.csv'}}
+                business['mainEntity']={'@type':'Dataset','name':'Orlando pool screen repair panel prices','description':metadata[key][1],'url':BASE_URL+path,'datePublished':history[0]['date'],'variableMeasured':['Lower panel rate (USD)','Side panel rate (USD)','Roof panel rate (USD)','Visit minimum (USD)'],'measurementTechnique':'Public price schedules checked by date. Apply each provider’s eligible minimum once per visit.','dateModified':latest['date'],'temporalCoverage':history[0]['date']+'/'+latest['date'],'spatialCoverage':'Central Florida','creator':{'@type':'Organization','name':'Orlando City Screening website'},'citation':[r['url'] for r in latest['rates']],'distribution':{'@type':'DataDownload','encodingFormat':'text/csv','contentUrl':BASE_URL+'/assets/orlando-panel-prices.csv'}}
             if key=='projects':business['citation']=[GALLERY,BZ]
         elif key:
             business={'@context':'https://schema.org','@type':'Service','serviceType':subject,'areaServed':'Orlando, FL','url':BASE_URL+path,'provider':business}
@@ -184,7 +184,7 @@ def render(key=''):
 <title>{title}</title><meta name="description" content="{desc}">{canonical}
 <link rel="icon" type="image/svg+xml" href="@/assets/mark.svg">
 <link rel="preload" href="@/assets/700.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="@/assets/site.css?v=5"><script defer src="@/assets/site.js?v=4"></script>{addon}
+<link rel="stylesheet" href="@/assets/site.css?v=5"><script defer src="@/assets/site.js?v=5"></script>{addon}
 <meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:type" content="website">
 <meta property="og:url" content="{BASE_URL}{path}"><meta property="og:image" content="{BASE_URL}/assets/{guides[key][1] if key in guides else services[key][1] if key else 'pool'}.webp">
 <script type="application/ld+json">{json.dumps(business)}</script></head>
@@ -207,4 +207,7 @@ if __name__=='__main__':
     sm='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     sm+=''.join(f'<url><loc>{xml(BASE_URL+u)}</loc></url>\n' for u in urls)+'</urlset>\n'
     (DOCS/'sitemap.xml').write_text(sm)
+    import hashlib
+    manifest={u:hashlib.sha256((DOCS/u.lstrip('/')/'index.html').read_bytes()).hexdigest() for u in urls}
+    (DOCS/'assets'/'public-pages.json').write_text(json.dumps(manifest,sort_keys=True))
     (DOCS/'robots.txt').write_text('User-agent: *\nAllow: /\n'+(f'Sitemap: {BASE_URL}/sitemap.xml\n' if ORIGIN else ''))

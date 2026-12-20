@@ -53,3 +53,31 @@ test('new landing pages retain organic attribution in the private report data',a
  }
  await Promise.all(tasks);
 });
+test('AI visits, call taps and saved estimates retain source and first landing',async()=>{
+ const sample={...data,channel:'ChatGPT',landing:'/pool-screen-price-tracker/',message:'Price comparison'};
+ for(const event of ['visit','phone_click'])assert.ok((await post('events',{...sample,event,placement:'hero'})).ok);
+ const {id}=await (await post('leads',sample)).json();
+ assert.equal(db.prepare('select channel from leads where id=?').get(id).channel,'ChatGPT');
+ const row=db.prepare("select * from daily where channel='ChatGPT'").get();
+ assert.deepEqual([row.landing,row.visits,row.phone_taps,row.saved_forms],['/pool-screen-price-tracker/',1,1,1]);
+ await Promise.all(tasks);
+});
+test('IndexNow submits canonical pages once, confirms key and ignores query strings',async()=>{
+ const requests=[],original=global.fetch;
+ const manifest=JSON.parse(readFileSync('docs/assets/public-pages.json'));
+ const hosted={...env,ASSETS:{fetch:async req=>req.url.endsWith('public-pages.json')?Response.json({...manifest,'/inbox/':'bad'}):new Response('ok')}};
+ const get=async path=>{const r=await worker.fetch(new Request(host+path),hosted,ctx);await Promise.all(tasks);return r};
+ try{
+  global.fetch=async (url,options)=>{assert.equal(url,'https://api.indexnow.org/indexnow');requests.push(JSON.parse(options.body));return new Response('',{status:requests.length===1?429:202})};
+  await get('/sitemap.xml?private');assert.equal(requests.length,0);
+  await get('/sitemap.xml');await get('/sitemap.xml');assert.equal(requests.length,1);
+  assert.equal(db.prepare('select status from discovery').get().status,429);
+  db.exec("update discovery set attempted=0,accepted='"+JSON.stringify({'/':manifest['/']})+"'");
+  await get('/sitemap.xml');await get('/sitemap.xml');
+  assert.equal(requests.length,2);assert.equal(requests[1].urlList.length,12);
+  const {key,urlList}=requests[0];
+  assert.equal(await (await get('/'+key+'.txt')).text(),key);
+  assert.deepEqual(urlList.sort(),Object.keys(manifest).map(p=>host+p).sort());
+  assert.equal(db.prepare('select status from discovery').get().status,202);
+ }finally{global.fetch=original}
+});

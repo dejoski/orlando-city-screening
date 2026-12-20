@@ -82,7 +82,9 @@ def tracker():
     <noscript>One side and one roof are shown. Enable JavaScript to change counts or use the table below.</noscript>
     <div class="more"><a href="#sources">Published rates</a><a href="#history">Price history</a><a download href="@/assets/orlando-panel-prices.csv">Download CSV</a><a href="@/pool-screen-cost/">Full rescreen calculator</a></div></section>
     <section class="wrap pad guide insight" id="sources"><div class="kicker">Source check · {day(latest)}</div>
-    <h2>What’s included in a panel price?</h2>
+    <h2 id="visit-cost">How much does a pool screen repair visit cost in Orlando?</h2>
+    <p>On {day(latest)}, one standard side panel worked out to <strong>{range_for([0,1,0])}</strong>, one roof panel to <strong>{range_for([0,0,1])}</strong>, and both on one visit to <strong>{range_for([0,1,1])}</strong>. These examples apply the visit minimums from the {len(rows)} Central Florida price lists below. Actual quotes can vary by mesh, height and access. Orlando City Screening quotes each job separately.</p>
+    <h3>What’s included in a panel price?</h3>
     {rate_table()}<ul class="rate-notes">{notes}</ul>
     <div class="pair"><div><h3>Why one extra panel can cost less</h3><p>Suppose a side costs $50, a roof costs $80 and the visit minimum is $95. Booked separately, the visits would total $190. Together, the $130 subtotal clears the minimum, saving $60.</p></div>
     <div><h3>Check the mesh before comparing</h3><p>For two panels, a $10–$20 per-panel fine-mesh upgrade adds $20–$40 to the materials and labor subtotal. This separate example uses <a href="https://ascreenrepairinc.com/how-much-does-pool-screen-repair-cost-in-florida-2026/">A Screen Repair’s 2026 guide</a>. Ask whether your minimum applies before or after upgrades.</p><p><a href="@/screen-mesh/">Compare standard and fine mesh</a></p></div></div></section>
