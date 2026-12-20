@@ -36,6 +36,7 @@ test('directory visits, phone taps and estimates agree without storing referring
   ['','?utm_source=floridahomenetwork&utm_medium=referral&utm_campaign=listing','Florida Home Network'],
   ['https://orlando-city-screening-llc.bestyell.com/private','','BestYell'],
   ['https://techtools.cz/launchpad-api/private','','TechTools'],
+  ['https://trusoro.com/b/private','','Trusoro'],
   ['https://www.theflguide.com/private','','The Florida Guide'],
   ['https://bestyell.com.example.com/private','','Referral'],
   ['https://notbestyell.com/private','','Referral'],
