@@ -53,7 +53,7 @@ paths={'phone':'M22 16.9v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-17.7-17.7A2 2 0 0 1 
 'doc':'M9 5H5V22H19V5H15M9 3H15V7H9ZM8 12H16M8 16H13'}
 def icon(k):
     return f'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{paths[k]}"/></svg>'
-mark='''<svg viewBox="0 0 66 54" width="62" height="51" aria-hidden="true"><circle cx="43" cy="16" r="12" fill="#ffc543"/><g stroke="currentColor" stroke-width="3.2" fill="none" stroke-linejoin="round"><path d="M3 43V19L23 5 63 17V43M3 19H43L63 17M23 5 43 19V42M23 19V41M3 31H43L63 29M53 18V41"/><path d="M2 44Q10 40 18 44T34 44T50 44T65 44M2 51Q10 47 18 51T34 51T50 51T65 51"/></g></svg>'''
+mark='''<svg viewBox="0 0 66 54" width="62" height="51" aria-hidden="true"><circle cx="43" cy="16" r="12" fill="#60e1e7"/><g stroke="currentColor" stroke-width="3.2" fill="none" stroke-linejoin="round"><path d="M3 43V19L23 5 63 17V43M3 19H43L63 17M23 5 43 19V42M23 19V41M3 31H43L63 29M53 18V41"/><path stroke="#008695" d="M2 44Q10 40 18 44T34 44T50 44T65 44M2 51Q10 47 18 51T34 51T50 51T65 51"/></g></svg>'''
 brand=f'<a class="brand" href="@/" aria-label="Orlando City Screening home">{mark}<span>Orlando City<small>SCREENING</small></span></a>'
 def call(where,label=PHONE):
     return f'<a class="call" aria-label="Call Orlando City Screening at {PHONE}" data-placement="{where}" href="{TEL}">{icon("phone")}{label}</a>'
@@ -63,7 +63,7 @@ def header():
     return f'''<a class="skip" href="#main">Skip to content</a><header><div class="wrap bar">{brand}
     <nav id="menu" aria-label="Primary"><details class="dropdown"><summary>Services {icon('down')}</summary><div>{service_links()}<a href="@/#services">All services</a></div></details>
     <a href="#planner">Project planner</a><a href="#faq">FAQs</a></nav>
-    {call('header')}<a class="btn wine headquote" href="#estimate">Free estimate</a>
+    {call('header')}<a class="btn primary headquote" href="#estimate">Free estimate</a>
     <button id="toggle" aria-expanded="false" aria-controls="menu" aria-label="Menu">{icon("menu")}{icon("close")}</button></div></header>'''
 def hero(key):
     if key:
@@ -79,7 +79,7 @@ def hero(key):
     controls=''.join(f'<button aria-pressed="{str(i==0).lower()}" aria-label="Show {esc(photos[p])}" data-image="@/assets/{p}.webp"><img src="@/assets/{p}-small.webp" alt=""></button>' for i,p in enumerate(order))
     return f'''<section class="hero {'sub' if key else ''}"><img id="scene" fetchpriority="high" src="@/assets/{current}.webp" alt="{photos[current]}"><div class="wrap stage">
     <div class="intro"><div class="eyebrow">{tag}</div><h1>{heading}</h1><p>{esc(summary)}</p>
-    <div class="actions"><a class="btn gold" href="#estimate">Get a free estimate</a>{call('hero')}</div></div>
+    <div class="actions"><a class="btn bright" href="#estimate">Get a free estimate</a>{call('hero')}</div></div>
     <div class="gallery" role="group" aria-label="Screening examples">{controls}</div></div></section>'''
 def cards():
     links=''.join(f'''<a class="tile" href="@/{k}/"><div><img loading="lazy" alt="" src="@/assets/{services[k][1]}-card.webp"></div>
@@ -106,7 +106,7 @@ def faq():
 def estimate(key):
     options=''.join(f'<option value="{k}" {"selected" if k==key else ""}>{esc(v[0])}</option>' for k,v in services.items())
     return f'''<section id="estimate"><div class="wrap pad pair"><div><div class="kicker">Free estimates</div><h2>Tell us about<br>your project.</h2>
-    <p>Prefer to talk it through? Call Orlando City Screening directly.</p>{call('estimate')}</div>
+    <p>Prefer to talk it through? Call us directly.</p>{call('estimate')}</div>
     <form id="lead-form" method="post" data-endpoint="{esc(LEADS)}" data-origin="{esc(ORIGIN)}">
     <label>Service<select name="service"><option value="">Help me decide</option>{options}</select></label>
     <div class="row"><label>Your name<input name="name" autocomplete="name" required minlength="2" maxlength="90"></label><label>Phone number<input name="phone" type="tel" autocomplete="tel" required maxlength="24"></label></div>
@@ -114,7 +114,7 @@ def estimate(key):
     <label>Project details <span>(optional)</span><textarea name="message" rows="3" maxlength="900" placeholder="For example, two torn roof panels above the pool"></textarea></label>
     <input type="text" hidden tabindex="-1" name="website" autocomplete="off">
     <p class="fine">{'By requesting a callback, you agree to be contacted about this project.' if LEADS else 'Preview only. Review your request here without sending any details.'}</p>
-    <button class="btn gold" type="submit" disabled>{'Request a callback' if LEADS else 'Review my request'}</button><p id="status" role="status" tabindex="-1"></p><noscript>Please call for an estimate.</noscript>
+    <button class="btn primary" type="submit" disabled>{'Request a callback' if LEADS else 'Review my request'}</button><p id="status" role="status" tabindex="-1"></p><noscript>Please call for an estimate.</noscript>
     </form></div></section>'''
 def footer():
     return f'''<footer class="wrap">{brand}<div><a href="@/#services">Services</a><a href="#planner">Project planner</a><a href="#faq">FAQs</a></div>{call('footer')}
@@ -134,7 +134,7 @@ def render(key=''):
     if ORIGIN: business['url']=ORIGIN+'/'
     body=guide(key) if key else cards()
     write(path, f'''<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff">
 <title>{title}</title><meta name="description" content="{desc}">{canonical}
 <link rel="icon" type="image/svg+xml" href="@/assets/mark.svg">
 <link rel="preload" href="@/assets/700.woff" as="font" type="font/woff" crossorigin>
@@ -143,7 +143,7 @@ def render(key=''):
 <body data-route="{path}">{header()}<main id="main">{hero(key)}{body}{planner()}{faq()}{estimate(key)}</main>{footer()}</body></html>''')
 if __name__=='__main__':
     (DOCS/'assets').mkdir(parents=True,exist_ok=True)
-    (DOCS/'assets/mark.svg').write_text(mark.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" color="#831636" '))
+    (DOCS/'assets/mark.svg').write_text(mark.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" color="#0a2c42" '))
     render()
     for key in services: render(key)
     # Keep old shared links working without publishing 70 almost identical city pages.
