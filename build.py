@@ -1,5 +1,5 @@
 import os, json, html
-OUT=os.path.expanduser('~/workspace/orlando-city-screening/site')
+OUT=os.path.expanduser('~/workspace/orlando-city-screening/docs')
 PHONE='(407) 766-0202'; TEL='tel:+14077660202'
 CITIES=[('Orlando','32837','Hunter\'s Creek, Lake Nona corridor and Dr. Phillips pool homes'),
 ('Kissimmee','34744','Buenaventura Lakes, Poinciana and vacation-rental pool decks'),
