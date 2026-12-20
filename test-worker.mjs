@@ -45,3 +45,11 @@ test('Canonical host and old city redirects preserve attribution',async()=>{
  for(const [url,end] of [['https://www.orlandocityscreening.top/rescreening/','/rescreening/'],[host+'/locations/kissimmee/screen-repair/?utm_source=search','/screen-repair/?utm_source=search&area=kissimmee']]){
  const r=await worker.fetch(new Request(url),env,ctx);assert.equal(r.headers.get('location'),host+end)}
 });
+test('new landing pages retain organic attribution in the private report data',async()=>{
+ for(const landing of ['/projects/','/pool-screen-price-tracker/']){
+  const id=(await (await post('leads',{...data,landing,page:landing,message:'Test landing '+landing})).json()).id;
+  const row=db.prepare('SELECT landing,page,channel FROM leads WHERE id=?').get(id);
+  assert.equal(row.landing,landing);assert.equal(row.page,landing);assert.equal(row.channel,'Google organic');
+ }
+ await Promise.all(tasks);
+});

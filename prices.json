@@ -1,0 +1,10 @@
+[
+  {
+    "date": "2026-12-20",
+    "rates": [
+      {"name":"Affordable Screen Guy","url":"https://affordablescreenguy.com/","lower":40,"side":50,"roof":80,"minimum":95,"minimumThrough":null,"from":false,"note":"The price list does not specify mesh grade."},
+      {"name":"FullScreenFix","url":"https://fullscreenfix.com/pool-screen-repair-orlando-guide","lower":50,"side":65,"roof":85,"minimum":160,"minimumThrough":2,"from":true,"note":"Starting rates. The published minimum covers jobs of one or two panels. Upper wall panels are a separate category."},
+      {"name":"Southern Construction","url":"https://www.southernconstructionpools.com/guides/pool-cage-rescreen-cost/","lower":145,"side":165,"roof":195,"minimum":0,"minimumThrough":null,"from":false,"note":"Includes Phifer 18 × 14 mesh. No panel repair minimum."}
+    ]
+  }
+]

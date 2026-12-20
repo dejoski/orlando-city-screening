@@ -53,8 +53,8 @@ for page in pages:
         assert f'rel="canonical" href="{BASE_URL}{route}"' in text
         assert f'data-origin="{ORIGIN}" data-prefix="{PREFIX}"' in text
         assert 'Review my request' not in text and LEADS
-    assert text.count('href="tel:+14077660202"') == 4
-    assert len(re.findall(r'data-image="',text))==4
+    assert text.count('href="tel:+14077660202"') == (3 if page.parent.name in ('projects','pool-screen-price-tracker') else 4)
+    assert len(re.findall(r'data-image="',text))==(0 if page.parent.name in ('projects','pool-screen-price-tracker') else 4)
     assert set(re.findall(r'data-pick="([^"]+)"',text))==set(services)
 for page,anchor in links: assert anchor in ids[page],(page,anchor)
 sitemap=ElementTree.parse(DOCS/'sitemap.xml').getroot()
@@ -75,3 +75,16 @@ for key in metadata:
         assert content['url']==BASE_URL+'/'+key+'/'
         assert trail['@type']=='BreadcrumbList' and trail['itemListElement'][-1]['item']==content['url']
 print('PASS · unique descriptions, service and guide markup, single repair list')
+from tracker import SLUG, history, price
+import csv
+with (DOCS/'assets/orlando-panel-prices.csv').open() as f:
+    data=list(csv.DictReader(f))
+assert len(data)==sum(len(s['rates']) for s in history)
+for s in history:
+    for r in s['rates']:
+        row=next(x for x in data if x['observed']==s['date'] and x['provider']==r['name'])
+        assert int(row['side_plus_roof_usd'])==price(r,[0,1,1])
+        assert row['source']==r['url']
+assert all(f'/{k}/' in (DOCS.parent/'worker.mjs').read_text() for k in [*services,*guides])
+assert json.loads(re.search('<script type="application/json" id="observations">(.*?)</script>',(DOCS/SLUG/'index.html').read_text())[1])==history
+print('PASS · every price observation matches the published CSV and the calculator')

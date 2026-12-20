@@ -1,14 +1,17 @@
 """Public records, dated price comparisons and project-specific guidance."""
 from html import escape
+from tracker import repair_summary, MAPS
 
 SUNBIZ = 'https://search.sunbiz.org/Inquiry/CorporationSearch/SearchResultDetail?aggregateId=flal-l15000181778-5fae44b4-f60e-44bc-9338-b1dfb8f47750&directionType=Initial&inquirytype=EntityName&listNameOrder=ORLANDOCITYPASTA+L110000617550&searchNameOrder=ORLANDOCITYSCREENING+L150001817780&searchTerm=Orlando+City+Pasta%2C+LLC'
 PROFILE = 'https://www.bbb.org/us/fl/orlando/profile/screen-repair/orlando-city-screening-llc-0733-90573402'
 CITY = 'https://www.orlando.gov/Building-Development/Permits-Inspections/Get-a-Permit/Permitting-Checklists/Residential-Swimming-Pool-and-Spa-Checklist'
 COUNTY = 'https://www.ocfl.net/Portals/0/Library/Emergency-Safety/docs/Is-Permit-Required%20CERT.pdf'
 RATE_A = 'https://fullscreenfix.com/pool-screen-repair-orlando-guide'
-RATE_B = 'https://www.southernconstructionpools.com/guides/pool-cage-rescreen-cost/'
+
 
 metadata = {
+ 'pool-screen-price-tracker':('Pool Screen Repair Prices in Orlando | Panel Price Tracker','Compare three Central Florida price lists by panel type and visit minimum. Build a repair list, check price history or download the data free.'),
+ 'projects':('Orlando City Screening | Project Photos & Reviews','Explore 42 photos across two linked albums showing a full pool cage rescreen, fastener replacement and a covered porch rebuild. Read customer feedback.'),
  'pool-enclosures':('New Pool Enclosures Orlando, FL | Design & Estimates','Plan a screened pool enclosure in Orlando. Compare deck layouts, door placement and permit questions before requesting a free estimate.'),
  '':('Orlando City Screening | Pool, Patio & Porch Screens','Request a free Orlando estimate for a torn pool screen, a full cage rescreen or a new screened porch. Compare panel costs or call (407) 766-0202.'),
  'screen-repair':('Pool Screen Repair Orlando, FL | Roof & Side Panels','One torn pool screen? Compare Orlando wall and roof panel prices, check minimum charges and request a free repair estimate.'),
@@ -25,16 +28,6 @@ metadata = {
 def block(label,title,body,second,anchor=''):
     return f'<section class="wrap pad pair guide insight" id="{anchor or "project-notes"}"><div><div class="kicker">{label}</div><h2>{title}</h2>{body}</div><div>{second}</div></section>'
 
-def panel_comparison():
-    return f"""<section class="wrap pad guide insight" id="panel-cost">
-    <div class="kicker">Orlando repair costs</div><h2>How much does one pool screen panel cost?</h2>
-    <div class="pair rates"><div><p>For one standard side panel, two Central Florida price lists work out to $160 and $165 once the visit minimum is applied. For two panels the same lists give very different totals. Check the minimum before multiplying a per-panel price.</p>
-    <p>These are examples from two other providers, checked December 20, 2026. They are not Orlando City Screening quotes or a market average. Mesh, dimensions and access can change the price.</p>
-    <details><summary>Sources and calculation</summary><p><a href="{RATE_A}">FullScreenFix</a> lists side panels from $65 and roof panels from $85, with a $160 minimum for one or two panels. <a href="{RATE_B}">Southern Construction</a> lists $165 per side panel and $195 per roof panel with no minimum. Each column applies its own minimum once to a single visit. The first column shows starting totals.</p></details></div>
-    <div><table class="prices"><caption>One visit with standard mesh</caption><thead><tr><th scope="col">Panel count</th><th scope="col">List A<br>from</th><th scope="col">List B</th></tr></thead>
-    <tbody><tr><th scope="row">1 side</th><td>$160</td><td>$165</td></tr><tr><th scope="row">1 roof</th><td>$160</td><td>$195</td></tr><tr><th scope="row">1 side + 1 roof</th><td>$160</td><td>$360</td></tr><tr><th scope="row">2 roof</th><td>$170</td><td>$390</td></tr></tbody></table>
-    <p><a href="@/repair-or-rescreen/">Compare your own quotes</a> or <a href="#estimate">request a free estimate</a>.</p></div></div></section>"""
-
 def counter():
     return """<section class="wrap pad pair guide insight" id="panel-list"><div>
     <div class="kicker">Panel counter</div><h2>What needs replacing?</h2>
@@ -50,10 +43,10 @@ def counter():
 def extra(k):
     if not k:
         return block('Orlando, Florida','Who handles your estimate?',
-          f'<p>Call (407) 766-0202 to speak directly with Orlando City Screening LLC. The company filed in Florida in 2015. You can check its <a href="{escape(SUNBIZ)}">Florida registration</a> and compare the number with the <a href="{PROFILE}">business listing</a>.</p><p>Callback requests go to the site manager for follow-up. Include your city so coverage can be confirmed.</p>',
+          f'<p>Call (407) 766-0202 to speak directly with Orlando City Screening LLC. The company filed in Florida in 2015. You can check its <a href="{escape(SUNBIZ)}">Florida registration</a> and compare the number with the <a href="{PROFILE}">business listing</a>.</p><p>Browse <a href="@/projects/">two documented projects and 42 photos</a> or <a href="{MAPS}">read customer reviews on Google</a>. Callback requests go to the site manager for follow-up.</p>',
           '<h3>Start with the damage</h3><p>For a torn panel, <a href="@/screen-repair/#panel-cost">compare one and two-panel costs</a> and make a repair list. For aging mesh, <a href="@/pool-screen-cost/">calculate the screen area</a> of your whole cage.</p><p>Planning a new frame? <a href="@/enclosure-planning/#orlando-permits">Check which permit office covers your address</a> before you request plans.</p>','company')
     if k=='screen-repair':
-        return panel_comparison()+counter()
+        return repair_summary()+counter()
     if k=='pool-screen-cost':
         return block('Orlando price check','Why two quotes for the same cage can differ',
         f'<p>Take the 1,160 sq ft example above. At the national starting inputs, the result is $870–$1,740. One Orlando provider lists $1.25–$1.85 per sq ft for a single story. On the same surface that gives $1,450–$2,146.</p><p>These calculations use published benchmarks checked December 20, 2026. The <a href="{RATE_A}">local rate example</a> spans different mesh grades. Neither range is an Orlando City Screening offer.</p>',
@@ -83,6 +76,12 @@ def extra(k):
     return block('Project checklist',h,f'<p>{p}</p>',f'<h3>{h2}</h3><p>{p2}</p>')
 
 guide_faq = {
+'pool-screen-price-tracker':[
+ ('Why does a lower panel cost the same as a side panel for one visit?', 'A provider may charge different unit prices but apply the same minimum to both visits. Add a second panel to see when the combined price rises above that minimum.'),
+ ('Can I use these numbers for a complete rescreen?', 'Full cages are often priced by surface area. For widespread wear, use the <a href="@/pool-screen-cost/">screen area calculator</a> to compare full rescreen bids.')],
+'projects':[
+ ('Do the photos show the price of each project?', 'The album descriptions document the scope. They do not establish a final price. Compare your own measurements and access with a written estimate.'),
+ ('Which photos should I take before calling?', 'From the ground, get one wide view of the enclosure and one close view of any accessible damaged area. Keep them handy for follow-up. No photos are required for the form.')],
 'pool-screen-cost':[
  ('Can I estimate mesh from the length of the pool?', 'Use the outside dimensions of the enclosure. The pool water leaves out the deck, seating and walkways under the roof. If one side meets the house, subtract just that unscreened length from the perimeter.'),
  ('How should I handle a pitched roof?', 'Use the flat footprint for a first comparison. Ask the estimator for the actual roof surface from the plans or a site measurement. You can then compare both bids on the same area without guessing a slope allowance.')],

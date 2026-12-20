@@ -240,3 +240,69 @@ footer>small:last-child{text-align:right}
 .counter button:disabled{opacity:.45}
 .counter strong{text-align:center}
 @media(max-width:420px){.counter,.prices{font-size:.94rem}.counter{grid-template-columns:minmax(0,1fr) 44px 32px 44px}.insight .calc{padding:16px}}
+.guidehead{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.guidehead .call{color:var(--water);font-size:1rem}
+.market{padding-top:clamp(30px,3vw,44px)}
+.market h1{font-size:clamp(2.3rem,4.6vw,4.7rem);max-width:24ch;text-wrap:balance;margin-top:12px}
+.market>p{font-size:clamp(1.06rem,1.35vw,1.22rem);color:#c6d7df;max-width:77ch}
+.pricebox{display:grid;grid-template-columns:minmax(0,.87fr) minmax(0,1.13fr);background:#10232d;border:1px solid #305160;border-radius:18px;overflow:hidden;margin-top:32px}
+.pick,.compare{padding:clamp(24px,3vw,50px);min-width:0}
+.compare{background:#0a1b25}
+.pricebox h2{font-size:clamp(1.55rem,2.1vw,2.05rem)}
+.pick p,.rate small,.tariff caption,.rate-notes,#copy-state{color:#bfd1da}
+.pick p{margin:12px 0 24px;max-width:39ch}
+.samples,.tracker-actions,.barhead,.barhead label,.rate>div:first-child{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.samples,.tracker-actions{margin-top:26px}
+.samples button{border-radius:22px;border:1px solid #4a6b7d;min-height:44px;padding:5px 14px;font-size:.95rem}
+.samples button:hover,.counter button:not(:disabled):hover{background:#1f5363}
+.barhead,.rate>div:first-child{justify-content:space-between}
+.barhead label{color:#bad2db;font-size:.88rem;font-weight:400;gap:6px}
+#snapshot{font-size:.9rem;width:auto;min-height:37px;margin:0;padding-block:4px}
+#snapshot:disabled{opacity:1;color:#e3f5fb;background:none;padding:0;-webkit-text-fill-color:#e3f5fb}
+#band{display:block;color:var(--water);font-size:clamp(2.15rem,3.65vw,3.45rem);letter-spacing:-.05em;font-weight:700;line-height:1.15;margin-top:12px;overflow-wrap:anywhere}
+#mix{color:#c5d9df}
+.rate{font-variant-numeric:tabular-nums;margin-top:17px}
+.rate strong{color:#edfcff}
+.rail{height:7px;margin:6px 0 2px;border-radius:5px;background:#24424f}
+.rail i{height:100%;display:block;background:#60e1e7;border-radius:inherit}
+.rate small{font-size:.92rem}
+.tracker-actions{gap:18px}
+.tracker-actions :disabled{opacity:.6}
+#copy-state{overflow-wrap:anywhere;font-size:.92rem}
+.tariff{border-collapse:collapse;width:100%;margin:28px 0 18px;font-variant-numeric:tabular-nums}
+.tariff caption{text-align:left;padding-bottom:12px}
+.tariff :is(th,td){text-align:right;padding:16px 4px;border-bottom:1px solid var(--line)}
+.tariff th:first-child{text-align:left}
+.tariff a{display:inline}
+.rate-notes{padding-left:20px;margin:18px 0 34px}
+.rate-notes li{margin-bottom:8px}
+.worklink{margin-bottom:45px}
+.guide+.more:not(.resources){margin-bottom:40px}
+@media(max-width:915px){.pricebox{grid-template-columns:1fr}.pick,.compare{padding:23px}.pick p{max-width:none}.guidehead .call{font-size:.95rem}.samples{gap:8px}}
+@media(max-width:700px){
+ .guidehead .call{display:none}
+ .guidehead{padding-block:15px}
+ .tariff,.tariff tbody,.tariff tr{display:block}
+ .tariff thead{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+ .tariff caption{display:block}
+ .tariff th,.tariff td{display:flex;justify-content:space-between;align-items:center}
+ .tariff th:first-child{padding:16px 0 8px}
+ .tariff td{padding:7px 0}
+ .tariff td:before{content:attr(data-col);color:#bbd3da}
+ .tracker-actions{flex-direction:column;align-items:stretch}
+ .samples button{padding:6px 12px;font-size:.9rem}
+ .pick p{margin-bottom:12px}
+ .pricebox{margin-top:20px}
+ .market .kicker{font-size:.72rem}
+ .rate>div:first-child{font-size:1rem;gap:5px}
+ .pick,.compare{padding:19px}
+ .compare .barhead{gap:5px}
+ .rate{line-height:1.45}
+}
+.compact-total{display:none}
+@media(max-width:915px){
+ .compact-total{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;color:var(--water);border-bottom:1px solid #305160;padding-bottom:12px;margin-bottom:17px}
+ #quick-price{font-size:1.55rem;letter-spacing:-.04em;overflow-wrap:anywhere}
+ .guidehead .textlink{font-size:.92rem}
+ .guidehead .eyebrow{font-size:.7rem;letter-spacing:.08em}
+}

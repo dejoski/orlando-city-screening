@@ -9,7 +9,7 @@ Use Python 3.10+ and Node 24. No npm dependencies are required.
 ```sh
 python3 -B build.py
 python3 -B verify.py
-node --test test-form.cjs test-worker.mjs
+node --test test-form.cjs test-prices.cjs test-worker.mjs
 ```
 
 The HTML build defaults to the HTTPS production origin. For a local preview set OCS_PREVIEW=1 for both Python commands and serve docs locally. Rebuild for production before committing. Phone links use the real business number even in preview. Never publish a preview build or its noindex headers to the custom domain.
@@ -18,7 +18,7 @@ The HTML build defaults to the HTTPS production origin. For a local preview set 
 
 Configure the deployed Worker using wrangler.jsonc. Set OWNER to the verified manager email and SALT to a persistent random secret via Cloudflare secrets. Keep these values outside Git. Configure the MAIL destination restriction to the same verified manager at deploy time. The Worker sends only to OWNER. Set up a verified sender on alerts.orlandocityscreening.top before deploying to a different account. Apply schema.sql to the dedicated D1 database with wrangler d1 execute or the D1 console. This file is additive. Never bind a different client database.
 
-Run the build and checks, then wrangler deploy from the project root with the authorized Cloudflare account. Verify both host redirects, the HTTPS home page, robots.txt, all 11 sitemap entries, a 404, and /inbox/. The Worker handles 70 legacy city paths with permanent redirects. The inbox and API stay outside the sitemap. A request from outside the production origin cannot submit leads.
+Run the build and checks, then wrangler deploy from the project root with the authorized Cloudflare account. Verify both host redirects, the HTTPS home page, robots.txt, all sitemap entries, a 404, and /inbox/. The Worker handles 70 legacy city paths with permanent redirects. The inbox and API stay outside the sitemap. A request from outside the production origin cannot submit leads.
 
 ## Operations
 
@@ -32,7 +32,7 @@ Go to https://orlandocityscreening.top/inbox/ and use the registered manager ema
 
 ## Search
 
-Submit https://orlandocityscreening.top/sitemap.xml after Search Console verification. Check indexing and query performance at 14 and 28 days. Prioritize service pages with impressions and low clicks, then compare resulting qualified leads. Avoid mass city pages. Confirm service areas, project photos and rates directly with the contractor. The photos in this release are illustrative. The calculators use editable benchmarks or example figures and never quote a contractor price.
+The submitted sitemap is https://orlandocityscreening.top/sitemap.xml. Check indexing and query performance at 14 and 28 days. Prioritize service pages with impressions and low clicks, then compare resulting qualified leads. Avoid mass city pages. Confirm service areas, project photos and rates directly with the contractor. The photos in this release are illustrative. The calculators use editable benchmarks or example figures and never quote a contractor price.
 
 ## Search review • December 20, 2026
 
@@ -43,3 +43,11 @@ Google verified domain ownership and processed 11 URLs. All 11 were absent at in
 - If impressions are low, obtain permission for a completed job example on that specific service page. Document the area, month, panel counts, material and decision, with original photos cleared for web use. Only request a domain link from a genuine listing or partner after owner authorization.
 - For impressions without clicks, check actual query, device and result layout before changing one title. For clicks without requests, review mobile form completion, call log matches and manager follow-up.
 - Price comparisons and local citations live in local.py. Recheck rates against the linked originals before changing dated examples. Confirm every customer-facing claim with its source. The two price lists are independent of the contractor.
+
+## Tracker and project evidence
+
+The public tracker is /pool-screen-price-tracker/. Append one dated object to prices.json per completed source review. Match the schema of the previous record. Verify the three public sheets and applicable minimums individually, including any panel-count cutoffs. Record only explicitly published figures. If a page is inaccessible or its rules are unclear, hold the update and report why. Do not silently carry an old rate into a new observation. The rendered date selector, CSV, panel examples, homepage FAQ and price history use this file. Share links contain the date and lower, side and roof counts only. The first snapshot has no trend.
+
+Run python3 -B build.py, python3 -B verify.py and node --test test-form.cjs test-prices.cjs test-worker.mjs before releasing. Keep docs/assets/orlando-panel-prices.csv in the deployed asset manifest. Deploy the worker with its existing restricted email binding, D1 database, owner and salt. Confirm /projects/, /pool-screen-price-tracker/, CSV, sitemap and public service pages. Never use the old numbered page total as an acceptance threshold.
+
+The two albums are on BuildZoom under Orlando City Screening LLC. Link to the original gallery until reproduction rights are established. The Google Maps place ID matches the number and company name. Directory review counts differ, so avoid hardcoding review totals. Home Services Partners and Winter Garden Top Rated point to a .com. Confirm ownership and preferred canonical site with the client before requesting listing changes. No listing has been claimed.

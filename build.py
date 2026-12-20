@@ -4,6 +4,7 @@ from html import escape as esc
 from urllib.parse import urlsplit
 from xml.sax.saxutils import escape as xml
 import os, json, re
+from tracker import SLUG, MAPS, BZ, GALLERY, tracker, projects, csv_text, range_for, latest, history
 from local import SUNBIZ, PROFILE, extra, metadata, guide_faq
 from guides import topics, guides, links, article
 
@@ -69,11 +70,14 @@ def service_links():
     return ''.join(f'<a href="@/{k}/">{esc(v[0])}</a>' for k,v in services.items())
 def header():
     return f'''<a class="skip" href="#main">Skip to content</a><header><div class="wrap bar">{brand}
-    <nav id="menu" aria-label="Primary"><details class="dropdown"><summary>Services {icon('down')}</summary><div>{service_links()}<a href="@/#services">All services</a></div></details>
+    <nav id="menu" aria-label="Primary"><details class="dropdown"><summary>Services {icon('down')}</summary><div>{service_links()}<a href="@/projects/">Projects &amp; reviews</a><a href="@/pool-screen-price-tracker/">Panel price tracker</a><a href="@/#services">All services</a></div></details>
     <a href="#planner">Project planner</a><a href="#faq">FAQs</a></nav>
     {call('header')}<a class="btn primary headquote" href="#estimate">Free estimate</a>
     <button id="toggle" aria-expanded="false" aria-controls="menu" aria-label="Menu">{icon("menu")}{icon("close")}</button></div></header>'''
 def hero(key):
+    if key in (SLUG,'projects'):
+        return f'''<div class="wrap guidehead"><div class="eyebrow"><a href="@/">Home</a> <span class="slash">/</span> {"Price tracker" if key==SLUG else "Projects"}</div><a class="textlink" href="{"@/projects/" if key==SLUG else "@/pool-screen-price-tracker/"}">{"Projects" if key==SLUG else "Price tracker"}</a></div>'''
+
     if key in guides:
         label,current,summary,_=guides[key]
         heading=esc(label)
@@ -96,8 +100,8 @@ def hero(key):
 def cards():
     links=''.join(f'''<a class="tile" href="@/{k}/"><div><img loading="lazy" alt="" src="@/assets/{services[k][1]}-card.webp"></div>
     <h3>{esc(services[k][0])}</h3><p>{esc(services[k][2])}</p></a>''' for k in list(services)[:4])
-    return f'''<section class="wrap pad" id="services"><div class="kicker">Our services</div><div class="sectiontitle"><h2>What do you need screened?</h2><a href="#planner">Help me decide</a></div>
-    <div class="cards">{links}</div><div class="more">Also available <a href="@/lanai-screening/">Lanai screening</a><a href="@/storm-damage-screen-repair/">Storm damage repair</a></div></section>'''
+    return f'''<section class="wrap pad" id="services"><div class="kicker">Our services</div><div class="sectiontitle"><h2>What do you need screened?</h2><a href="@/pool-screen-price-tracker/">Compare panel prices</a></div>
+    <div class="cards">{links}</div><div class="more"><a href="@/pool-screen-price-tracker/">Pool screen price tracker</a><a href="@/projects/">Project photos &amp; reviews</a> <a href="@/lanai-screening/">Lanai screening</a><a href="@/storm-damage-screen-repair/">Storm damage repair</a></div></section>'''
 def guide(k):
     title,img,_,question,answer,scope,related=services[k]
     return f'''<section class="wrap pad pair guide"><div><div class="kicker">Planning your project</div><h2>{question}</h2><p>{answer}</p></div><div><h3>What to include in your estimate request</h3><p>{scope}</p><a href="@/{related}/">Explore {esc(services[related][0].lower())}</a></div></section>'''
@@ -110,7 +114,7 @@ def planner():
     <p id="explain">If the rest of the mesh is tight and intact, ask about replacing only the damaged sections. Count roof and side panels separately.</p><a class="textlink" id="use" href="#estimate">Use this for my estimate</a></div>
     </div></section>'''
 def faq(key):
-    qa=[('How much does pool screen repair cost in Orlando?', 'Two independent Central Florida price lists put one standard side panel at $160 and $165 after minimums. See the <a href="@/screen-repair/#panel-cost">price comparison and sources</a> for roof panels and larger jobs. Request a free estimate for Orlando City Screening pricing.'),
+    qa=[('How much does pool screen repair cost in Orlando?', f'One standard side panel works out to {range_for([0,1,0])} across {len(latest["rates"])} independent price lists with minimums included. See the <a href="@/screen-repair/#panel-cost">price comparison and sources</a> for roof panels and larger jobs. Request a free estimate for Orlando City Screening pricing.'),
         ('Can you replace just one screen panel?', 'Yes. When the surrounding mesh and frame are in good condition, a <a href="@/screen-repair/">panel repair</a> can be enough. If the mesh is brittle in several places, compare it with a <a href="@/rescreening/">full rescreen</a>.'),
         ('Do I need exact measurements?', 'No. Start with your city, the type of screen and what you can see from the ground. Rough dimensions are useful if you already have them.'),
         ('Can I request an estimate outside Orlando?', 'Include your city in the estimate request or call to confirm coverage for your address before arranging a visit.')]
@@ -144,12 +148,15 @@ def render(key=''):
     target=guides[key][3] if key in guides else key
     title,desc=map(esc,metadata[key])
     canonical=f'<link rel="canonical" href="{BASE_URL}{path}">' if ORIGIN else '<meta name="robots" content="noindex">'
-    business={'@context':'https://schema.org','@type':'Organization','sameAs':[SUNBIZ,PROFILE],'identifier':'L15000181778','name':'Orlando City Screening LLC','telephone':'+14077660202','areaServed':'Orlando, FL'}
+    business={'@context':'https://schema.org','@type':'Organization','sameAs':[SUNBIZ,PROFILE,MAPS,BZ],'identifier':'L15000181778','name':'Orlando City Screening LLC','telephone':'+14077660202','areaServed':'Orlando, FL'}
     if ORIGIN: business['url']=BASE_URL+'/'
     if ORIGIN:
         business['@id']=BASE_URL+'/#business'
         if key in guides:
-            business={'@context':'https://schema.org','@type':'WebPage','name':subject,'url':BASE_URL+path,'publisher':business}
+            business={'@context':'https://schema.org','@type':'CollectionPage' if key=='projects' else 'WebPage','name':subject,'url':BASE_URL+path,'publisher':business}
+            if key==SLUG:
+                business['mainEntity']={'@type':'Dataset','name':'Orlando pool screen repair panel prices','description':metadata[key][1],'url':BASE_URL+path,'dateModified':latest['date'],'temporalCoverage':history[0]['date']+'/'+latest['date'],'spatialCoverage':'Central Florida','creator':{'@type':'Organization','name':'Orlando City Screening website'},'citation':[r['url'] for r in latest['rates']],'distribution':{'@type':'DataDownload','encodingFormat':'text/csv','contentUrl':BASE_URL+'/assets/orlando-panel-prices.csv'}}
+            if key=='projects':business['citation']=[GALLERY,BZ]
         elif key:
             business={'@context':'https://schema.org','@type':'Service','serviceType':subject,'areaServed':'Orlando, FL','url':BASE_URL+path,'provider':business}
     if ORIGIN and key:
@@ -157,17 +164,27 @@ def render(key=''):
           {'@type':'ListItem','position':1,'name':'Home','item':BASE_URL+'/'},
           {'@type':'ListItem','position':2,'name':subject,'item':BASE_URL+path}]}
         business=[business,crumb]
-    body=article(key) if key in guides else guide(key) if key else cards()
-    if key in guides:
-        body+=f'<div class="wrap more"><a href="@/{target}/">Explore {esc(services[target][0].lower())}</a></div>'
-    body+=extra(key)
+    if key==SLUG:
+        body=tracker()
+    elif key=='projects':
+        body=projects()
+    else:
+        body=article(key) if key in guides else guide(key) if key else cards()
+        body+=extra(key)
+        if key in guides:
+            body+=f'<div class="wrap more"><a href="@/{target}/">Explore {esc(services[target][0].lower())}</a></div>'
+        if key in ('rescreening','pool-enclosures','patio-porch-screening'):
+            album='rescreen-project' if key=='rescreening' else 'porch-project'
+            label='Full rescreen and fastener replacement' if key=='rescreening' else 'Covered porch and enclosure rebuild'
+            body+=f'<p class="wrap worklink">Related project · <a class="textlink" href="@/projects/#{album}">{label}</a></p>'
     body+=links(key)
+    addon='<script defer src="@/assets/prices.js?v=1"></script>' if key==SLUG else ''
     write(path, f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111111"><meta name="color-scheme" content="dark"><meta name="darkreader-lock">
 <title>{title}</title><meta name="description" content="{desc}">{canonical}
 <link rel="icon" type="image/svg+xml" href="@/assets/mark.svg">
 <link rel="preload" href="@/assets/700.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="@/assets/site.css?v=4"><script defer src="@/assets/site.js?v=4"></script>
+<link rel="stylesheet" href="@/assets/site.css?v=5"><script defer src="@/assets/site.js?v=4"></script>{addon}
 <meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:type" content="website">
 <meta property="og:url" content="{BASE_URL}{path}"><meta property="og:image" content="{BASE_URL}/assets/{guides[key][1] if key in guides else services[key][1] if key else 'pool'}.webp">
 <script type="application/ld+json">{json.dumps(business)}</script></head>
@@ -175,6 +192,7 @@ def render(key=''):
 if __name__=='__main__':
     (DOCS/'assets').mkdir(parents=True,exist_ok=True)
     (DOCS/'assets/mark.svg').write_text(mark.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" color="#0a2c42" '))
+    (DOCS/"assets/orlando-panel-prices.csv").write_text(csv_text())
     render()
     for key in [*services,*guides]: render(key)
     # Keep old shared links working without publishing 70 almost identical city pages.
