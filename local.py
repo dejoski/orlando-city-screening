@@ -1,0 +1,98 @@
+"""Public records, dated price comparisons and project-specific guidance."""
+from html import escape
+
+SUNBIZ = 'https://search.sunbiz.org/Inquiry/CorporationSearch/SearchResultDetail?aggregateId=flal-l15000181778-5fae44b4-f60e-44bc-9338-b1dfb8f47750&directionType=Initial&inquirytype=EntityName&listNameOrder=ORLANDOCITYPASTA+L110000617550&searchNameOrder=ORLANDOCITYSCREENING+L150001817780&searchTerm=Orlando+City+Pasta%2C+LLC'
+PROFILE = 'https://www.bbb.org/us/fl/orlando/profile/screen-repair/orlando-city-screening-llc-0733-90573402'
+CITY = 'https://www.orlando.gov/Building-Development/Permits-Inspections/Get-a-Permit/Permitting-Checklists/Residential-Swimming-Pool-and-Spa-Checklist'
+COUNTY = 'https://www.ocfl.net/Portals/0/Library/Emergency-Safety/docs/Is-Permit-Required%20CERT.pdf'
+RATE_A = 'https://fullscreenfix.com/pool-screen-repair-orlando-guide'
+RATE_B = 'https://www.southernconstructionpools.com/guides/pool-cage-rescreen-cost/'
+
+metadata = {
+ 'pool-enclosures':('New Pool Enclosures Orlando, FL | Design & Estimates','Plan a screened pool enclosure in Orlando. Compare deck layouts, door placement and permit questions before requesting a free estimate.'),
+ '':('Orlando City Screening | Pool, Patio & Porch Screens','Request a free Orlando estimate for a torn pool screen, a full cage rescreen or a new screened porch. Compare panel costs or call (407) 766-0202.'),
+ 'screen-repair':('Pool Screen Repair Orlando, FL | Roof & Side Panels','One torn pool screen? Compare Orlando wall and roof panel prices, check minimum charges and request a free repair estimate.'),
+ 'rescreening':('Pool Cage Rescreening Orlando, FL | Full Enclosures','Compare a full Orlando pool enclosure rescreen with replacing individual panels. Measure the roof and walls, compare mesh and get a free estimate.'),
+ 'pool-screen-cost':('Orlando Pool Cage Rescreening Cost Calculator','Calculate screen area from your deck, walls and roof. See a worked Orlando cost comparison and check the rate on your own estimate.'),
+ 'repair-or-rescreen':('Pool Screen Repair vs. Rescreening | Quote Comparison','Compare two written estimates with a calculator that accounts for panel counts, a visit minimum and the cost of a second trip.'),
+ 'screen-mesh':('18×14 vs. 20×20 Pool Screen Mesh | Orlando Guide','Compare standard, no-see-um and reinforced mesh for your pool, lanai or patio. Check airflow, visibility and pet wear before ordering a rescreen.'),
+ 'enclosure-planning':('Orlando Pool Enclosure Permits & Cost Guide','Check city limits, find the right permit office and compare screen enclosure quotes for an Orlando pool deck, including frame, doors and site work.'),
+ 'storm-damage-screen-repair':('Storm Damage Pool Screen Repair | Orlando, FL','Report missing roof panels, loose screen edges and visible frame changes after a storm in Orlando. Prepare a repair list and request an estimate.'),
+ 'patio-porch-screening':('Patio & Porch Screening in Orlando | Screen Installation','Planning to screen in a covered patio or front porch in Orlando? Count the openings, choose a door location and get a free estimate.'),
+ 'lanai-screening':('Lanai Screen Repair & Replacement in Orlando, FL','Track down gaps under a lanai door, replace damaged lower panels or compare a full lanai rescreen in Orlando. Request a free estimate.')
+}
+
+def block(label,title,body,second,anchor=''):
+    return f'<section class="wrap pad pair guide insight" id="{anchor or "project-notes"}"><div><div class="kicker">{label}</div><h2>{title}</h2>{body}</div><div>{second}</div></section>'
+
+def panel_comparison():
+    return f"""<section class="wrap pad guide insight" id="panel-cost">
+    <div class="kicker">Orlando repair costs</div><h2>How much does one pool screen panel cost?</h2>
+    <div class="pair rates"><div><p>For one standard side panel, two Central Florida price lists work out to $160 and $165 once the visit minimum is applied. For two panels the same lists give very different totals. Check the minimum before multiplying a per-panel price.</p>
+    <p>These are examples from two other providers, checked December 20, 2026. They are not Orlando City Screening quotes or a market average. Mesh, dimensions and access can change the price.</p>
+    <details><summary>Sources and calculation</summary><p><a href="{RATE_A}">FullScreenFix</a> lists side panels from $65 and roof panels from $85, with a $160 minimum for one or two panels. <a href="{RATE_B}">Southern Construction</a> lists $165 per side panel and $195 per roof panel with no minimum. Each column applies its own minimum once to a single visit. The first column shows starting totals.</p></details></div>
+    <div><table class="prices"><caption>One visit with standard mesh</caption><thead><tr><th scope="col">Panel count</th><th scope="col">List A<br>from</th><th scope="col">List B</th></tr></thead>
+    <tbody><tr><th scope="row">1 side</th><td>$160</td><td>$165</td></tr><tr><th scope="row">1 roof</th><td>$160</td><td>$195</td></tr><tr><th scope="row">1 side + 1 roof</th><td>$160</td><td>$360</td></tr><tr><th scope="row">2 roof</th><td>$170</td><td>$390</td></tr></tbody></table>
+    <p><a href="@/repair-or-rescreen/">Compare your own quotes</a> or <a href="#estimate">request a free estimate</a>.</p></div></div></section>"""
+
+def counter():
+    return """<section class="wrap pad pair guide insight" id="panel-list"><div>
+    <div class="kicker">Panel counter</div><h2>What needs replacing?</h2>
+    <p>Start with the door nearest the house and follow the walls around the pool. Count each damaged opening once, even if it has several tears. Then look up from the deck and count the roof sections separately.</p>
+    <p>For a missing corner, follow the rails. If the tear stops at a rail, count one opening. If it continues into the next bay, count two. Leave hard-to-see areas for the installer.</p>
+    <p><a href="#panel-cost">See one and two-panel costs</a></p></div>
+    <div class="advice calc" id="panel-tool"><small>My repair list</small>
+    <div class="counts">""" + ''.join(f'''<div class="counter" data-part="{key}"><span>{label}</span><button type="button" aria-label="Remove one {key} panel" disabled>−</button><strong aria-live="polite">0</strong><button type="button" aria-label="Add one {key} panel">+</button></div>''' for key,label in [('wall','Wall panels'),('roof','Roof panels'),('door','Door inserts')])+"""
+    </div><label for="condition">What else can you see?</label><select id="condition"><option>Unsure about the frame</option><option>Frame looks straight</option><option>Loose edges or spline</option><option>Bent rail or misaligned door</option><option>Some panels are hard to see</option></select>
+    <output aria-live="polite">Add visible damage or leave counts open.</output><button type="button" class="btn primary" id="attach-list">Add list to my request</button>
+    <noscript>Call with the panel counts or enter them in the form below.</noscript></div></section>"""
+
+def extra(k):
+    if not k:
+        return block('Orlando, Florida','Who handles your estimate?',
+          f'<p>Call (407) 766-0202 to speak directly with Orlando City Screening LLC. The company filed in Florida in 2015. You can check its <a href="{escape(SUNBIZ)}">Florida registration</a> and compare the number with the <a href="{PROFILE}">business listing</a>.</p><p>Callback requests go to the site manager for follow-up. Include your city so coverage can be confirmed.</p>',
+          '<h3>Start with the damage</h3><p>For a torn panel, <a href="@/screen-repair/#panel-cost">compare one and two-panel costs</a> and make a repair list. For aging mesh, <a href="@/pool-screen-cost/">calculate the screen area</a> of your whole cage.</p><p>Planning a new frame? <a href="@/enclosure-planning/#orlando-permits">Check which permit office covers your address</a> before you request plans.</p>','company')
+    if k=='screen-repair':
+        return panel_comparison()+counter()
+    if k=='pool-screen-cost':
+        return block('Orlando price check','Why two quotes for the same cage can differ',
+        f'<p>Take the 1,160 sq ft example above. At the national starting inputs, the result is $870–$1,740. One Orlando provider lists $1.25–$1.85 per sq ft for a single story. On the same surface that gives $1,450–$2,146.</p><p>These calculations use published benchmarks checked December 20, 2026. The <a href="{RATE_A}">local rate example</a> spans different mesh grades. Neither range is an Orlando City Screening offer.</p>',
+        '<h3>Compare the area before the rate</h3><p>A $1,740 bid for 1,160 sq ft equals $1.50 per sq ft. Divide by the 600 sq ft deck instead and it looks like $2.90. Ask each bidder for the measured screen surface, then separate any door hardware or fasteners before comparing rates.</p><p>Only a few tears? Check <a href="@/screen-repair/#panel-cost">wall and roof panel prices</a>.</p>')
+    if k=='rescreening':
+        return block('Compare the scope','What changes on a two-story cage?',
+        '<p>A second row of wall panels changes both surface area and access. On a cage with 70 feet of exposed walls, raising the wall height from 8 to 16 feet adds 560 square feet before the roof changes at all. Note any high section over water separately.</p><p><a href="@/pool-screen-cost/">Calculate the surface area and compare rates</a>.</p>',
+        '<h3>Ask for two totals</h3><p>Get one total for all mesh and spline, then one for the same work with the door sweeps, closers and any damaged fasteners itemized. If the quotes disagree, look first for exclusions above the house gutter or along the lower rail.</p><p><a href="@/screen-mesh/">Compare mesh by section</a> before choosing a single product for the entire cage.</p>')
+    if k=='pool-enclosures':
+        return block('Orlando deck plans','What will fit under the roof?',
+        '<p>A 30 × 20 ft layout gives you 600 sq ft under the screen. Taking the long side out another 4 ft adds 120 sq ft of roof footprint and room for a dining strip. With two 8 ft end walls, it also adds 64 sq ft of wall screen. Mark both options on the same plan.</p>',
+        '<h3>Before you compare proposals</h3><p>Ask both installers to draw the same roof line, door swings and screened footprint. Separate slab changes from cage costs. If the pool is being built at the same time, find out who is arranging electrical bonding and inspections.</p><p><a href="@/enclosure-planning/#orlando-permits">Check Orlando enclosure permits</a>.</p>')
+    if k=='enclosure-planning':
+        return block('City or county','Do I need a pool enclosure permit in Orlando?',
+        f'<p>For a new pool screen enclosure inside Orlando city limits, the <a href="{CITY}">city pool checklist</a> calls for a separate enclosure permit and an attached electrical permit for bonding. Ask who will handle both and whether the estimate includes the fees.</p><p><a href="https://www.orlando.gov/Check-Your-Address">Check your city limits</a> first. An Orlando mailing address alone does not settle jurisdiction.</p>',
+        f'<h3>Replacing mesh on an existing frame?</h3><p>Tell the permit office exactly what will change. Replacing fabric, rebuilding a bent roof rail and adding a solid roof are different projects. For unincorporated Orange County, start with the <a href="{COUNTY}">county repair guide</a> and confirm the scope with Building Safety.</p><p>'+'<a href="@/pool-enclosures/">Plan your new pool enclosure</a>'+'</p>','orlando-permits')
+    if k=='repair-or-rescreen':
+        return block('A second visit','What if two more panels fail?',
+        '<p>Using the sample numbers, two side panels and one roof panel cost $210. If two other side panels fail later, their $120 subtotal would trigger another $150 minimum. Two visits would cost $360. Including all five at once would cost $330 at those same rates.</p>',
+        '<h3>When does that change the decision?</h3><p>Compare the cost of repairing the panels you know about with your full rescreen quote. If the difference is less than a return visit, inspect the adjoining mesh before choosing. Treat future damage as a possibility, never a certainty.</p><p><a href="@/screen-repair/#panel-list">Count the damaged panels</a> or <a href="@/rescreening/">review a full rescreen scope</a>.</p>')
+    items={
+    'patio-porch-screening':('How many openings are on your porch?', 'A 16-foot covered porch with a center post has two front bays. If the left bay needs a door, mark its swing on a sketch and measure the widest object that needs to pass through it. List the side returns separately.','What about a recessed entry?', 'Look at the depth between the front door and the outside edge of the porch. Show how a second door would open past the handle and any step. For existing panels, <a href="@/lanai-screening/">check the edges and sweep</a> before ordering a new layout.'),
+    'lanai-screening':('Why are bugs getting through my lanai?', 'At dusk, note whether insects gather at the door, along the wall or across the screen. A strip of daylight below the door points to a sweep or fit problem. A gap beside an intact panel may instead be loose spline.','Check the lower bays first','A dog can push mesh out along a rail without tearing it. Count the loose edges separately from holes. If the openings are intact but tiny insects still pass through, <a href="@/screen-mesh/">compare 20 × 20 mesh with standard screen</a>.'),
+    'storm-damage-screen-repair':('What moved during the storm?', 'Describe the first change you noticed from a safe location. “Two empty roof bays over the spa, one loose side edge, back door now rubbing” tells an estimator which pieces may need more than new mesh.','Keep two lists','Separate new damage from old brittle mesh. If the frame appears displaced, stay clear and request an assessment before a panel quote. For Orange County, review the <a href="'+COUNTY+'">repair guide</a> with the installer. For mesh alone, <a href="@/screen-repair/#panel-list">make a panel list</a>.'),
+    'screen-mesh':('Try two samples in the same opening', 'Compare the samples against a bright patch of sky and then against shaded plants. Stand where you normally sit. A weave that almost disappears against a hedge can stand out against reflected water.', 'Ask for a mixed-mesh option','For a lanai with pets and tiny insects, ask for separate lines for reinforced lower bays and fine mesh above. The <a href="https://www.phifer.com/product/no-see-um-20-20-pp/">20 × 20 product guide</a> describes the insects the finer weave targets. Confirm the door sweep closes the gap underneath, too.')}
+    h,p,h2,p2=items[k]
+    return block('Project checklist',h,f'<p>{p}</p>',f'<h3>{h2}</h3><p>{p2}</p>')
+
+guide_faq = {
+'pool-screen-cost':[
+ ('Can I estimate mesh from the length of the pool?', 'Use the outside dimensions of the enclosure. The pool water leaves out the deck, seating and walkways under the roof. If one side meets the house, subtract just that unscreened length from the perimeter.'),
+ ('How should I handle a pitched roof?', 'Use the flat footprint for a first comparison. Ask the estimator for the actual roof surface from the plans or a site measurement. You can then compare both bids on the same area without guessing a slope allowance.')],
+'repair-or-rescreen':[
+ ('Does a visit minimum get added to the panel total?', 'A minimum sets a floor. If the work totals $120 and the minimum is $150, the bill starts at $150. A separate trip charge is different. Ask which applies before you use the calculator.'),
+ ('What if my two estimates use different mesh?', 'Request a matching product and scope on both quotes. A full upgrade to fine mesh can make a single standard panel look cheaper than a like-for-like comparison would.')],
+'screen-mesh':[
+ ('What do 18 × 14 and 20 × 20 mean?', 'The two numbers count strands per inch in each direction. Strand thickness also affects how much of the opening remains clear, so compare samples from the exact product lines.'),
+ ('Should the whole cage have pet screen?', 'If the damage is confined to one door, start with a reinforced insert there. A horizontal rail may also let you change the lower bays while leaving the upper view unchanged.')],
+'enclosure-planning':[
+ ('Is a covered patio the same as a new screen enclosure?', 'A covered patio may already have posts and a roof. A freestanding cage needs its own support and roof design. Identify every existing support on the sketch before requesting a scope.'),
+ ('What paperwork should I ask for before work begins?', 'Ask for a written scope, the approved layout, a list of exclusions and the permit numbers for any required work. Confirm who schedules inspections and how you will get the final record.')]
+}

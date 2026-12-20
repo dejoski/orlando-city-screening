@@ -36,7 +36,7 @@ guides={
 'pool-screen-cost':('Pool cage rescreening cost calculator','pool','Estimate screen area and compare a planning range with the rates on a written quote.','rescreening'),
 'repair-or-rescreen':('Repair or rescreen your pool cage?','panel','Compare the cost of fixing damaged panels with the price of a complete rescreen.','screen-repair'),
 'screen-mesh':('Pool screen mesh comparison','patio','Compare standard 18 × 14, fine 20 × 20 and reinforced screen for a pool cage or lanai.','rescreening'),
-'enclosure-planning':('Orlando pool enclosure costs and planning','cage','Find the right local office and prepare a deck plan before requesting a new enclosure.','pool-enclosures')}
+'enclosure-planning':('Orlando pool enclosure costs and permits','cage','Find the right local office and prepare a deck plan before requesting a new enclosure.','pool-enclosures')}
 def links(current):
     return '<div class="wrap more resources">'+''.join(f'<a href="@/{k}/">{label}</a>' for k,label in zip(guides,('Rescreen cost calculator','Repair vs. rescreen','Compare mesh','Local planning guide')) if k!=current)+'</div>'
 def fields(items):
@@ -51,9 +51,9 @@ def tool(key):
     else:
         inputs=fields([('walls','Side panels',0,250,1,2),('side','Price per side panel ($)',0,10000,0.01,60),('roofs','Roof panels',0,250,1,1),('roof','Price per roof panel ($)',0,10000,0.01,90),('minimum','Minimum visit charge ($)',0,50000,0.01,150),('whole','Full rescreen quote ($)',1,1000000,0.01,1800)])
         heading='Compare two quotes'
-        note='Use the prices from your estimates. Enter zero for an unused panel type or if there is no minimum.'
+        note='Replace the example prices with your own estimates. Enter zero for an unused panel type or if there is no minimum.'
         explain='The repair total is the larger of the minimum visit charge and the combined panel costs. The full rescreen price should cover the same mesh type. Ask about any extras that appear on only one quote.'
-        source='Starting numbers are fictional examples for the math. If multiple undamaged panels are brittle, ask what another visit would cost. A bent frame needs its own assessment.'
+        source='The sample inputs are hypothetical. If multiple undamaged panels are brittle, ask what another visit would cost. A bent frame needs its own assessment.'
     return f"""<section class="wrap pad pair guide"><div><div class="kicker">Planning calculator</div><h2>{heading}</h2><p>{note}</p><p>{explain}</p><p>{source}</p></div>
     <form class="advice calc" id="calc" data-calc="{key}"><div class="row">{inputs}</div><output aria-live="polite"></output><button class="btn primary">Add details to my request</button>
     <noscript>Enable JavaScript for the calculator or call for a quote.</noscript></form></section>"""

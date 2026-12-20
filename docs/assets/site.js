@@ -78,19 +78,22 @@ function attribution(){
  if(!live)return info;
  try{
   const params=new URLSearchParams(location.search);
-  const ref=document.referrer?new URL(document.referrer).hostname:'';
+  const via=document.referrer?new URL(document.referrer):null;
+  const ref=via?.hostname||'';
+  const google=/^(www\.)?google\.(com|ca|co\.uk|com\.au|de|es|fr|it|com\.br|com\.mx|co\.in)$/.test(ref)
+    && /^\/(search\/?|webhp|url)?$/.test(via.pathname);
   const paid=['gclid','gbraid','wbraid','msclkid','dclid'].some(k=>params.has(k))||/^(cpc|ppc|paid|paid_social|paid_search|display)$/i.test(params.get('utm_medium')||'');
   const raw=params.get('utm_campaign')||'';
   const campaign=/^[a-zA-Z0-9_-]{1,64}$/.test(raw)&&!/[0-9]{7}/.test(raw)?raw:'';
   let old;
   try{old=JSON.parse(sessionStorage.getItem('ocs'))}catch{}
-  const fresh=old&&Date.now()-old.at<1800000;
+  const fresh=old&&Date.now()-old.at<1800000&&!params.has('utm_source')&&!params.has('utm_medium');
   if(fresh&&(!ref||ref===location.hostname)&&(!paid||old.channel==='Paid')&&(!campaign||campaign===old.campaign)){
    Object.assign(info,{channel:old.channel,landing:old.landing,session:old.session,campaign:old.campaign});
   }else{
    info.session=crypto.randomUUID();info.campaign=campaign;
-   info.channel=paid?'Paid':params.has('utm_source')?'Tagged':!ref||ref===location.hostname?'Direct':
-     /(^|\.)google\.(com|[a-z]{2}|co\.[a-z]{2})$/.test(ref)?'Google organic':
+   info.channel=paid?'Paid':params.has('utm_source')||params.has('utm_medium')?'Tagged':!ref||ref===location.hostname?'Direct':
+     google?'Google organic':
      /(^|\.)(bing|duckduckgo|yahoo|ecosia)\.(com|org)$/.test(ref)?'Other search':
      /(^|\.)(instagram|facebook|tiktok|pinterest)\.com$/.test(ref)?'Social':'Referral';
    info.first=true;
@@ -195,5 +198,40 @@ if(calc?.dataset.calc){
    box.value=combined;
   }
   metric('calculator','tool');location.hash='estimate';field('name').focus({preventScroll:true});
+ };
+}
+
+// Local-only counters. The list enters the callback form only on explicit request.
+const panelTool=$('#panel-tool');
+if(panelTool?.id==='panel-tool'){
+ const counts={wall:0,roof:0,door:0};
+ const result=panelTool.querySelector('output');
+ const condition=$('#condition');
+ const total=()=>counts.wall+counts.roof+counts.door;
+ function update(){
+   result.textContent=total()?total()+' damaged opening'+(total()===1?'':'s')+' listed.':'Counts open for review.';
+   if(condition.selectedIndex===3)result.textContent+=' Request a frame assessment first.';
+ }
+ panelTool.querySelectorAll('.counter').forEach(row=>{
+   const part=row.dataset.part;
+   const buttons=row.querySelectorAll('button');
+   buttons.forEach((btn,i)=>btn.onclick=()=>{
+     counts[part]=Math.max(0,Math.min(99,counts[part]+(i?1:-1)));
+     row.querySelector('strong').textContent=counts[part];
+     buttons[0].disabled=!counts[part];buttons[1].disabled=counts[part]===99;
+     update();
+   });
+ });
+ condition.onchange=update;
+ let last='';
+ $('#attach-list').onclick=()=>{
+   const box=field('message');
+   const note='Repair list: '+(total()?'wall '+counts.wall+', roof '+counts.roof+', door inserts '+counts.door:'panel count unknown')+'. '+condition.value+'.';
+   const rest=last&&box.value.split('\n')[0]===last?box.value.slice(last.length).replace(/^\n/,''):box.value;
+   const next=[note,rest].filter(Boolean).join('\n');
+   if(next.length>box.maxLength){result.textContent='Shorten your notes before adding the list.';return}
+   last=note;box.value=next;
+   if(!field('service').value)field('service').value='screen-repair';
+   metric('calculator','tool');location.hash='estimate';field('name').focus({preventScroll:true});
  };
 }

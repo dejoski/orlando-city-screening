@@ -33,3 +33,13 @@ Go to https://orlandocityscreening.top/inbox/ and use the registered manager ema
 ## Search
 
 Submit https://orlandocityscreening.top/sitemap.xml after Search Console verification. Check indexing and query performance at 14 and 28 days. Prioritize service pages with impressions and low clicks, then compare resulting qualified leads. Avoid mass city pages. Confirm service areas, project photos and rates directly with the contractor. The photos in this release are illustrative. The calculators use editable benchmarks or example figures and never quote a contractor price.
+
+## Search review • December 20, 2026
+
+Google verified domain ownership and processed 11 URLs. All 11 were absent at initial inspection and accepted into the priority crawl queue. Those requests establish no rankings. Keep the Google DNS TXT record in place. Search Console reports are at https://search.google.com/search-console?resource_id=sc-domain%3Aorlandocityscreening.top .
+
+- Check the index report and inspect /, /screen-repair/ and /rescreening/ first. If excluded, record the reason, last crawl, fetch, rendered HTML and chosen canonical before changing content.
+- For indexed pages, separate branded queries from nonbrand queries by page. Compare complete periods of 28 days, extend to 90 for sparse data. Record clicks, impressions, CTR, position and qualified requests by landing page separately. Query rows are incomplete. Never assign a query to a caller.
+- If impressions are low, obtain permission for a completed job example on that specific service page. Document the area, month, panel counts, material and decision, with original photos cleared for web use. Only request a domain link from a genuine listing or partner after owner authorization.
+- For impressions without clicks, check actual query, device and result layout before changing one title. For clicks without requests, review mobile form completion, call log matches and manager follow-up.
+- Price comparisons and local citations live in local.py. Recheck rates against the linked originals before changing dated examples. Confirm every customer-facing claim with its source. The two price lists are independent of the contractor.

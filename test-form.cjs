@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const test = require('node:test');
 const script = readFileSync('docs/assets/site.js','utf8');
 
-function fixture(live, response, prefix='', pathname='/', origin='https://example.invalid') {
+function fixture(live, response, prefix='', pathname='/', origin='https://example.invalid',referrer='',search='') {
   const fields = {};
   const values = {website:'',service:'screen-repair',name:'Sample',phone:'4075550132',city:'Orlando',message:'Two roof panels'};
   for(const [key,value] of Object.entries(values)){
@@ -22,8 +22,8 @@ function fixture(live, response, prefix='', pathname='/', origin='https://exampl
   nodes['#lead-form'].addEventListener=(key,fn)=>{listeners[key]=fn};
   const phone={dataset:{placement:'hero'},addEventListener(key,fn){listeners['phone_'+key]=fn}};
   const context={
-    document:{querySelector:key=>nodes[key]??=node(),querySelectorAll:s=>s==='a.call'?[phone]:[],addEventListener(){},body:{dataset:{route:'/screen-repair/'}}},
-    location:{origin,pathname,search:''},window:{},URLSearchParams,AbortController,setTimeout,clearTimeout,
+    document:{referrer,querySelector:key=>nodes[key]??=node(),querySelectorAll:s=>s==='a.call'?[phone]:[],addEventListener(){},body:{dataset:{route:'/screen-repair/'}}},
+    location:{origin,pathname,search,hostname:new URL(origin).hostname},window:{},URLSearchParams,URL,crypto:require('node:crypto').webcrypto,AbortController,setTimeout,clearTimeout,
     fetch:async (url,options)=>{posts.push(JSON.parse(options.body));return {ok:true,json:async()=>response}}
   };
   runInNewContext(script,context);
@@ -63,10 +63,11 @@ test('preview separates intent from saved requests and keeps user input out of e
 test('only confirmed receipts count as saved requests',async()=>{
   const failed=fixture(true,{ok:true});
   await failed.send();
-  assert.equal(failed.events().length,0);
+  assert.deepEqual(Array.from(failed.events(),x=>x.event),['visit']);
   const saved=fixture(true,{ok:true,id:'receipt-1'});
   await saved.send();
   assert.deepEqual(JSON.parse(JSON.stringify(saved.events())),[
+    {event:'visit',placement:'page',page:'/screen-repair/'}, 
     {event:'estimate_saved',placement:'estimate',page:'/screen-repair/'}
   ]);
 });
@@ -86,4 +87,20 @@ test('Pages project only posts inside its own deployment path and origin',async(
   assert.equal(pages.posts.length,1);
   assert.equal(pages.posts[0].source,'orlando-city-screening');
   assert.match(pages.status.textContent,/saved-1/);
+});
+test('organic estimate credit excludes Maps, Gmail and paid clicks',async()=>{
+ for(const [ref,qs,expected] of [
+  ['https://www.google.com/search?q=private','','Google organic'],
+  ['https://www.google.com/','','Google organic'],
+  ['https://maps.google.com/','','Referral'],
+  ['https://www.google.com/maps/place/test','','Referral'],
+  ['https://mail.google.com/','','Referral'],
+  ['https://www.google.com/','?gclid=private','Paid'],
+  ['https://google.com/','?utm_medium=email','Tagged'],
+  ['https://www.google.com.example.com/','','Referral']
+ ]){
+  const f=fixture(true,{ok:true,id:'qa'},'','/','https://example.invalid',ref,qs);
+  await f.send();assert.equal(f.posts[0].channel,expected);
+  assert.ok(!JSON.stringify(f.posts).includes('private'));
+ }
 });

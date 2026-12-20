@@ -221,3 +221,22 @@ footer>small:last-child{text-align:right}
 .calc .btn{color:white}
 @media(max-width:800px){.triplet{grid-template-columns:1fr;gap:14px}.local{gap:20px}}
 @media(max-width:680px){.calc .row{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.calc{padding:20px}.calc label{display:flex;flex-direction:column;justify-content:space-between}.calc input{font-size:16px}.resources{gap:14px}}
+.insight{border-top:1px solid var(--line);scroll-margin-top:95px}
+.insight :is(.prices,details){margin-top:24px}
+.insight p{max-width:58ch}
+.insight summary{font-size:1rem}
+.insight summary:after{content:"+"}
+.insight details[open] summary:after{content:"−"}
+.prices{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.prices caption{text-align:left;color:var(--water);font-weight:bold}
+.prices :is(th,td){border-bottom:1px solid var(--line);padding:12px 5px;text-align:right;line-height:1.25}
+.prices th:first-child{text-align:left;padding-left:0}
+.prices td{color:var(--water);font-weight:bold}
+#panel-tool{align-self:start}
+#panel-tool output{font-size:1.07rem}
+.counts{margin:12px 0 23px}
+.counter{display:grid;grid-template-columns:minmax(0,1fr) 44px 42px 44px;align-items:center;border-bottom:1px solid var(--line);padding-block:10px}
+.counter button{background:#164251;border-radius:9px;font-size:1.45rem;min-height:44px;color:var(--water)}
+.counter button:disabled{opacity:.45}
+.counter strong{text-align:center}
+@media(max-width:420px){.counter,.prices{font-size:.94rem}.counter{grid-template-columns:minmax(0,1fr) 44px 32px 44px}.insight .calc{padding:16px}}

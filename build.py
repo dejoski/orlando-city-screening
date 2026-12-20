@@ -4,6 +4,7 @@ from html import escape as esc
 from urllib.parse import urlsplit
 from xml.sax.saxutils import escape as xml
 import os, json, re
+from local import SUNBIZ, PROFILE, extra, metadata, guide_faq
 from guides import topics, guides, links, article
 
 DOCS = Path(__file__).parent/'docs'
@@ -109,12 +110,12 @@ def planner():
     <p id="explain">If the rest of the mesh is tight and intact, ask about replacing only the damaged sections. Count roof and side panels separately.</p><a class="textlink" id="use" href="#estimate">Use this for my estimate</a></div>
     </div></section>'''
 def faq(key):
-    qa=[('How much does pool screen repair cost in Orlando?', 'The size, number and location of damaged panels affect the price. A roof panel over water can take more work than a wall panel beside the deck. Include panel counts and the height of the enclosure for a free estimate.'),
+    qa=[('How much does pool screen repair cost in Orlando?', 'Two independent Central Florida price lists put one standard side panel at $160 and $165 after minimums. See the <a href="@/screen-repair/#panel-cost">price comparison and sources</a> for roof panels and larger jobs. Request a free estimate for Orlando City Screening pricing.'),
         ('Can you replace just one screen panel?', 'Yes. When the surrounding mesh and frame are in good condition, a <a href="@/screen-repair/">panel repair</a> can be enough. If the mesh is brittle in several places, compare it with a <a href="@/rescreening/">full rescreen</a>.'),
         ('Do I need exact measurements?', 'No. Start with your city, the type of screen and what you can see from the ground. Rough dimensions are useful if you already have them.'),
         ('Can I request an estimate outside Orlando?', 'Include your city in the estimate request or call to confirm coverage for your address before arranging a visit.')]
     if key in topics: qa=topics[key]
-    if key in guides: qa=topics[guides[key][3]][:2]
+    if key in guides: qa=guide_faq[key]
     return '<section id="faq" class="wrap pad pair"><div><div class="kicker">FAQs</div><h2>Before you call</h2></div><div>'+''.join(f'<details><summary>{q}{icon("plus")}</summary><p>{a}</p></details>' for q,a in qa)+'</div></section>'
 def estimate(key):
     options=''.join(f'<option value="{k}" {"selected" if k==key else ""}>{esc(v[0])}</option>' for k,v in services.items())
@@ -126,11 +127,11 @@ def estimate(key):
     <label>City<input name="city" autocomplete="address-level2" required maxlength="90"></label>
     <label>Project details <span>(optional)</span><textarea name="message" rows="3" maxlength="900" placeholder="For example, two torn roof panels above the pool"></textarea></label>
     <input type="text" hidden tabindex="-1" name="website" autocomplete="off">
-    <p class="fine">{'We save your details to follow up on this estimate. We count visits, form activity and phone taps to understand how people find us. By requesting a callback, you agree to be contacted about your project.' if LEADS else 'Preview only. Review your request here without sending any details.'}</p>
+    <p class="fine">{'The site manager receives your details to follow up about an Orlando City Screening estimate. We count visits, form activity and phone taps to understand how people find us. By requesting a callback, you agree to be contacted about your project.' if LEADS else 'Preview only. Review your request here without sending any details.'}</p>
     <button class="btn primary" type="submit" disabled>{'Request a callback' if LEADS else 'Review my request'}</button><p id="status" role="status" tabindex="-1"></p><noscript>Please call for an estimate.</noscript>
     </form></div></section>'''
 def footer():
-    return f'''<footer class="wrap">{brand}<div><a href="@/#services">Services</a><a href="#planner">Project planner</a><a href="#faq">FAQs</a></div>{call('footer')}
+    return f'''<footer class="wrap">{brand}<div><a href="@/#company">Company</a><a href="@/#services">Services</a><a href="#planner">Project planner</a><a href="#faq">FAQs</a></div>{call('footer')}
     <small>Orlando City Screening LLC · Orlando, Florida</small><small>Illustrative images generated for this site.</small></footer>'''
 def write(path,body):
     file=DOCS/path.strip('/')/'index.html'
@@ -141,12 +142,9 @@ def render(key=''):
     path=f'/{key}/' if key else '/'
     subject=guides[key][0] if key in guides else services[key][0] if key else 'Pool screen repair & enclosures'
     target=guides[key][3] if key in guides else key
-    title=esc(subject+' in Orlando, FL | Orlando City Screening')
-    if key in guides:
-        title=esc(subject+' | Orlando City Screening')
-    desc=esc((guides[key][2] if key in guides else services[key][2] if key else 'Pool screen repair, full cage rescreening and patio screening in Orlando, FL.')+' Call (407) 766-0202 for a free estimate.')
+    title,desc=map(esc,metadata[key])
     canonical=f'<link rel="canonical" href="{BASE_URL}{path}">' if ORIGIN else '<meta name="robots" content="noindex">'
-    business={'@context':'https://schema.org','@type':'HomeAndConstructionBusiness','name':'Orlando City Screening LLC','telephone':'+14077660202','areaServed':'Orlando, FL'}
+    business={'@context':'https://schema.org','@type':'Organization','sameAs':[SUNBIZ,PROFILE],'identifier':'L15000181778','name':'Orlando City Screening LLC','telephone':'+14077660202','areaServed':'Orlando, FL'}
     if ORIGIN: business['url']=BASE_URL+'/'
     if ORIGIN:
         business['@id']=BASE_URL+'/#business'
@@ -154,16 +152,24 @@ def render(key=''):
             business={'@context':'https://schema.org','@type':'WebPage','name':subject,'url':BASE_URL+path,'publisher':business}
         elif key:
             business={'@context':'https://schema.org','@type':'Service','serviceType':subject,'areaServed':'Orlando, FL','url':BASE_URL+path,'provider':business}
+    if ORIGIN and key:
+        crumb={'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':[
+          {'@type':'ListItem','position':1,'name':'Home','item':BASE_URL+'/'},
+          {'@type':'ListItem','position':2,'name':subject,'item':BASE_URL+path}]}
+        business=[business,crumb]
     body=article(key) if key in guides else guide(key) if key else cards()
     if key in guides:
         body+=f'<div class="wrap more"><a href="@/{target}/">Explore {esc(services[target][0].lower())}</a></div>'
+    body+=extra(key)
     body+=links(key)
     write(path, f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111111"><meta name="color-scheme" content="dark"><meta name="darkreader-lock">
 <title>{title}</title><meta name="description" content="{desc}">{canonical}
 <link rel="icon" type="image/svg+xml" href="@/assets/mark.svg">
 <link rel="preload" href="@/assets/700.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="@/assets/site.css?v=3"><script defer src="@/assets/site.js?v=3"></script>
+<link rel="stylesheet" href="@/assets/site.css?v=4"><script defer src="@/assets/site.js?v=4"></script>
+<meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:type" content="website">
+<meta property="og:url" content="{BASE_URL}{path}"><meta property="og:image" content="{BASE_URL}/assets/{guides[key][1] if key in guides else services[key][1] if key else 'pool'}.webp">
 <script type="application/ld+json">{json.dumps(business)}</script></head>
 <body data-route="{path}">{header()}<main id="main">{hero(key)}{body}{planner()}{faq(key)}{estimate(target)}</main>{footer()}</body></html>''')
 if __name__=='__main__':

@@ -63,3 +63,15 @@ assert len(sitemap)==len(expected)
 assert {entry[0].text for entry in sitemap}==expected
 assert not ORIGIN or BASE_URL+'/sitemap.xml' in (DOCS/'robots.txt').read_text()
 print(f'PASS · {len(titles)} primary pages, {len(pages)-len(titles)} legacy links, {len(links)} local anchors. Production metadata enabled: {bool(ORIGIN)}')
+from local import guide_faq,metadata
+assert set(metadata)=={'',*services,*guides}
+assert set(guide_faq)==set(guides)
+assert len(set(x[1] for x in metadata.values()))==len(metadata)
+for key in metadata:
+    html=(DOCS/key/'index.html').read_text()
+    assert html.count('id="panel-tool"')==int(key=='screen-repair')
+    if key and ORIGIN:
+        content,trail=json.loads(re.search('<script type="application/ld[+]json">(.*?)</script>',html)[1])
+        assert content['url']==BASE_URL+'/'+key+'/'
+        assert trail['@type']=='BreadcrumbList' and trail['itemListElement'][-1]['item']==content['url']
+print('PASS · unique descriptions, service and guide markup, single repair list')
