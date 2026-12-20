@@ -29,32 +29,115 @@ document.addEventListener('keydown', e => {
     closeMenu();
   }
 });
+// One shared index for the inline image, expanded view and touch gestures.
 const gallery = all('.gallery button');
-gallery.forEach(button=>button.onclick=()=>{
-  gallery.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+if (gallery.length) {
+  const viewer = $('#lightbox');
   const scene = $('#scene');
-  scene.src=button.dataset.image;
-  scene.alt=button.getAttribute('aria-label').slice(5);
-});
+  const large = $('#large');
+  let index=0;
+  let opener;
+  function show(i) {
+    index=(i+gallery.length)%gallery.length;
+    const current=gallery[index];
+    const {image,alt,title}=current.dataset;
+    gallery.forEach(b=>b.setAttribute('aria-pressed',String(b===current)));
+    scene.src=image;
+    scene.alt=alt;
+    $('#position').textContent=title+', '+(index+1)+' of '+gallery.length;
+    if(viewer.open){
+      large.src=image;
+      large.alt=alt;
+      $('#photo-title').textContent=title+' · '+(index+1)+' / '+gallery.length;
+    }
+  }
+  gallery.forEach((b,i)=>b.onclick=()=>show(i));
+  all('[data-move]').forEach(b=>b.onclick=()=>show(index+Number(b.dataset.move)));
+  all('[data-show]').forEach(b=>b.onclick=()=>{
+    opener=menu.contains(b) && menu.classList.contains('open') ? toggle : b;
+    closeMenu();
+    viewer.showModal();
+    show(index);
+    $('#dismiss').focus({preventScroll:true});
+    metric('gallery_open',menu.contains(b)?'menu':'hero');
+  });
+  $('#dismiss').onclick=()=>viewer.close();
+  viewer.addEventListener('click',e=>{
+    if(e.target!==viewer) return;
+    const r=viewer.getBoundingClientRect();
+    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom) viewer.close();
+  });
+  viewer.onclose=()=>opener?.focus({preventScroll:true});
+  viewer.addEventListener('keydown',e=>{
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+      e.preventDefault();
+      show(index+(e.key==='ArrowLeft'?-1:1));
+    }
+  });
+  for(const img of [scene,large]){
+    let start;
+    img.addEventListener('touchstart',e=>{start=e.touches.length===1?e.touches[0]:null;},{passive:true});
+    img.addEventListener('touchend',e=>{
+      if(!start)return;
+      const dx=e.changedTouches[0].clientX-start.clientX;
+      const dy=e.changedTouches[0].clientY-start.clientY;
+      if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)show(index-Math.sign(dx));
+      start=null;
+    },{passive:true});
+  }
+}
 const tips = {
   'screen-repair': $('#explain').textContent,
-  'rescreening':'If several panels are sagging or splitting, compare a full rescreen with a series of repairs. Mention the height of the cage and whether the roof is worn too.',
-  'patio-porch-screening':'For a covered outdoor space, count the openings between posts. Include any door you want to add and where it should open.',
-  'pool-enclosures':'Plan around the whole deck, including seating and access to the yard. Rough deck dimensions and the stage of your pool project are a good start.'
+  'rescreening':'When several sections split or sag, compare a full rescreen with panel repairs. Mention whether the roof mesh is worn too.',
+  'patio-porch-screening':'Count the openings between posts and decide where a door should go. Mention any steps, railings or other obstacles.',
+  'pool-enclosures':'Think about the whole deck, including room for chairs and a path to the yard. Rough dimensions and the stage of your pool project help us plan.',
+  'lanai-screening':'Tell us if the gaps run along the edge of the mesh or under a door. Count the openings and point out any damage to the frame.',
+  'storm-damage-screen-repair':'From the ground, check for missing panels and bent rails. Mention any shift in the frame so we can look beyond the mesh.'
 };
 const choices = all('[data-pick]');
+const mobileGuide = $('#mobile-guide');
 function choose(key){
-  choices.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pick===key)));
+  mobileGuide.value=key;
+  choices.forEach(b=>{
+    const selected=b.dataset.pick===key;
+    b.setAttribute('aria-pressed',String(selected));
+    if(selected){
+      const samePage=document.body.dataset.route==='/'+key+'/';
+      $('#learn').href=samePage?'#planning':b.dataset.path;
+      $('#learn').textContent=samePage?'Project notes':'Service details';
+      $('#guide-image').src=b.dataset.photo;
+    }
+  });
   $('#recommend').textContent=field('service').querySelector('option[value="'+key+'"]').textContent;
   $('#explain').textContent=tips[key];
   $('#use').dataset.service=key;
 }
-choices.forEach(b=>b.onclick=()=>choose(b.dataset.pick));
-choose(Object.hasOwn(tips, field('service').value)?field('service').value:'screen-repair');
+mobileGuide.onchange=()=>{
+  choose(mobileGuide.value);
+  metric('guide_select',mobileGuide.value);
+};
+choices.forEach(b=>b.onclick=()=>{
+  choose(b.dataset.pick);
+  metric('guide_select',b.dataset.pick);
+});
+choose(Object.hasOwn(tips,field('service').value)?field('service').value:'screen-repair');
 $('#use').onclick=()=>{
   field('service').value=$('#use').dataset.service;
   field('service').dispatchEvent(new Event('change',{bubbles:true}));
 };
+const examples={
+  'screen-repair':'One lower wall panel has a tear along the edge.',
+  'rescreening':'Our single-story cage has brittle mesh on the roof and both sides.',
+  'patio-porch-screening':'We have a covered porch with three open sides and want a door to the yard.',
+  'pool-enclosures':'We need a new enclosure around the pool and seating area.',
+  'lanai-screening':'Two sections on our lanai are loose near the door.',
+  'storm-damage-screen-repair':'Two panels above the pool came loose in the wind.'
+};
+function example(){
+  field('message').placeholder=examples[field('service').value]||'Tell us what needs work and where it is.';
+}
+field('service').onchange=example;
+example();
 const area=new URLSearchParams(location.search).get('area');
 if(area && /^(orlando|kissimmee|winter-park|windermere|lake-nona|dr-phillips|oviedo|sanford|winter-garden|clermont)$/.test(area))
   field('city').value=area.split('-').map(s=>s[0].toUpperCase()+s.slice(1)).join(' ');
@@ -102,9 +185,16 @@ form.onsubmit=async e=>{
     if(receipt.ok!==true || !receipt.id) throw new Error('missing receipt');
     status('Your request was saved. Reference '+String(receipt.id)+'.');
     form.reset();
+    example();
     metric('estimate_saved','estimate');
   }catch{
     status('We couldn’t confirm your request. Please call (407) 766-0202.');
   }finally{clearTimeout(timer);submit.disabled=false;}
 };
 submit.disabled=false;
+
+all('a[href="#estimate"]').forEach(a=>a.addEventListener('click',()=>{
+  const area=a.closest('header,section,footer');
+  metric('estimate_click',area?.id||(area?.classList.contains('hero')?'hero':area?.tagName.toLowerCase())||'other');
+}));
+form.addEventListener('input',()=>metric('estimate_start','form'),{once:true});

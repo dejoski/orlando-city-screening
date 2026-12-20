@@ -18,14 +18,17 @@ function fixture(live, response) {
   const nodes={'#lead-form':{dataset:{origin:'https://example.invalid',endpoint:live?'https://example.invalid/leads':''},
     elements:{namedItem:name=>fields[name]},querySelector:()=>submit,reset(){this.cleared=true}}};
   const posts=[];
+  const listeners={};
+  nodes['#lead-form'].addEventListener=(key,fn)=>{listeners[key]=fn};
+  const phone={dataset:{placement:'hero'},addEventListener(key,fn){listeners['phone_'+key]=fn}};
   const context={
-    document:{querySelector:key=>nodes[key]??=node(),querySelectorAll:()=>[],addEventListener(){},body:{dataset:{route:'/screen-repair/'}}},
+    document:{querySelector:key=>nodes[key]??=node(),querySelectorAll:s=>s==='a.call'?[phone]:[],addEventListener(){},body:{dataset:{route:'/screen-repair/'}}},
     location:{origin:'https://example.invalid',search:''},window:{},URLSearchParams,AbortController,setTimeout,clearTimeout,
     fetch:async (url,options)=>{posts.push(JSON.parse(options.body));return {ok:true,json:async()=>response}}
   };
   runInNewContext(script,context);
   const form=nodes['#lead-form'];
-  return {send:()=>form.onsubmit({preventDefault(){}}),form,fields,posts,status:nodes['#status']};
+  return {listeners,events:()=>context.window.dataLayer||[],send:()=>form.onsubmit({preventDefault(){}}),form,fields,posts,status:nodes['#status']};
 }
 test('preview stays local',async()=>{
   const flow=fixture(false);
@@ -45,4 +48,25 @@ test('one request for concurrent clicks, notes survive, receipt required',async(
   assert.equal(flow.form.cleared,true);
   const failed=fixture(true,{ok:true});await failed.send();assert.ok(!failed.form.cleared);
   assert.match(failed.status.textContent,/couldn’t confirm/);
+});
+test('preview separates intent from saved requests and keeps user input out of events',async()=>{
+  const flow=fixture(false);
+  flow.listeners.phone_click();
+  flow.listeners.input();
+  await flow.send();
+  const events=JSON.parse(JSON.stringify(flow.events()));
+  assert.deepEqual(events,[
+    {event:'phone_click',placement:'hero',page:'/screen-repair/'},
+    {event:'estimate_start',placement:'form',page:'/screen-repair/'}
+  ]);
+});
+test('only confirmed receipts count as saved requests',async()=>{
+  const failed=fixture(true,{ok:true});
+  await failed.send();
+  assert.equal(failed.events().length,0);
+  const saved=fixture(true,{ok:true,id:'receipt-1'});
+  await saved.send();
+  assert.deepEqual(JSON.parse(JSON.stringify(saved.events())),[
+    {event:'estimate_saved',placement:'estimate',page:'/screen-repair/'}
+  ]);
 });

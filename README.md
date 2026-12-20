@@ -22,6 +22,6 @@ Set OCS_ORIGIN to the final HTTPS origin and OCS_LEADS_URL to the approved HTTPS
 
 The form sends name, phone, city, service, message, page and source as JSON. The success state requires a successful response with ok=true and an id. A storage receipt alone does not verify client delivery. Test with an authorized contact and verify receipt separately.
 
-The browser emits phone_click and estimate_saved to window.dataLayer with route and placement only. Connect the approved analytics destination before launch. No third-party tracking is loaded here. A tap shows dialing intent. Actual calls on the shared number need separate confirmation.
+Events sent to window.dataLayer include phone_click, estimate_click, estimate_start, estimate_saved, gallery_open and guide_select. Only the route and the placement or service key accompany the event name. The preview never emits estimate_saved. Connect the approved analytics destination before launch. No third-party tracking is loaded here. A tap shows dialing intent. Actual calls on the shared number need separate confirmation.
 
-Confirm business details, service coverage and image rights. The images are AI-generated illustrations. Substitute approved job photos when available. DM Sans is self-hosted under the included OFL license. Check the sitemap, canonical URLs and Search Console after launch.
+Confirm business details, service coverage and image rights. The images are AI-generated illustrations. Substitute approved job photos when available. DM Sans and Fraunces are self-hosted under the included OFL licenses. Check the sitemap, canonical URLs and Search Console after launch.
