@@ -186,7 +186,7 @@ def render(key=''):
     body+=links(key)
     addon='<script defer src="@/assets/prices.js?v=1"></script>' if key==SLUG else ''
     if key==COMPARE:
-        addon='<link rel="stylesheet" href="@/assets/bids.css"><script defer src="@/assets/bids.js"></script>'
+        addon='<link rel="stylesheet" href="@/assets/bids.css"><script defer src="@/assets/bids.js?v=2"></script>'
     write(path, f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111111"><meta name="color-scheme" content="dark"><meta name="darkreader-lock">
 <title>{title}</title><meta name="description" content="{desc}">{canonical}

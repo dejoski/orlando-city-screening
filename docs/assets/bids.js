@@ -34,6 +34,7 @@ if(typeof document!=='undefined')(()=>{
     set(['',0,0,'',0,0]);status.textContent='Enter both subtotals to compare.';tool.querySelector('input').focus()
   };
   const add=document.querySelector('#ask-itemized');
+  add.hidden=false;
   add.addEventListener('click',e=>{
     const message=field('message');
     const question=document.querySelector('#question-text').textContent;
@@ -48,6 +49,8 @@ if(typeof document!=='undefined')(()=>{
     message.value=next;
     field('service').value='screen-repair';
     metric('estimate_click','tool');
+    location.hash='estimate';
+    field('name').focus({preventScroll:true});
   });
   tool.hidden=false;
 })();

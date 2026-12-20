@@ -94,3 +94,7 @@ assert THREAD in (DOCS/'projects/index.html').read_text()
 for rate in history[-1]['rates']:
     assert rate['url'] in compare and rate['name'] in compare
 assert 'No public panel schedule verified.' in compare and 'id="bid-tool"' in compare
+
+# The shared #estimate anchor handler already tracks links. This custom button
+# has its own handler, so putting href="#estimate" on it would double count.
+assert re.search(r'<button [^>]*id="ask-itemized"',compare)

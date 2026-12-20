@@ -41,4 +41,4 @@ def comparison():
     <p>For a sagging rail or a door that no longer closes, ask for a separate frame assessment. A price for fabric alone leaves that question open.</p></div>
     <div><h3>What evidence can I check?</h3><p>For Orlando City Screening, the <a href="@/projects/#rescreen-project">rescreen and fastener album</a> shows a different scope from the <a href="@/projects/#porch-project">porch rebuild</a>. Ask for a job similar to yours and written warranty terms before comparing totals.</p>
     <h3>Ask for an itemized price</h3><p>“<span id="question-text">I have one standard side panel and one roof panel to replace. What is the total for one trip, including your minimum, mesh, labor and cleanup? Please list any exclusions.</span>”</p>
-    <a class="textlink" href="#estimate" id="ask-itemized">Add this question to my estimate request →</a><p id="bid-feedback" role="status"></p></div></section>"""
+    <button hidden type="button" class="btn primary" id="ask-itemized">Add question to request →</button><noscript><a href="#estimate">Request an estimate</a></noscript><p id="bid-feedback" role="status"></p></div></section>"""
