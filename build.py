@@ -95,15 +95,21 @@ def hero(key):
         tag=icon('pin')+' Orlando, FL <i></i> Free estimates'
         summary='From a single torn panel to a brand-new pool enclosure, get a free estimate for your pool, patio or porch.'
     order=[current]+[p for p in ('pool','cage','patio','panel') if p!=current]
+    if key=='screen-repair':
+        summary='One torn roof panel or a few loose screens? Check the cost by panel, then request a free estimate.'
+    if key=='rescreening':
+        summary='Compare full rescreen costs by cage size and see what changes when the frame or fasteners need work.'
     controls=''.join(f'<button aria-pressed="{str(i==0).lower()}" aria-label="Show {esc(photos[p])}" data-image="@/assets/{p}.webp"><img src="@/assets/{p}-small.webp" alt=""></button>' for i,p in enumerate(order))
     return f'''<section class="hero {'sub' if key else ''}"><img id="scene" fetchpriority="high" src="@/assets/{current}.webp" alt="{photos[current]}"><div class="wrap stage">
     <div class="intro"><div class="eyebrow">{tag}</div><h1>{heading}</h1><p>{esc(summary)}</p>
     <div class="actions"><a class="btn bright" href="#estimate">Get a free estimate</a>{call('hero')}</div></div>
     <div class="gallery" role="group" aria-label="Screening examples">{controls}</div></div></section>'''
 def cards():
+    from tracker import day
+    quick=f'''<div class="wrap more" id="quick-check"><a href="@/screen-repair/#panel-cost">One roof panel · {range_for([0,0,1])}</a><a href="@/rescreening/#by-size">Full rescreen costs by size</a><a href="@/orlando-pool-screen-companies/">Compare repair quotes</a></div><p class="wrap worklink">Roof panel example includes visit minimums from {len(latest['rates'])} other providers on {day(latest)}. <a class="textlink" href="@/pool-screen-price-tracker/">See the rate sheets</a>. Request a separate estimate from Orlando City Screening.</p>'''
     links=''.join(f'''<a class="tile" href="@/{k}/"><div><img loading="lazy" alt="" src="@/assets/{services[k][1]}-card.webp"></div>
     <h3>{esc(services[k][0])}</h3><p>{esc(services[k][2])}</p></a>''' for k in list(services)[:4])
-    return f'''<section class="wrap pad" id="services"><div class="kicker">Our services</div><div class="sectiontitle"><h2>What do you need screened?</h2><a href="@/pool-screen-price-tracker/">Compare panel prices</a></div>
+    return quick+f'''<section class="wrap pad" id="services"><div class="kicker">Our services</div><div class="sectiontitle"><h2>What do you need screened?</h2><a href="@/pool-screen-price-tracker/">Compare panel prices</a></div>
     <div class="cards">{links}</div><div class="more"><a href="@/pool-screen-price-tracker/">Pool screen price tracker</a><a href="@/projects/">Project photos &amp; reviews</a> <a href="@/lanai-screening/">Lanai screening</a><a href="@/storm-damage-screen-repair/">Storm damage repair</a></div></section>'''
 def guide(k):
     title,img,_,question,answer,scope,related=services[k]
@@ -176,7 +182,10 @@ def render(key=''):
         body=projects(THREAD)
     else:
         body=article(key) if key in guides else guide(key) if key else cards()
-        body+=extra(key)
+        if key in ('screen-repair','rescreening'):
+            body=extra(key)+body
+        else:
+            body+=extra(key)
         if key in guides:
             body+=f'<div class="wrap more"><a href="@/{target}/">Explore {esc(services[target][0].lower())}</a></div>'
         if key in ('rescreening','pool-enclosures','patio-porch-screening'):

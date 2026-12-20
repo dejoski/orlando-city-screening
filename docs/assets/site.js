@@ -111,9 +111,11 @@ function attribution(){
      ['Orlando Mom','orlandomom.com'],['This Is Florida','thisisflorida.us'],
      ['The Florida Guide','theflguide.com'],['SiteCity','sitecity.org'],
      ['NoSignupTools','nosignuptools.com'],['FreeNoSignup','freenosignup.com'],
-     ['IgnLab','launch.ignlab.net'],['Zearches','zearches.com'],['SchemaFinder','schemafinder.com']
+     ['IgnLab','launch.ignlab.net'],['Zearches','zearches.com'],['SchemaFinder','schemafinder.com'],
+     ['Morning Orlando','morningorlando.com'],['Wave Locals','wavelocals.com'],['Wave Locals','homelifewave.com'],
+     ['Florida Does It','floridadoesit.com'],['PITHE','pithegroup.com'],['CityCrown','citycrown.ai']
    ].find(([,host])=>viaHost===host||viaHost.endsWith('.'+host)||(tag==='floridahomenetwork'&&host==='floridahomenetwork.com'));
-   info.channel=paid?'Paid':ai?ai[0]:directory?directory[0]:params.has('utm_source')||params.has('utm_medium')?'Tagged':!ref||ref===location.hostname?'Direct':
+   info.channel=paid?'Paid':ai?ai[0]:directory?directory[0]:tag==='google'&&params.get('utm_medium')?.toLowerCase()==='organic'?'Google organic':params.has('utm_source')||params.has('utm_medium')?'Tagged':!ref||ref===location.hostname?'Direct':
      google?'Google organic':
      /(^|\.)(bing|duckduckgo|yahoo|ecosia)\.(com|org)$/.test(ref)?'Other search':
      /(^|\.)(instagram|facebook|tiktok|pinterest)\.com$/.test(ref)?'Social':'Referral';
@@ -173,7 +175,7 @@ form.onsubmit=async e=>{
     if(!response.ok) throw new Error('request failed');
     const receipt=await response.json();
     if(receipt.ok!==true || !receipt.id) throw new Error('missing receipt');
-    status('Your request was saved. Reference '+String(receipt.id)+'.');
+    status('Your request was saved. Reference '+String(receipt.id)+'. Your details are in the site manager’s inbox for follow-up.');
     form.reset();
     if(!receipt.duplicate)metric('estimate_saved','estimate');
   }catch{

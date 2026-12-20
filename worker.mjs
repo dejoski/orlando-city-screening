@@ -3,7 +3,8 @@ const services=['Help me decide','Pool screen repair','Pool cage rescreening','P
 const routes=['/','/orlando-pool-screen-companies/','/pool-screen-price-tracker/','/projects/','/pool-enclosures/','/screen-repair/','/rescreening/','/storm-damage-screen-repair/','/patio-porch-screening/','/lanai-screening/','/pool-screen-cost/','/screen-mesh/','/repair-or-rescreen/','/enclosure-planning/'];
 const channels=['ChatGPT','Claude','Perplexity','Gemini','Copilot','Grok','Google organic','Other search','Direct','Paid','Referral','Social','Tagged','Unknown',
  'Florida Home Network','Trusoro','BestYell','TechTools','CityLocal Orlando','Near Me Orlando','Orlando Mom','This Is Florida',
- 'The Florida Guide','SiteCity','NoSignupTools','FreeNoSignup','IgnLab','Zearches','SchemaFinder'];
+ 'The Florida Guide','SiteCity','NoSignupTools','FreeNoSignup','IgnLab','Zearches','SchemaFinder',
+ 'Morning Orlando','Wave Locals','Florida Does It','PITHE','CityCrown'];
 const json=(data,status=200,extra={})=>Response.json(data,{status,headers:{'cache-control':'private, no-store','x-robots-tag':'noindex','X-Content-Type-Options':'nosniff',...extra}});
 const fail=(status=400)=>json({ok:false},status);
 const token=()=>crypto.randomUUID().replaceAll('-','');
@@ -75,20 +76,50 @@ async function admin(env,r,path,d,ip){
   await stmt(env,'DELETE FROM auth WHERE digest=?',key).run();
   return json({ok:true},200,sessionCookie('',0));
  }
+ // Only manual, manager-confirmed handoffs. This endpoint never sends customer data.
+ if(path==='/api/handoff'){
+  const id=str(d.id,16);
+  if(!/^[a-f0-9]{16}$/.test(id)||typeof d.sent!=='boolean')return fail();
+  if(!d.sent){
+   await stmt(env,'DELETE FROM handoffs WHERE lead_id=?',id).run();
+   return json({recorded:null});
+  }
+  const [,read]=await env.DB.batch([
+   stmt(env,"INSERT OR IGNORE INTO handoffs(lead_id,recorded) SELECT id,? FROM leads WHERE id=? AND test=0 AND stage NOT IN ('Spam','Duplicate')",t,id),
+   stmt(env,"SELECT recorded FROM handoffs h JOIN leads l ON h.lead_id=l.id WHERE l.id=? AND l.test=0 AND l.stage NOT IN ('Spam','Duplicate')",id)
+  ]);
+  return read.results.length?json(read.results[0]):fail(404);
+ }
  if(path==='/api/inbox'){
   const offset=Number.isSafeInteger(d.offset)&&d.offset>=0?d.offset:0;
   const days=[7,28,90].includes(d.days)?d.days:28;
   const start=t-days*86400;
   const [leads,stats,taps,summary,phone]=await env.DB.batch([
-   stmt(env,'SELECT id,created,name,phone,service,city,message,channel,landing,page,campaign,stage,revenue_cents,notes,notification FROM leads WHERE test=0 ORDER BY created DESC,id LIMIT 51 OFFSET ?',offset),
-   stmt(env,`SELECT channel,landing,sum(event='visit') visits,sum(event='phone_click') taps,sum(event='estimate_start') starts,sum(event='saved') forms FROM (SELECT channel,landing,event FROM events WHERE test=0 AND created>=? UNION ALL SELECT channel,landing,'saved' FROM leads WHERE test=0 AND stage!='Spam' AND created>=?) GROUP BY channel,landing ORDER BY forms DESC,taps DESC,visits DESC`,start,start),
+   stmt(env,'SELECT id,created,name,phone,service,city,message,channel,landing,page,campaign,stage,revenue_cents,notes,notification,h.recorded FROM leads LEFT JOIN handoffs h ON h.lead_id=leads.id WHERE test=0 ORDER BY created DESC,id LIMIT 51 OFFSET ?',offset),
+   stmt(env,`WITH activity AS (
+     SELECT e.channel,e.landing,e.event,c.stage,c.revenue_cents,NULL AS recorded
+       FROM events e LEFT JOIN calls c ON e.id=c.event_id AND e.event='phone_click'
+       WHERE e.test=0 AND e.created>=?
+     UNION ALL
+     SELECT l.channel,l.landing,'saved',l.stage,l.revenue_cents,h.recorded
+       FROM leads l LEFT JOIN handoffs h ON l.id=h.lead_id
+       WHERE l.test=0 AND l.stage NOT IN ('Spam','Duplicate') AND l.created>=?
+   )
+   SELECT channel,landing,sum(event='visit') visits,sum(event='phone_click') taps,
+     sum(event='estimate_start') starts,sum(event='saved') forms,
+     count(recorded) handoffs,
+     count(CASE WHEN event='phone_click' AND stage IN ('Confirmed','Quoted','Lost','Won') THEN 1 END) verified,
+     count(CASE WHEN stage IN ('Quoted','Won') THEN 1 END) quoted_or_won,
+     count(CASE WHEN stage='Won' THEN 1 END) won,
+     sum(CASE WHEN stage='Won' THEN revenue_cents ELSE 0 END) cents
+   FROM activity GROUP BY channel,landing ORDER BY won DESC,handoffs DESC,verified DESC,forms DESC,visits DESC`,start,start),
    stmt(env,`SELECT e.id,e.created,e.page,e.placement,e.channel,e.campaign,c.stage,c.notes,c.revenue_cents
      FROM events e LEFT JOIN calls c ON c.event_id=e.id WHERE e.event='phone_click' AND e.test=0 AND e.created>=? ORDER BY e.created DESC LIMIT 100`,start),
    stmt(env,"SELECT count(*) won,coalesce(sum(revenue_cents),0) cents FROM leads WHERE test=0 AND stage='Won' AND created>=?",start),
    stmt(env,`SELECT count(*) confirmed,coalesce(sum(stage='Won'),0) won,coalesce(sum(CASE WHEN stage='Won' THEN revenue_cents ELSE 0 END),0) cents
      FROM calls JOIN events ON events.id=calls.event_id WHERE events.test=0 AND events.created>=? AND stage IN ('Confirmed','Quoted','Lost','Won')`,start)
   ]);
-  return json({leads:leads.results,stats:stats.results,taps:taps.results,summary:summary.results[0],phone:phone.results[0]});
+  return json({start,end:t,leads:leads.results,stats:stats.results,taps:taps.results,summary:summary.results[0],phone:phone.results[0]});
  }
  if(path==='/api/call'){
   if(!['Unverified','Confirmed','Quoted','Won','Lost','Duplicate','Spam'].includes(d.stage)||!Number.isSafeInteger(d.cents)||d.cents<0||d.cents>1e10||typeof d.notes!=='string'||d.notes.length>900)return fail();
@@ -99,7 +130,7 @@ async function admin(env,r,path,d,ip){
   return change.meta.changes?json({ok:true}):fail(404);
  }
  if(path==='/api/update'){
-  if(!['New','Contacted','Quoted','Won','Lost','Spam'].includes(d.stage)||!Number.isSafeInteger(d.cents)||d.cents<0||d.cents>1e10||typeof d.notes!=='string'||d.notes.length>900)return fail();
+  if(!['New','Contacted','Quoted','Won','Lost','Duplicate','Spam'].includes(d.stage)||!Number.isSafeInteger(d.cents)||d.cents<0||d.cents>1e10||typeof d.notes!=='string'||d.notes.length>900)return fail();
   const result=await stmt(env,'UPDATE leads SET stage=?,revenue_cents=?,notes=? WHERE id=? AND test=0',d.stage,d.cents,d.notes,str(d.id,16)).run();
   return result.meta.changes?json({ok:true}):fail(404);
  }

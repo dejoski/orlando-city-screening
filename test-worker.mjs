@@ -90,3 +90,37 @@ test('IndexNow submits canonical pages once, confirms key and ignores query stri
   assert.equal(db.prepare('select status from discovery').get().status,202);
  }finally{global.fetch=original}
 });
+test('Manual handoffs persist through a sale without attributing duplicate leads or unverified taps',async()=>{
+ const item={...data,channel:'Morning Orlando',message:'Handoff audit',landing:'/screen-repair/'};
+ const {id}=await (await post('leads',item)).json();
+ await Promise.all(tasks);
+ const sent={id,sent:true};
+ assert.equal((await post('handoff',sent)).status,401);
+ await post('login',{email:env.OWNER});
+ const code=calls.at(-1).text.match(/[a-f0-9]{12}/)[0];
+ const cookie=(await post('verify',{code})).headers.get('set-cookie').split(';')[0];
+ const count=calls.length;
+ const mark=async sent=>post('handoff',{id,sent},cookie);
+ const read=async()=> (await (await post('inbox',{days:28},cookie)).json());
+ const stats=async()=> (await read()).stats.find(r=>r.channel===item.channel);
+ assert.equal((await mark('true')).status,400);
+ assert.equal((await post('handoff',{id:'aaaaaaaaaaaaaaaa',sent:true},cookie)).status,404);
+ const {recorded}=await (await mark(true)).json();
+ assert.ok(recorded);assert.equal((await (await mark(true)).json()).recorded,recorded);
+ assert.equal((await read()).leads.find(l=>l.id===id).recorded,recorded);
+ const outcome=stage=>post('update',{id,stage,notes:'Private',cents:17250},cookie);
+ await outcome('Won');
+ await post('events',{...item,event:'phone_click',placement:'header'});
+ const tap=(await read()).taps.find(t=>t.channel===item.channel);
+ const call=stage=>post('call',{id:tap.id,stage,cents:15000,notes:''},cookie);
+ const v=async()=>{const r=await stats();return [r.forms,r.handoffs,r.verified,r.quoted_or_won,r.won,r.cents]};
+ assert.deepEqual(await v(),[1,1,0,1,1,17250]);
+ await call('Won');assert.deepEqual(await v(),[1,1,1,2,2,32250]);
+ await call('Duplicate');assert.deepEqual(await v(),[1,1,0,1,1,17250]);
+ for(const stage of ['Spam','Duplicate']){
+  await outcome(stage);assert.equal((await mark(true)).status,404);
+  assert.deepEqual(await v(),[0,0,0,0,0,0]);
+ }
+ await outcome('New');await mark(false);assert.deepEqual(await v(),[1,0,0,0,0,0]);
+ assert.equal(calls.length,count);
+});

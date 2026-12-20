@@ -111,6 +111,15 @@ test('Pages project only posts inside its own deployment path and origin',async(
 test('organic estimate credit excludes Maps, Gmail and paid clicks',async()=>{
  for(const [ref,qs,expected] of [
   ['https://www.google.com/search?q=private','','Google organic'],
+  ['', '?utm_source=google&utm_medium=organic','Google organic'],
+  ['https://morningorlando.com/private','','Morning Orlando'],
+  ['https://homelifewave.com/private','','Wave Locals'],
+  ['https://www.wavelocals.com/','','Wave Locals'],
+  ['https://floridadoesit.com/','','Florida Does It'],
+  ['https://pithegroup.com/','','PITHE'],
+  ['https://citycrown.ai/','','CityCrown'],
+  ['https://citycrown.ai.example.com/','','Referral'],
+  ['https://morningorlando.com/','?gclid=private','Paid'],
   ['https://www.google.com/','','Google organic'],
   ['https://maps.google.com/','','Referral'],
   ['', '?utm_source=chatgpt.com','ChatGPT'],

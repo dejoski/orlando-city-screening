@@ -17,24 +17,45 @@ function table(target,labels,rows){
 }
 function card(l,phone=false){
  const item=el('card').content.cloneNode(true),q=s=>item.querySelector(s);
- const f=q('form'),b=q('button'),msg=q('span');
+ const f=q('form'),b=q('form button'),msg=q('span');
  if(phone){
   q('h3').textContent=stamp(l.created);
-  q('a').remove();
+  q('a').remove();q('.handoff').remove();
   q('p').textContent=l.channel+' '+l.campaign+' · '+l.page+' · '+l.placement;
   q('small').textContent='Tap '+l.id.slice(0,10);
   f.elements.stage.replaceChildren();
   for(const v of ['Unverified','Confirmed','Quoted','Won','Lost','Duplicate','Spam'])add(f.elements.stage,'option',v);
  }else{
+ const copy=q('.copy'),record=q('.record'),note=q('.handoff small');
+ function draw(){
+  record.disabled=copy.disabled=['Duplicate','Spam'].includes(l.stage);
+  record.textContent=l.recorded?'Undo sent status':'Mark as sent';
+  note.textContent=l.recorded?'Marked sent '+stamp(l.recorded):'No handoff recorded';
+ }
+ draw();
+ copy.onclick=async()=>{
+  try{
+   await navigator.clipboard.writeText(['Orlando City Screening · '+l.id,l.service,l.name+' · '+l.city,l.phone,l.message].filter(Boolean).join('\n'));
+   note.textContent='Copied to clipboard. No message sent.';
+  }catch{note.textContent='Select the customer details above to copy them.'}
+ };
+ record.onclick=async()=>{
+  record.disabled=true;
+  try{
+   const r=await post('handoff',{id:l.id,sent:!l.recorded});
+   l.recorded=r.recorded;draw();await refresh(true);
+  }catch(e){draw();note.textContent=e.message}
+ };
+ item.querySelector('form').addEventListener('saved',draw);
  q('h3').textContent=l.name+' · '+l.city;
  q('a').textContent=l.phone;q('a').href='tel:+1'+l.phone;
  q('p').textContent=l.service+' · '+stamp(l.created)+'\n'+l.message;
  q('p+p').textContent=l.channel+' '+l.campaign+' · '+l.landing+' → '+l.page;
  q('small').textContent='Reference '+l.id+' · Alert '+l.notification;
  }
- f.elements.stage.value=l.stage||'Unverified';f.elements.revenue.value=l.revenue_cents/100;f.elements.notes.value=l.notes;
+ f.elements.stage.value=l.stage||'Unverified';f.elements.revenue.value=l.revenue_cents/100;f.elements.notes.value=l.notes||'';
  f.onsubmit=async e=>{e.preventDefault();b.disabled=true;
- try{await post(phone?'call':'update',{id:l.id,stage:f.elements.stage.value,cents:Math.round(f.elements.revenue.value*100),notes:f.elements.notes.value});msg.textContent='Saved';await refresh(true)}
+ try{await post(phone?'call':'update',{id:l.id,stage:f.elements.stage.value,cents:Math.round(f.elements.revenue.value*100),notes:f.elements.notes.value});l.stage=f.elements.stage.value;f.dispatchEvent(new Event('saved'));msg.textContent='Saved';await refresh(true)}
  catch(err){msg.textContent=err.message}finally{b.disabled=false}};
  el(phone?'taps':'items').append(item);
 }
@@ -43,11 +64,28 @@ async function refresh(metricsOnly=false){
  const d=await post('inbox',{offset,days:Number(el('days').value)});
  el('auth').hidden=true;el('report').hidden=el('logout').hidden=false;notice('');
  const metrics=el('metrics');metrics.replaceChildren();
- for(const [name,value] of Object.entries({Visits:'visits','Phone taps':'taps','Form starts':'starts','Saved forms':'forms','Verified calls':d.phone.confirmed,Won:d.summary.won+d.phone.won,Revenue:(d.summary.cents+d.phone.cents)/100})){
+ for(const [name,value] of Object.entries({Visits:'visits','Phone taps':'taps','Form starts':'starts','Valid forms':'forms','Forms sent':'handoffs','Verified calls':d.phone.confirmed,Won:d.summary.won+d.phone.won,Revenue:(d.summary.cents+d.phone.cents)/100})){
   const count=typeof value==='string'?d.stats.reduce((n,r)=>n+r[value],0):value;
-  add(add(metrics,'div',name),'strong',(name==='Revenue'?'$':'')+count.toLocaleString('en-US'));
+  add(add(metrics,'div',name),'strong',(name==='Revenue'?'$':'')+count.toLocaleString('en-US',name==='Revenue'?{minimumFractionDigits:2}:undefined));
  }
- table('sources',['Source','Landing page','Visits','Taps','Starts','Forms'],d.stats.map(r=>[r.channel,r.landing,r.visits,r.taps,r.starts,r.forms]));
+ const labels=['Source','Landing page','Visits','Taps','Starts','Valid forms','Forms sent','Verified calls','Quoted or won','Won','Revenue USD'];
+ const rows=d.stats.map(r=>[r.channel,r.landing,r.visits,r.taps,r.starts,r.forms,r.handoffs,r.verified,r.quoted_or_won,r.won,(r.cents/100).toFixed(2)]);
+ table('sources',labels,rows);
+ const google=d.stats.filter(r=>r.channel==='Google organic');
+ const sum=k=>google.reduce((n,r)=>n+r[k],0);
+ const tally=(k,unit)=>sum(k)+' '+unit+(sum(k)===1?'':'s');
+ el('organic').textContent=['Google organic',tally('visits','visit'),tally('forms','valid form'),tally('handoffs','form')+' sent',tally('verified','verified call'),sum('won')+' won','$'+(sum('cents')/100).toFixed(2)].join(' · ');
+ const exportBtn=el('export');
+ exportBtn.disabled=!rows.length;
+ exportBtn.onclick=()=>{
+  const period=[d.start,d.end].map(t=>new Date(t*1000).toISOString());
+  const csv=[['From UTC','As of UTC',...labels],...rows.map(r=>[...period,...r])]
+   .map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  a.download='orlando-screening-'+period[0].slice(0,10)+'-to-'+period[1].slice(0,10)+'.csv';
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+ };
  if(!metricsOnly){
   el('taps').replaceChildren();if(!d.taps.length)el('taps').textContent='No phone taps during this period.';
   d.taps.forEach(t=>card(t,true));

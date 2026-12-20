@@ -98,3 +98,10 @@ assert 'No public panel schedule verified.' in compare and 'id="bid-tool"' in co
 # The shared #estimate anchor handler already tracks links. This custom button
 # has its own handler, so putting href="#estimate" on it would double count.
 assert re.search(r'<button [^>]*id="ask-itemized"',compare)
+from tracker import dollars
+from local import combined_visit
+for rate in history[-1]['rates']:
+    two=price(rate,[1,0,1])
+    trips=price(rate,[1,0,0])+price(rate,[0,0,1])
+    assert f'<td>{dollars(two)}</td><td>{dollars(trips)}</td>' in combined_visit()
+assert '930</td><td>$1,163–$1,721' in (DOCS/'rescreening/index.html').read_text()

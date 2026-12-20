@@ -20,3 +20,13 @@ details>div{overflow:auto}
 table{width:100%;text-align:left;border-collapse:collapse;white-space:nowrap}
 td,th{padding:10px;border-top:1px solid #36434c}
 button:disabled{opacity:.4}
+
+.handoff{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:16px 0}
+.handoff button,#export{border:1px solid #478087;border-radius:8px;padding:10px 14px}
+#organic{padding:14px 18px;border-left:3px solid var(--water);background:#132c35}
+#sources{margin-bottom:20px}
+#metrics strong{overflow-wrap:normal}
+#metrics>div{flex-basis:165px;min-width:0;margin:0}
+@media(max-width:550px){#metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}#metrics>div{padding:14px}#metrics strong{overflow-wrap:anywhere;font-size:1.3rem}}
+input,select,textarea{color:#f3fbff;color-scheme:dark}
+select{appearance:auto}

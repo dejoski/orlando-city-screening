@@ -306,3 +306,11 @@ footer>small:last-child{text-align:right}
  .guidehead .textlink{font-size:.92rem}
  .guidehead .eyebrow{font-size:.7rem;letter-spacing:.08em}
 }
+#quick-check{margin-block:26px 10px}
+#quick-check+.worklink{font-size:.94rem;color:#c6d7df;margin-bottom:0}
+:is(#one-visit,#by-size) .prices{font-size:clamp(.84rem,1.45vw,1.02rem)}
+:is(#one-visit,#by-size) th{overflow-wrap:anywhere}
+@media(max-width:410px){
+ :is(#one-visit,#by-size) .prices :is(td,th){padding-inline:3px}
+ #one-visit .prices th:first-child{max-width:32vw}
+}

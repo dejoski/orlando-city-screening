@@ -57,8 +57,8 @@ def repair_summary():
     <h2>How much does one pool screen panel cost?</h2><div class="pair rates"><div>
     <p>One standard side panel works out to {range_for([0,1,0])} across {len(latest['rates'])} published price lists, including visit minimums. One side and one roof together come to {range_for([0,1,1])}.</p>
     <p>These examples use other providers’ rates checked {day(latest)}. Orlando City Screening quotes each job separately.</p>
-    <p><a href="@/{SLUG}/">Compare panel counts, sources and price history</a></p></div>
-    <div><table class="prices"><caption>One visit, including applicable minimums</caption><tbody>""" + ''.join(f'<tr><th scope="row">{label}</th><td>{range_for(counts)}</td></tr>' for label,counts in [('1 lower',[1,0,0]),('1 side',[0,1,0]),('1 roof',[0,0,1]),('2 roof',[0,0,2])])+ '</tbody></table></div></div></section>'
+    <p><a href="@/{SLUG}/">Compare panel counts, sources and price history</a> or <a href="#panel-list">make a repair list</a>.</p></div>
+    <div><table class="prices"><caption>One visit, including applicable minimums</caption><tbody>""" + ''.join(f'<tr><th scope="row">{label}</th><td>{range_for(counts)}</td></tr>' for label,counts in [('1 lower',[1,0,0]),('1 side',[0,1,0]),('1 roof',[0,0,1]),('2 side',[0,2,0]),('2 roof',[0,0,2])])+ '</tbody></table></div></div></section>'
 
 def tracker():
     rows=latest['rates']
