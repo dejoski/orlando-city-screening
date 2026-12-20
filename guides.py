@@ -33,6 +33,7 @@ topics={
 ('Should I ask for a rescreen after a storm?', 'Count the panels that failed during the storm and note which other panels were already worn. Ask for one scope covering recent damage and another covering older mesh so you can see the difference in cost.'),
 ('What if part of the frame looks bent?', 'Describe the location in relation to the house, a door or a corner. Request a frame assessment before relying on a mesh-only price. A photo alone cannot establish whether the structure is sound.')]}
 guides={
+'orlando-pool-screen-companies':('Compare Orlando pool screen repair companies','panel','Check two panel repair bids and compare published minimums.','screen-repair'),
 'pool-screen-price-tracker':('Orlando pool screen repair price tracker','panel','Compare Orlando pool screen repair prices for lower, wall and roof panels with visit minimums included.','screen-repair'),
 'projects':('Orlando City Screening projects and reviews','cage','Browse two documented Orlando City Screening projects, from a full rescreen to a covered porch and new enclosure.',''),
 'pool-screen-cost':('Pool cage rescreening cost calculator','pool','Estimate screen area and compare a planning range with the rates on a written quote.','rescreening'),
@@ -40,7 +41,7 @@ guides={
 'screen-mesh':('Pool screen mesh comparison','patio','Compare standard 18 × 14, fine 20 × 20 and reinforced screen for a pool cage or lanai.','rescreening'),
 'enclosure-planning':('Orlando pool enclosure costs and permits','cage','Find the right local office and prepare a deck plan before requesting a new enclosure.','pool-enclosures')}
 def links(current):
-    return '<div class="wrap more resources">'+''.join(f'<a href="@/{k}/">{label}</a>' for k,label in zip(guides,('Panel price tracker','Projects & reviews','Rescreen cost calculator','Repair vs. rescreen','Compare mesh','Local planning guide')) if k!=current)+'</div>'
+    return '<div class="wrap more resources">'+''.join(f'<a href="@/{k}/">{label}</a>' for k,label in zip(guides,('Compare repair companies','Panel price tracker','Projects & reviews','Rescreen cost calculator','Repair vs. rescreen','Compare mesh','Local planning guide')) if k!=current)+'</div>'
 def fields(items):
     return ''.join(f'<label>{label}<input type="number" min="{low}" max="{high}" step="{step}" value="{v}" required name="{key}"></label>' for key,label,low,high,step,v in items)
 def tool(key):

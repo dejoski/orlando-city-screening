@@ -4,6 +4,7 @@ from html import escape as esc
 from urllib.parse import urlsplit
 from xml.sax.saxutils import escape as xml
 import os, json, re
+from compare import SLUG as COMPARE, comparison, THREAD
 from tracker import SLUG, MAPS, BZ, GALLERY, tracker, projects, csv_text, range_for, latest, history
 from local import SUNBIZ, PROFILE, extra, metadata, guide_faq
 from guides import topics, guides, links, article
@@ -75,6 +76,8 @@ def header():
     {call('header')}<a class="btn primary headquote" href="#estimate">Free estimate</a>
     <button id="toggle" aria-expanded="false" aria-controls="menu" aria-label="Menu">{icon("menu")}{icon("close")}</button></div></header>'''
 def hero(key):
+    if key==COMPARE:
+        return '<div class="wrap guidehead"><div class="eyebrow"><a href="@/">Home</a> <span class="slash">/</span> Guides</div><a class="textlink" href="@/pool-screen-price-tracker/">Price tracker</a></div>'
     if key in (SLUG,'projects'):
         return f'''<div class="wrap guidehead"><div class="eyebrow"><a href="@/">Home</a> <span class="slash">/</span> {"Price tracker" if key==SLUG else "Projects"}</div><a class="textlink" href="{"@/projects/" if key==SLUG else "@/pool-screen-price-tracker/"}">{"Projects" if key==SLUG else "Price tracker"}</a></div>'''
 
@@ -156,7 +159,8 @@ def render(key=''):
             business={'@context':'https://schema.org','@type':'CollectionPage' if key=='projects' else 'WebPage','name':subject,'url':BASE_URL+path,'publisher':business}
             if key==SLUG:
                 business['mainEntity']={'@type':'Dataset','name':'Orlando pool screen repair panel prices','description':metadata[key][1],'url':BASE_URL+path,'datePublished':history[0]['date'],'variableMeasured':['Lower panel rate (USD)','Side panel rate (USD)','Roof panel rate (USD)','Visit minimum (USD)'],'measurementTechnique':'Public price schedules checked by date. Apply each provider’s eligible minimum once per visit.','dateModified':latest['date'],'temporalCoverage':history[0]['date']+'/'+latest['date'],'spatialCoverage':'Central Florida','creator':{'@type':'Organization','name':'Orlando City Screening website'},'citation':[r['url'] for r in latest['rates']],'distribution':{'@type':'DataDownload','encodingFormat':'text/csv','contentUrl':BASE_URL+'/assets/orlando-panel-prices.csv'}}
-            if key=='projects':business['citation']=[GALLERY,BZ]
+            if key=='projects':business['citation']=[GALLERY,BZ,THREAD]
+            if key==COMPARE:business['citation']=[r['url'] for r in latest['rates']]
         elif key:
             business={'@context':'https://schema.org','@type':'Service','serviceType':subject,'areaServed':'Orlando, FL','url':BASE_URL+path,'provider':business}
     if ORIGIN and key:
@@ -166,8 +170,10 @@ def render(key=''):
         business=[business,crumb]
     if key==SLUG:
         body=tracker()
+    elif key==COMPARE:
+        body=comparison()
     elif key=='projects':
-        body=projects()
+        body=projects(THREAD)
     else:
         body=article(key) if key in guides else guide(key) if key else cards()
         body+=extra(key)
@@ -179,6 +185,8 @@ def render(key=''):
             body+=f'<p class="wrap worklink">Related project · <a class="textlink" href="@/projects/#{album}">{label}</a></p>'
     body+=links(key)
     addon='<script defer src="@/assets/prices.js?v=1"></script>' if key==SLUG else ''
+    if key==COMPARE:
+        addon='<link rel="stylesheet" href="@/assets/bids.css"><script defer src="@/assets/bids.js"></script>'
     write(path, f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111111"><meta name="color-scheme" content="dark"><meta name="darkreader-lock">
 <title>{title}</title><meta name="description" content="{desc}">{canonical}

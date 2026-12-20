@@ -1,0 +1,39 @@
+.companies h1{max-width:22ch}
+.companies .basis{max-width:98ch;font-size:1rem}
+.bids{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.bids caption{text-align:left;font-weight:700;margin:34px 0 10px;color:var(--water)}
+.bids th,.bids td{text-align:right;padding:18px 12px;border-bottom:1px solid var(--line)}
+.bids th:first-child{text-align:left;width:35%;padding-left:0}
+.bids thead{color:#c6d7df;font-size:.95rem}
+.bids small{display:block;color:#c6d7df;line-height:1.45;font-weight:400;font-size:.9rem;margin-top:4px}
+.bids tbody td:last-child{font-weight:bold;color:var(--water)}
+.companies a,.bid-summary button{color:var(--water);text-decoration:underline;text-underline-offset:4px}
+#compare-quotes p{max-width:80ch}
+.bid-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:30px 0 12px}
+.bid-pair fieldset{margin:0;background:var(--mist);padding:20px;border:1px solid var(--line);min-width:0;border-radius:12px}
+.bid-pair legend{font-weight:bold;padding:0 6px;font-size:1.3rem}
+.bid-pair label,.bid-pair span{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
+.bid-pair input{font:inherit;min-width:0;width:46%;background:#0d191e;color:white;border:1px solid #698792;border-radius:6px;padding:10px}
+.bid-pair input::placeholder{color:#b6c6cb}
+.bid-pair span{color:var(--water);border-top:1px solid var(--line);margin:20px 0 0;padding-top:16px;flex-wrap:wrap}
+.bid-summary{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap}
+.bid-summary output{font-weight:700;flex:1 0 54%;color:var(--water)}
+.bid-summary button{background:transparent;border:none;padding:10px 0;cursor:pointer}
+@media(max-width:850px){
+.bids,.bids tbody,.bids th,.bids caption{display:block;width:100%}
+.bids thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.bids tr{display:block;background:var(--mist);margin:12px 0;padding:16px;border-radius:12px}
+.bids th:first-child{width:100%;padding:0 0 10px}
+.bids td{display:flex;justify-content:space-between;gap:8px;padding:9px 0;flex-wrap:wrap;font-size:1rem}
+.bids td[data-label]::before{content:attr(data-label);color:#c6d7df;font-weight:400}
+.bids td:last-child{border:0;padding-bottom:0}
+.bids td[colspan]{display:block;text-align:left}
+.bid-pair{grid-template-columns:1fr}
+.bid-summary output{flex-basis:100%}
+.bid-pair fieldset{padding:14px}
+.bid-pair label{font-size:.95rem}
+.bid-pair input{font-size:16px}
+}
+
+#compare-quotes{scroll-margin-top:96px}
+@media(max-width:600px){.bid-pair input{width:50%}}

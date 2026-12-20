@@ -53,8 +53,8 @@ for page in pages:
         assert f'rel="canonical" href="{BASE_URL}{route}"' in text
         assert f'data-origin="{ORIGIN}" data-prefix="{PREFIX}"' in text
         assert 'Review my request' not in text and LEADS
-    assert text.count('href="tel:+14077660202"') == (3 if page.parent.name in ('projects','pool-screen-price-tracker') else 4)
-    assert len(re.findall(r'data-image="',text))==(0 if page.parent.name in ('projects','pool-screen-price-tracker') else 4)
+    assert text.count('href="tel:+14077660202"') == (3 if page.parent.name in ('projects','pool-screen-price-tracker','orlando-pool-screen-companies') else 4)
+    assert len(re.findall(r'data-image="',text))==(0 if page.parent.name in ('projects','pool-screen-price-tracker','orlando-pool-screen-companies') else 4)
     assert set(re.findall(r'data-pick="([^"]+)"',text))==set(services)
 for page,anchor in links: assert anchor in ids[page],(page,anchor)
 sitemap=ElementTree.parse(DOCS/'sitemap.xml').getroot()
@@ -88,3 +88,9 @@ for s in history:
 assert all(f'/{k}/' in (DOCS.parent/'worker.mjs').read_text() for k in [*services,*guides])
 assert json.loads(re.search('<script type="application/json" id="observations">(.*?)</script>',(DOCS/SLUG/'index.html').read_text())[1])==history
 print('PASS · every price observation matches the published CSV and the calculator')
+from compare import SLUG as COMPARE,THREAD
+compare=(DOCS/COMPARE/'index.html').read_text()
+assert THREAD in (DOCS/'projects/index.html').read_text()
+for rate in history[-1]['rates']:
+    assert rate['url'] in compare and rate['name'] in compare
+assert 'No public panel schedule verified.' in compare and 'id="bid-tool"' in compare

@@ -1,6 +1,6 @@
 const root='https://orlandocityscreening.top';
 const services=['Help me decide','Pool screen repair','Pool cage rescreening','Patio & porch screening','New pool enclosures','Lanai screening','Storm damage screen repair'];
-const routes=['/','/pool-screen-price-tracker/','/projects/','/pool-enclosures/','/screen-repair/','/rescreening/','/storm-damage-screen-repair/','/patio-porch-screening/','/lanai-screening/','/pool-screen-cost/','/screen-mesh/','/repair-or-rescreen/','/enclosure-planning/'];
+const routes=['/','/orlando-pool-screen-companies/','/pool-screen-price-tracker/','/projects/','/pool-enclosures/','/screen-repair/','/rescreening/','/storm-damage-screen-repair/','/patio-porch-screening/','/lanai-screening/','/pool-screen-cost/','/screen-mesh/','/repair-or-rescreen/','/enclosure-planning/'];
 const channels=['ChatGPT','Claude','Perplexity','Gemini','Copilot','Grok','Google organic','Other search','Direct','Paid','Referral','Social','Tagged','Unknown'];
 const json=(data,status=200,extra={})=>Response.json(data,{status,headers:{'cache-control':'private, no-store','x-robots-tag':'noindex','X-Content-Type-Options':'nosniff',...extra}});
 const fail=(status=400)=>json({ok:false},status);

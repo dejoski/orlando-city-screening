@@ -20,3 +20,11 @@ test('every observation applies the minimum once and only within its scope',()=>
     assert.equal(bill.total,Math.max(base,floor));
   }
 });
+const {bidTotal}=require('./docs/assets/bids.js');
+test('written quote comparison applies the minimum once, then adds extras in cents',()=>{
+ assert.equal(bidTotal(['110','160','25']),18500);
+ assert.equal(bidTotal(['175','0','0']),17500);
+ assert.equal(bidTotal(['15.39','12.01','0.03']),1542);
+ assert.equal(bidTotal(['0','0','0']),0);
+ for(const v of ['','-1','42.111','1000000','NaN','1e9'])assert.equal(bidTotal([v,'0','0']),null);
+});

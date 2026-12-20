@@ -10,6 +10,7 @@ RATE_A = 'https://fullscreenfix.com/pool-screen-repair-orlando-guide'
 
 
 metadata = {
+ 'orlando-pool-screen-companies':('Compare Orlando Pool Screen Repair Companies & Quotes','See which Central Florida screen companies publish rates, compare the cost of a second panel and check two written quotes for visit minimums and extras.'),
  'pool-screen-price-tracker':('Pool Screen Repair Prices in Orlando | Panel Price Tracker','Compare three Central Florida price lists by panel type and visit minimum. Build a repair list, check price history or download the data free.'),
  'projects':('Orlando City Screening | Project Photos & Reviews','Explore 42 photos across two linked albums showing a full pool cage rescreen, fastener replacement and a covered porch rebuild. Read customer feedback.'),
  'pool-enclosures':('New Pool Enclosures Orlando, FL | Design & Estimates','Plan a screened pool enclosure in Orlando. Compare deck layouts, door placement and permit questions before requesting a free estimate.'),
@@ -76,6 +77,10 @@ def extra(k):
     return block('Project checklist',h,f'<p>{p}</p>',f'<h3>{h2}</h3><p>{p2}</p>')
 
 guide_faq = {
+'orlando-pool-screen-companies':[
+ ('Who has the lowest price for my panels?', 'Use the <a href="@/pool-screen-price-tracker/">panel tracker</a> to check a particular mix of openings. The examples exclude unpublished prices. Ask for the total for your address and compare the same mesh, scope and warranty.'),
+ ('Does a visit minimum get added to labor?', 'A minimum sets a floor for the work covered by that charge. If the work costs $125 and the minimum is $150, the covered work costs $150. A separately billed trip fee goes in extras. Ask which arrangement applies.'),
+ ('Can I compare a full rescreen with a few panels here?', 'Use the <a href="@/repair-or-rescreen/">repair versus rescreen calculator</a> for that decision. The two-quote tool above assumes both estimates cover the same work.')],
 'pool-screen-price-tracker':[
  ('Why does a lower panel cost the same as a side panel for one visit?', 'A provider may charge different unit prices but apply the same minimum to both visits. Add a second panel to see when the combined price rises above that minimum.'),
  ('Can I use these numbers for a complete rescreen?', 'Full cages are often priced by surface area. For widespread wear, use the <a href="@/pool-screen-cost/">screen area calculator</a> to compare full rescreen bids.')],

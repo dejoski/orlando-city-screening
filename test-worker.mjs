@@ -74,7 +74,7 @@ test('IndexNow submits canonical pages once, confirms key and ignores query stri
   assert.equal(db.prepare('select status from discovery').get().status,429);
   db.exec("update discovery set attempted=0,accepted='"+JSON.stringify({'/':manifest['/']})+"'");
   await get('/sitemap.xml');await get('/sitemap.xml');
-  assert.equal(requests.length,2);assert.equal(requests[1].urlList.length,12);
+  assert.equal(requests.length,2);assert.equal(requests[1].urlList.length,Object.keys(manifest).length-1);
   const {key,urlList}=requests[0];
   assert.equal(await (await get('/'+key+'.txt')).text(),key);
   assert.deepEqual(urlList.sort(),Object.keys(manifest).map(p=>host+p).sort());
