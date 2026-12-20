@@ -1,59 +1,161 @@
-import os, json, html
-OUT=os.path.expanduser('~/workspace/orlando-city-screening/docs')
-PHONE='(407) 766-0202'; TEL='tel:+14077660202'
-CITIES=[('Orlando','32837','Hunter\'s Creek, Lake Nona corridor and Dr. Phillips pool homes'),
-('Kissimmee','34744','Buenaventura Lakes, Poinciana and vacation-rental pool decks'),
-('Winter Park','32789','lakefront homes and older aluminum enclosures due for rescreening'),
-('Windermere','34786','Isleworth and Butler Chain lake homes with large custom enclosures'),
-('Lake Nona','32827','newer HOA communities where screen standards are strict'),
-('Dr Phillips','32819','Bay Hill and Sand Lake pool homes'),
-('Oviedo','32765','Alafaya corridor and Mitchell Hammock neighborhoods'),
-('Sanford','32771','Lake Mary and Heathrow-area pool homes'),
-('Winter Garden','34787','Horizon West and Stoneybrook communities'),
-('Clermont','34711','South Lake hill-country pool homes')]
-SERVICES=[
-('pool-enclosures','Pool Enclosures','pool enclosure','Custom aluminum pool enclosures built to Florida wind code — measured, permitted where required, and screened with premium mesh.'),
-('rescreening','Pool Rescreening','pool rescreening','Full rescreening of existing enclosures: old mesh out, spline replaced, every panel re-tensioned so it stays drum-tight.'),
-('screen-repair','Screen Repair','screen repair','Torn panels, blown-out sections, sagging doors and pet damage repaired same-week in most cases.'),
-('patio-porch-screening','Patio & Porch Screening','patio screening','Turn an open patio or porch into a bug-free room with framed screen walls and a proper screen door.'),
-('lanai-screening','Lanai Screening','lanai screening','Lanai enclosures and rescreening that keep the view and lose the mosquitoes, no-see-ums and debris.'),
-('storm-damage-screen-repair','Storm Damage Screen Repair','storm damage screen repair','Hurricane and storm-torn screens, bent frames and collapsed sections assessed free and repaired fast.')]
-def slug(s): return s.lower().replace(' ','-')
-def page(title,desc,body,path):
-    schema={"@context":"https://schema.org","@type":"LocalBusiness","name":"Orlando City Screening","telephone":"+1-407-766-0202","address":{"@type":"PostalAddress","streetAddress":"2514 Albaca Dr","addressLocality":"Orlando","addressRegion":"FL","postalCode":"32837"},"aggregateRating":{"@type":"AggregateRating","ratingValue":"5.0","reviewCount":"39"},"areaServed":"Central Florida","foundingDate":"2015"}
-    return f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc)}">
-<link rel="canonical" href="https://www.orlandocityscreening.com{path}">
-<script type="application/ld+json">{json.dumps(schema)}</script>
-<style>body{{font-family:system-ui,sans-serif;margin:0;color:#1f2937;line-height:1.6}}header{{background:#a21caf;color:#fff;padding:14px 20px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}}header a{{color:#fde047;font-weight:800;text-decoration:none}}main{{max-width:860px;margin:auto;padding:24px 20px}}h1{{line-height:1.2}}.cta{{background:#fde047;padding:18px;border-radius:12px;margin:24px 0}}.cta a{{font-size:1.3em;font-weight:900;color:#86198f}}input,select,textarea{{width:100%;padding:10px;margin:6px 0 14px;border:1px solid #ccc;border-radius:8px}}button{{background:#a21caf;color:#fff;border:0;padding:14px 28px;border-radius:8px;font-weight:800;font-size:1.05em}}footer{{background:#1f2937;color:#fff;padding:20px;text-align:center}}footer a{{color:#fde047}}.links a{{display:inline-block;margin:4px 10px 4px 0}}</style></head>
-<body><header><strong>Orlando City Screening</strong><span>★ 5.0 (39 Google reviews) · Since 2015</span><a href="{TEL}">Call {PHONE} — Free Estimate</a></header>
-<main>{body}
-<div class="cta"><strong>Free estimate.</strong> Call <a href="{TEL}">{PHONE}</a> or send the form — owner Vick answers.</div>
-<form id="lead-form"><label>Name<input name="name" required></label><label>Phone<input name="phone" type="tel" required></label><label>City<input name="city"></label><label>What do you need?<select name="service">{''.join(f'<option>{s[1]}</option>' for s in SERVICES)}</select></label><label>Details<textarea name="details" rows="3"></textarea></label><input name="website" tabindex="-1" autocomplete="off" style="display:none"><button>Get My Free Estimate</button><p id="lead-msg" role="status"></p></form>
-<script>document.getElementById('lead-form').addEventListener('submit',async e=>{{e.preventDefault();const f=e.target,m=document.getElementById('lead-msg');if(f.website.value)return;const d=Object.fromEntries(new FormData(f));d.source='orlando-city-screening';m.textContent='Sending…';try{{const r=await fetch('https://central-florida-well-pros-leads.dejanstajic12.workers.dev/leads',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify(d)}});if(!r.ok)throw 0;m.textContent='Got it — Vick will call you back. For faster service call (407) 766-0202.';f.reset();}}catch(_ ){{m.textContent='Something went wrong — please call (407) 766-0202.';}}}});</script>
-</main><footer>Orlando City Screening · 2514 Albaca Dr, Orlando, FL 32837 · <a href="{TEL}">{PHONE}</a></footer></body></html>'''
-urls=[]
-def write(path,content):
-    d=os.path.join(OUT,path.strip('/')); os.makedirs(d,exist_ok=True)
-    open(os.path.join(d,'index.html'),'w').write(content); urls.append(path)
-# home
-svc_links=''.join(f'<a href="/{s[0]}/">{s[1]} in Orlando</a>' for s in SERVICES)
-city_links=''.join(f'<a href="/locations/{slug(c[0])}/">Screening in {c[0]}</a>' for c in CITIES)
-write('/',page('Pool Enclosures & Screen Repair Orlando FL | Orlando City Screening','Pool enclosures, rescreening and screen repair in Orlando & Central Florida. 5.0 stars, 39 Google reviews, since 2015. Free estimates: (407) 766-0202.',
-f'''<h1>Pool Enclosures &amp; Screen Repair in Orlando, FL</h1><p>Orlando City Screening builds and repairs pool enclosures, lanais, patios and porches across Central Florida. Family-owned since 2015, rated <strong>5.0 stars across 39 Google reviews</strong>, with free estimates and owner Vick on every job.</p><h2>Services</h2><p class="links">{svc_links}</p><h2>Service areas</h2><p class="links">{city_links}</p>''','/'))
-for s in SERVICES:
-    links=''.join(f'<a href="/locations/{slug(c[0])}/{s[0]}/">{s[1]} in {c[0]}</a>' for c in CITIES)
-    write(f'/{s[0]}/',page(f'{s[1]} Orlando FL | Orlando City Screening',f'{s[1]} in Orlando & Central Florida — {s[3]} Free estimate: {PHONE}.',
-    f'<h1>{s[1]} in Orlando, FL</h1><p>{s[3]}</p><p>Serving Orlando and Central Florida since 2015 with a 5.0-star rating across 39 Google reviews. Every estimate is free and itemized — mesh type, panel count and hardware spelled out before work starts.</p><h2>{s[1]} by city</h2><p class="links">{links}</p>',f'/{s[0]}/'))
-for c in CITIES:
-    links=''.join(f'<a href="/locations/{slug(c[0])}/{s[0]}/">{s[1]} in {c[0]}</a>' for s in SERVICES)
-    write(f'/locations/{slug(c[0])}/',page(f'Pool Enclosures & Screen Repair {c[0]} FL | Orlando City Screening',f'Pool enclosures, rescreening and screen repair in {c[0]}, FL {c[1]}. 5.0 stars, free estimates: {PHONE}.',
-    f'<h1>Pool Enclosures &amp; Screen Repair in {c[0]}, FL</h1><p>We screen and repair enclosures across {c[0]} ({c[1]}) — {c[2]}. Free estimates, 5.0 stars across 39 Google reviews, family-owned since 2015.</p><h2>Services in {c[0]}</h2><p class="links">{links}</p>',f'/locations/{slug(c[0])}/'))
-    for s in SERVICES:
-        others=''.join(f'<a href="/locations/{slug(o[0])}/{s[0]}/">{s[1]} in {o[0]}</a>' for o in CITIES if o!=c)
-        write(f'/locations/{slug(c[0])}/{s[0]}/',page(f'{s[1]} {c[0]} FL | Orlando City Screening',f'{s[2].capitalize()} in {c[0]}, FL {c[1]} — {s[3]} Free estimate: {PHONE}.',
-        f'''<h1>{s[1]} in {c[0]}, FL</h1><p>{s[3]}</p><p>In {c[0]} ({c[1]}) that usually means {c[2]}. Orlando City Screening has served Central Florida since 2015 and holds a 5.0-star rating across 39 Google reviews. Estimates are free and itemized: mesh, panels, spline and hardware listed before any work starts, so the number you approve is the number you pay.</p><h2>What to expect</h2><p>Measure and inspect first, quote in writing, then schedule. Most repairs finish in one visit; full rescreens and new enclosures are scheduled around material and permitting where required. Call <a href="{TEL}">{PHONE}</a> with your {c[1]} address and a photo of the enclosure for the fastest quote.</p><h2>{s[1]} nearby</h2><p class="links">{others}</p>''',f'/locations/{slug(c[0])}/{s[0]}/'))
-sm='<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>https://www.orlandocityscreening.com{u}</loc></url>' for u in urls)+'</urlset>'
-open(os.path.join(OUT,'sitemap.xml'),'w').write(sm)
-open(os.path.join(OUT,'robots.txt'),'w').write('User-agent: *\nAllow: /\nSitemap: https://www.orlandocityscreening.com/sitemap.xml\n')
-print(len(urls),'pages')
+"""Build the Pages site with only the Python standard library. Preview is the default."""
+from pathlib import Path
+from html import escape as esc
+from urllib.parse import urlsplit
+from xml.sax.saxutils import escape as xml
+import os, json, re
+
+DOCS = Path(__file__).parent/'docs'
+ORIGIN = os.getenv('OCS_ORIGIN','').rstrip('/')
+LEADS = os.getenv('OCS_LEADS_URL','')
+if ORIGIN and not re.fullmatch(r'https://[a-zA-Z0-9.-]+', ORIGIN):
+    raise ValueError('Set OCS_ORIGIN to one HTTPS origin without a path.')
+if LEADS and (not ORIGIN or urlsplit(LEADS).scheme != 'https' or not urlsplit(LEADS).hostname):
+    raise ValueError('Set both OCS_ORIGIN and the approved HTTPS lead endpoint.')
+PHONE='(407) 766-0202'
+TEL='tel:+14077660202'
+CITIES=['Orlando','Kissimmee','Winter Park','Windermere','Lake Nona','Dr Phillips','Oviedo','Sanford','Winter Garden','Clermont']
+def slug(name):
+    return name.lower().replace(' ','-')
+
+# Navigation label, photo, summary, homeowner decision, guidance, scope and related service.
+services={
+'screen-repair':('Pool screen repair','panel','Replace a torn side panel or fix a loose section above the pool.',
+'Can I replace just one panel?',
+'If the surrounding screen is still tight and flexible, a single damaged section is a good place to start. A clean tear through the mesh usually calls for a new panel. If the mesh has slipped along an edge, the retaining strip, called spline, may also need attention.',
+'Count damaged wall and roof panels separately. Mention any torn corners or loose edges and whether a section sits directly over water. A wide photo from the deck can help show access.','rescreening'),
+'rescreening':('Pool cage rescreening','pool','Refresh worn mesh across an existing pool enclosure.',
+'When is a full rescreen worth it?',
+'Look for several sagging panels, frayed corners or mesh that has started splitting in unrelated places. If new holes appear soon after each repair, compare a full rescreen with the cost of replacing another group of panels.',
+'Give the approximate length and width of the enclosure, the number of stories and the type of roof. Pricing depends on the surface of the walls and roof, so the pool footprint tells only part of the story.','screen-repair'),
+'patio-porch-screening':('Patio & porch screening','patio','Screen in an open porch or replace worn panels around your patio.',
+'Is there already a frame?',
+'On an open covered patio, the spacing between columns affects the panel layout. Think about which side should open to the yard and how furniture will fit through the door. If the porch already has screens, a damaged panel may be all you need to replace.',
+'Count the open bays and give a rough width and height for each. Include the number of doors and any steps, railings or unusual openings that affect access.','lanai-screening'),
+'pool-enclosures':('New pool enclosures','cage','Plan a screened space around your pool, deck and seating area.',
+'Where should the enclosure end?',
+'Start with the walking paths you use around the water. Leave room to pull out chairs and choose a door location that makes it easy to reach the yard. Consider how the roof will meet the house and which views matter most from inside.',
+'Share approximate deck dimensions, whether the pool is already built and any design requirements you have from your HOA. Ask what the estimate includes for site preparation and approvals.','patio-porch-screening'),
+'lanai-screening':('Lanai screening','patio','Close in a covered lanai or repair existing mesh while keeping your view.',
+'Which openings matter most?',
+'Look out from where you normally sit. The position of existing columns and doors determines how the screen can frame that view. When replacing mesh, consider the balance between airflow and a tighter weave for small insects.',
+'Describe the current openings, which panels need work and whether pets use the space. Mention any gaps under the door separately from tears in the mesh.','patio-porch-screening'),
+'storm-damage-screen-repair':('Storm damage screen repair','panel','Identify damaged sections and describe what changed after a storm.',
+'Is the damage limited to the screen?',
+'Loose or missing mesh is different from a bent rail, a shifting post or a roof that has changed shape. Flag visible frame damage in the request so the scope can be reviewed before planning a panel repair.',
+'From the ground, note which sides were affected, whether panels are missing and whether the door still closes. Leave inaccessible sections to the crew.','screen-repair')
+}
+photos={'pool':'A sunlit pool beneath a bronze screen enclosure','cage':'A screened pool viewed from the garden','patio':'A covered porch screened against the garden','panel':'A roller pressing spline into the screen frame'}
+paths={'phone':'M22 16.9v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-17.7-17.7A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.89.69 2.79a2 2 0 0 1-.45 2.11L8.1 9.9a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.33 1.84.57 2.8.69A2 2 0 0 1 22 16.9Z',
+'pin':'M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0 M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+'menu':'M3 5h18M3 12h18M3 19h18','down':'m6 9 6 6 6-6',
+'plus':'M5 12H19M12 5V19','check':'m4 12 5 5 11-11','close':'M5 5l14 14M5 19 19 5',
+'doc':'M9 5H5V22H19V5H15M9 3H15V7H9ZM8 12H16M8 16H13'}
+def icon(k):
+    return f'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{paths[k]}"/></svg>'
+mark='''<svg viewBox="0 0 66 54" width="62" height="51" aria-hidden="true"><circle cx="43" cy="16" r="12" fill="#ffc543"/><g stroke="currentColor" stroke-width="3.2" fill="none" stroke-linejoin="round"><path d="M3 43V19L23 5 63 17V43M3 19H43L63 17M23 5 43 19V42M23 19V41M3 31H43L63 29M53 18V41"/><path d="M2 44Q10 40 18 44T34 44T50 44T65 44M2 51Q10 47 18 51T34 51T50 51T65 51"/></g></svg>'''
+brand=f'<a class="brand" href="@/" aria-label="Orlando City Screening home">{mark}<span>Orlando City<small>SCREENING</small></span></a>'
+def call(where,label=PHONE):
+    return f'<a class="call" aria-label="Call Orlando City Screening at {PHONE}" data-placement="{where}" href="{TEL}">{icon("phone")}{label}</a>'
+def service_links():
+    return ''.join(f'<a href="@/{k}/">{esc(v[0])}</a>' for k,v in services.items())
+def header():
+    return f'''<a class="skip" href="#main">Skip to content</a><header><div class="wrap bar">{brand}
+    <nav id="menu" aria-label="Primary"><details class="dropdown"><summary>Services {icon('down')}</summary><div>{service_links()}<a href="@/#services">All services</a></div></details>
+    <a href="#planner">Project planner</a><a href="#faq">FAQs</a></nav>
+    {call('header')}<a class="btn wine headquote" href="#estimate">Free estimate</a>
+    <button id="toggle" aria-expanded="false" aria-controls="menu" aria-label="Menu">{icon("menu")}{icon("close")}</button></div></header>'''
+def hero(key):
+    if key:
+        label,current,summary=services[key][:3]
+        heading=esc(label)+' in Orlando'
+        tag='<a href="@/">Home</a> <span class="slash">/</span> Services'
+    else:
+        current='pool'
+        heading='Pool screen repair <br>&amp; enclosures <br>in Orlando'
+        tag=icon('pin')+' Orlando, FL <i></i> Since 2015'
+        summary='From a single torn panel to a brand-new pool enclosure, get a free estimate for your pool, patio or porch.'
+    order=[current]+[p for p in ('pool','cage','patio','panel') if p!=current]
+    controls=''.join(f'<button aria-pressed="{str(i==0).lower()}" aria-label="Show {esc(photos[p])}" data-image="@/assets/{p}.webp"><img src="@/assets/{p}-small.webp" alt=""></button>' for i,p in enumerate(order))
+    return f'''<section class="hero {'sub' if key else ''}"><img id="scene" fetchpriority="high" src="@/assets/{current}.webp" alt="{photos[current]}"><div class="wrap stage">
+    <div class="intro"><div class="eyebrow">{tag}</div><h1>{heading}</h1><p>{esc(summary)}</p>
+    <div class="actions"><a class="btn gold" href="#estimate">Get a free estimate</a>{call('hero')}</div></div>
+    <div class="gallery" role="group" aria-label="Screening examples">{controls}</div></div></section>'''
+def cards():
+    links=''.join(f'''<a class="tile" href="@/{k}/"><div><img loading="lazy" alt="" src="@/assets/{services[k][1]}-card.webp"></div>
+    <h3>{esc(services[k][0])}</h3><p>{esc(services[k][2])}</p></a>''' for k in list(services)[:4])
+    return f'''<section class="wrap pad" id="services"><div class="kicker">Our services</div><div class="sectiontitle"><h2>What do you need screened?</h2><a href="#planner">Help me decide</a></div>
+    <div class="cards">{links}</div><div class="more">Also available <a href="@/lanai-screening/">Lanai screening</a><a href="@/storm-damage-screen-repair/">Storm damage repair</a></div></section>'''
+def guide(k):
+    title,img,_,question,answer,scope,related=services[k]
+    return f'''<section class="wrap pad pair guide"><div><div class="kicker">Planning your project</div><h2>{question}</h2><p>{answer}</p></div><div><h3>What to include in your estimate request</h3><p>{scope}</p><a href="@/{related}/">Explore {esc(services[related][0].lower())}</a></div></section>'''
+def planner():
+    return f'''<section class="plan" id="planner"><div class="wrap pad pair">
+    <div><div class="kicker">Project planner</div><h2>Repair or rescreen?</h2>
+    <p>Tell us what you see. Get a recommendation before you share any contact details.</p>
+    <div class="choices"><button data-pick="screen-repair" aria-pressed="true">One or two tears</button><button data-pick="rescreening" aria-pressed="false">Worn mesh all over</button><button data-pick="patio-porch-screening" aria-pressed="false">Open patio or porch</button><button data-pick="pool-enclosures" aria-pressed="false">No pool enclosure yet</button></div></div>
+    <div class="advice" aria-live="polite"><small>Suggested service</small><h3 id="recommend">Pool screen repair</h3>
+    <p id="explain">If the rest of the mesh is tight and intact, ask about replacing only the damaged sections. Count roof and side panels separately.</p><a class="textlink" id="use" href="#estimate">Use this for my estimate</a></div>
+    </div></section>'''
+def faq():
+    qa=[('How much does pool screen repair cost in Orlando?', 'The size, number and location of damaged panels affect the price. A roof panel over water can take more work than a wall panel beside the deck. Include panel counts and the height of the enclosure for a free estimate.'),
+        ('Can you replace just one screen panel?', 'Yes. When the surrounding mesh and frame are in good condition, a <a href="@/screen-repair/">panel repair</a> can be enough. If the mesh is brittle in several places, compare it with a <a href="@/rescreening/">full rescreen</a>.'),
+        ('Do I need exact measurements?', 'No. Start with your city, the type of screen and what you can see from the ground. Rough dimensions are useful if you already have them.'),
+        ('Can I request an estimate outside Orlando?', 'Include your city in the estimate request or call to confirm coverage for your address before arranging a visit.')]
+    return '<section id="faq" class="wrap pad pair"><div><div class="kicker">FAQs</div><h2>Before you call</h2></div><div>'+''.join(f'<details><summary>{q}{icon("plus")}</summary><p>{a}</p></details>' for q,a in qa)+'</div></section>'
+def estimate(key):
+    options=''.join(f'<option value="{k}" {"selected" if k==key else ""}>{esc(v[0])}</option>' for k,v in services.items())
+    return f'''<section id="estimate"><div class="wrap pad pair"><div><div class="kicker">Free estimates</div><h2>Tell us about<br>your project.</h2>
+    <p>Prefer to talk it through? Call Orlando City Screening directly.</p>{call('estimate')}</div>
+    <form id="lead-form" method="post" data-endpoint="{esc(LEADS)}" data-origin="{esc(ORIGIN)}">
+    <label>Service<select name="service"><option value="">Help me decide</option>{options}</select></label>
+    <div class="row"><label>Your name<input name="name" autocomplete="name" required minlength="2" maxlength="90"></label><label>Phone number<input name="phone" type="tel" autocomplete="tel" required maxlength="24"></label></div>
+    <label>City<input name="city" autocomplete="address-level2" required maxlength="90"></label>
+    <label>Project details <span>(optional)</span><textarea name="message" rows="3" maxlength="900" placeholder="For example, two torn roof panels above the pool"></textarea></label>
+    <input type="text" hidden tabindex="-1" name="website" autocomplete="off">
+    <p class="fine">{'By requesting a callback, you agree to be contacted about this project.' if LEADS else 'Preview only. Review your request here without sending any details.'}</p>
+    <button class="btn gold" type="submit" disabled>{'Request a callback' if LEADS else 'Review my request'}</button><p id="status" role="status" tabindex="-1"></p><noscript>Please call for an estimate.</noscript>
+    </form></div></section>'''
+def footer():
+    return f'''<footer class="wrap">{brand}<div><a href="@/#services">Services</a><a href="#planner">Project planner</a><a href="#faq">FAQs</a></div>{call('footer')}
+    <small>Orlando City Screening LLC · Orlando, Florida</small><small>Illustrative images generated for this site.</small></footer>'''
+def write(path,body):
+    file=DOCS/path.strip('/')/'index.html'
+    file.parent.mkdir(parents=True,exist_ok=True)
+    root='../'*len(file.parent.relative_to(DOCS).parts) or './'
+    file.write_text(body.replace('@/',root),encoding='utf8')
+def render(key=''):
+    path=f'/{key}/' if key else '/'
+    subject=services[key][0] if key else 'Pool screen repair & enclosures'
+    title=esc(subject+' in Orlando, FL | Orlando City Screening')
+    desc=esc((services[key][2] if key else 'Pool screen repair, full cage rescreening and patio screening in Orlando, FL.')+' Call (407) 766-0202 for a free estimate.')
+    canonical=f'<link rel="canonical" href="{ORIGIN}{path}">' if ORIGIN else '<meta name="robots" content="noindex">'
+    business={'@context':'https://schema.org','@type':'HomeAndConstructionBusiness','name':'Orlando City Screening LLC','foundingDate':'2015','telephone':'+14077660202','areaServed':'Orlando, FL'}
+    if ORIGIN: business['url']=ORIGIN+'/'
+    body=guide(key) if key else cards()
+    write(path, f'''<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{title}</title><meta name="description" content="{desc}">{canonical}
+<link rel="icon" type="image/svg+xml" href="@/assets/mark.svg">
+<link rel="preload" href="@/assets/700.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="@/assets/site.css"><script defer src="@/assets/site.js"></script>
+<script type="application/ld+json">{json.dumps(business)}</script></head>
+<body data-route="{path}">{header()}<main id="main">{hero(key)}{body}{planner()}{faq()}{estimate(key)}</main>{footer()}</body></html>''')
+if __name__=='__main__':
+    (DOCS/'assets').mkdir(parents=True,exist_ok=True)
+    (DOCS/'assets/mark.svg').write_text(mark.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" color="#831636" '))
+    render()
+    for key in services: render(key)
+    # Keep old shared links working without publishing 70 almost identical city pages.
+    for city in CITIES:
+        for key in ['',*services]:
+            target='@/'+(key+'/' if key else '')+'?area='+slug(city)
+            write(f'/locations/{slug(city)}/{key}/',f'''<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orlando City Screening | {city}</title><meta http-equiv="refresh" content="0;url={target}"></head>
+<body><a href="{target}">Continue to Orlando City Screening</a></body></html>''')
+    urls=['/']+[f'/{k}/' for k in services] if ORIGIN else []
+    sm='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+    sm+=''.join(f'<url><loc>{xml(ORIGIN+u)}</loc></url>\n' for u in urls)+'</urlset>\n'
+    (DOCS/'sitemap.xml').write_text(sm)
+    (DOCS/'robots.txt').write_text('User-agent: *\nAllow: /\n'+(f'Sitemap: {ORIGIN}/sitemap.xml\n' if ORIGIN else ''))
