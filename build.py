@@ -1,17 +1,18 @@
-"""Build the Pages site with only the Python standard library. Default output targets the repository’s Pages path."""
+"""Build the production site or an offline preview with Python 3.10+."""
 from pathlib import Path
 from html import escape as esc
 from urllib.parse import urlsplit
 from xml.sax.saxutils import escape as xml
 import os, json, re
+from guides import topics, guides, links, article
 
 DOCS = Path(__file__).parent/'docs'
-# Production uses the original GitHub project path unless the deployment
+# Production targets the Cloudflare custom domain unless the deployment
 # supplies its own origin. Explicit preview builds never contact the lead API.
 PAGES_ORIGIN = 'https://dejoski.github.io'
 PREVIEW = os.getenv('OCS_PREVIEW') == '1'
-ORIGIN = '' if PREVIEW else os.getenv('OCS_ORIGIN',PAGES_ORIGIN).rstrip('/')
-LEADS = '' if PREVIEW else os.getenv('OCS_LEADS_URL','https://central-florida-well-pros-leads.dejanstajic12.workers.dev/leads')
+ORIGIN = '' if PREVIEW else os.getenv('OCS_ORIGIN','https://orlandocityscreening.top').rstrip('/')
+LEADS = '' if PREVIEW else os.getenv('OCS_LEADS_URL',ORIGIN+'/api/leads')
 if not PREVIEW and not re.fullmatch(r'https://[a-zA-Z0-9.-]+', ORIGIN):
     raise ValueError('Set OCS_ORIGIN to one HTTPS origin without a path.')
 if not PREVIEW and (urlsplit(LEADS).scheme != 'https' or not urlsplit(LEADS).hostname):
@@ -72,14 +73,18 @@ def header():
     {call('header')}<a class="btn primary headquote" href="#estimate">Free estimate</a>
     <button id="toggle" aria-expanded="false" aria-controls="menu" aria-label="Menu">{icon("menu")}{icon("close")}</button></div></header>'''
 def hero(key):
-    if key:
+    if key in guides:
+        label,current,summary,_=guides[key]
+        heading=esc(label)
+        tag='<a href="@/">Home</a> <span class="slash">/</span> Guides'
+    elif key:
         label,current,summary=services[key][:3]
         heading=esc(label)+' in Orlando'
         tag='<a href="@/">Home</a> <span class="slash">/</span> Services'
     else:
         current='pool'
         heading='Pool screen repair <br>&amp; enclosures <br>in Orlando'
-        tag=icon('pin')+' Orlando, FL <i></i> Since 2015'
+        tag=icon('pin')+' Orlando, FL <i></i> Free estimates'
         summary='From a single torn panel to a brand-new pool enclosure, get a free estimate for your pool, patio or porch.'
     order=[current]+[p for p in ('pool','cage','patio','panel') if p!=current]
     controls=''.join(f'<button aria-pressed="{str(i==0).lower()}" aria-label="Show {esc(photos[p])}" data-image="@/assets/{p}.webp"><img src="@/assets/{p}-small.webp" alt=""></button>' for i,p in enumerate(order))
@@ -103,11 +108,13 @@ def planner():
     <div class="advice" aria-live="polite"><small>Suggested service</small><h3 id="recommend">Pool screen repair</h3>
     <p id="explain">If the rest of the mesh is tight and intact, ask about replacing only the damaged sections. Count roof and side panels separately.</p><a class="textlink" id="use" href="#estimate">Use this for my estimate</a></div>
     </div></section>'''
-def faq():
+def faq(key):
     qa=[('How much does pool screen repair cost in Orlando?', 'The size, number and location of damaged panels affect the price. A roof panel over water can take more work than a wall panel beside the deck. Include panel counts and the height of the enclosure for a free estimate.'),
         ('Can you replace just one screen panel?', 'Yes. When the surrounding mesh and frame are in good condition, a <a href="@/screen-repair/">panel repair</a> can be enough. If the mesh is brittle in several places, compare it with a <a href="@/rescreening/">full rescreen</a>.'),
         ('Do I need exact measurements?', 'No. Start with your city, the type of screen and what you can see from the ground. Rough dimensions are useful if you already have them.'),
         ('Can I request an estimate outside Orlando?', 'Include your city in the estimate request or call to confirm coverage for your address before arranging a visit.')]
+    if key in topics: qa=topics[key]
+    if key in guides: qa=topics[guides[key][3]][:2]
     return '<section id="faq" class="wrap pad pair"><div><div class="kicker">FAQs</div><h2>Before you call</h2></div><div>'+''.join(f'<details><summary>{q}{icon("plus")}</summary><p>{a}</p></details>' for q,a in qa)+'</div></section>'
 def estimate(key):
     options=''.join(f'<option value="{k}" {"selected" if k==key else ""}>{esc(v[0])}</option>' for k,v in services.items())
@@ -119,7 +126,7 @@ def estimate(key):
     <label>City<input name="city" autocomplete="address-level2" required maxlength="90"></label>
     <label>Project details <span>(optional)</span><textarea name="message" rows="3" maxlength="900" placeholder="For example, two torn roof panels above the pool"></textarea></label>
     <input type="text" hidden tabindex="-1" name="website" autocomplete="off">
-    <p class="fine">{'By requesting a callback, you agree to be contacted about this project.' if LEADS else 'Preview only. Review your request here without sending any details.'}</p>
+    <p class="fine">{'We save your details to follow up on this estimate. We count visits, form activity and phone taps to understand how people find us. By requesting a callback, you agree to be contacted about your project.' if LEADS else 'Preview only. Review your request here without sending any details.'}</p>
     <button class="btn primary" type="submit" disabled>{'Request a callback' if LEADS else 'Review my request'}</button><p id="status" role="status" tabindex="-1"></p><noscript>Please call for an estimate.</noscript>
     </form></div></section>'''
 def footer():
@@ -132,26 +139,38 @@ def write(path,body):
     file.write_text(body.replace('@/',root),encoding='utf8')
 def render(key=''):
     path=f'/{key}/' if key else '/'
-    subject=services[key][0] if key else 'Pool screen repair & enclosures'
+    subject=guides[key][0] if key in guides else services[key][0] if key else 'Pool screen repair & enclosures'
+    target=guides[key][3] if key in guides else key
     title=esc(subject+' in Orlando, FL | Orlando City Screening')
-    desc=esc((services[key][2] if key else 'Pool screen repair, full cage rescreening and patio screening in Orlando, FL.')+' Call (407) 766-0202 for a free estimate.')
+    if key in guides:
+        title=esc(subject+' | Orlando City Screening')
+    desc=esc((guides[key][2] if key in guides else services[key][2] if key else 'Pool screen repair, full cage rescreening and patio screening in Orlando, FL.')+' Call (407) 766-0202 for a free estimate.')
     canonical=f'<link rel="canonical" href="{BASE_URL}{path}">' if ORIGIN else '<meta name="robots" content="noindex">'
-    business={'@context':'https://schema.org','@type':'HomeAndConstructionBusiness','name':'Orlando City Screening LLC','foundingDate':'2015','telephone':'+14077660202','areaServed':'Orlando, FL'}
+    business={'@context':'https://schema.org','@type':'HomeAndConstructionBusiness','name':'Orlando City Screening LLC','telephone':'+14077660202','areaServed':'Orlando, FL'}
     if ORIGIN: business['url']=BASE_URL+'/'
-    body=guide(key) if key else cards()
+    if ORIGIN:
+        business['@id']=BASE_URL+'/#business'
+        if key in guides:
+            business={'@context':'https://schema.org','@type':'WebPage','name':subject,'url':BASE_URL+path,'publisher':business}
+        elif key:
+            business={'@context':'https://schema.org','@type':'Service','serviceType':subject,'areaServed':'Orlando, FL','url':BASE_URL+path,'provider':business}
+    body=article(key) if key in guides else guide(key) if key else cards()
+    if key in guides:
+        body+=f'<div class="wrap more"><a href="@/{target}/">Explore {esc(services[target][0].lower())}</a></div>'
+    body+=links(key)
     write(path, f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111111"><meta name="color-scheme" content="dark"><meta name="darkreader-lock">
 <title>{title}</title><meta name="description" content="{desc}">{canonical}
 <link rel="icon" type="image/svg+xml" href="@/assets/mark.svg">
 <link rel="preload" href="@/assets/700.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="@/assets/site.css"><script defer src="@/assets/site.js"></script>
+<link rel="stylesheet" href="@/assets/site.css?v=3"><script defer src="@/assets/site.js?v=3"></script>
 <script type="application/ld+json">{json.dumps(business)}</script></head>
-<body data-route="{path}">{header()}<main id="main">{hero(key)}{body}{planner()}{faq()}{estimate(key)}</main>{footer()}</body></html>''')
+<body data-route="{path}">{header()}<main id="main">{hero(key)}{body}{planner()}{faq(key)}{estimate(target)}</main>{footer()}</body></html>''')
 if __name__=='__main__':
     (DOCS/'assets').mkdir(parents=True,exist_ok=True)
     (DOCS/'assets/mark.svg').write_text(mark.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" color="#0a2c42" '))
     render()
-    for key in services: render(key)
+    for key in [*services,*guides]: render(key)
     # Keep old shared links working without publishing 70 almost identical city pages.
     for city in CITIES:
         for key in ['',*services]:
@@ -160,7 +179,7 @@ if __name__=='__main__':
 <meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Orlando City Screening | {city}</title><meta http-equiv="refresh" content="0;url={target}"></head>
 <body><a href="{target}">Continue to Orlando City Screening</a></body></html>''')
-    urls=['/']+[f'/{k}/' for k in services] if ORIGIN else []
+    urls=['/']+[f'/{k}/' for k in [*services,*guides]] if ORIGIN else []
     sm='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     sm+=''.join(f'<url><loc>{xml(BASE_URL+u)}</loc></url>\n' for u in urls)+'</urlset>\n'
     (DOCS/'sitemap.xml').write_text(sm)

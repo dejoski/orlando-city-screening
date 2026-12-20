@@ -2,7 +2,7 @@
 from html.parser import HTMLParser
 from urllib.parse import urlsplit
 from xml.etree import ElementTree
-from build import DOCS, ORIGIN, BASE_URL, LEADS, PREFIX, services, CITIES
+from build import DOCS, ORIGIN, BASE_URL, LEADS, PREFIX, services, CITIES, guides
 import json
 import re
 
@@ -20,8 +20,8 @@ class Links(HTMLParser):
             if attrs.get(attr):
                 self.urls.append(attrs[attr])
 
-pages=list(DOCS.rglob('index.html'))
-assert len(pages)==(1+len(services))*(1+len(CITIES))
+pages=[p for p in DOCS.rglob('index.html') if p.parent.name!='inbox']
+assert len(pages)==(1+len(services))*(1+len(CITIES))+len(guides)
 ids={}
 links=[]
 titles=set()
@@ -58,7 +58,7 @@ for page in pages:
     assert set(re.findall(r'data-pick="([^"]+)"',text))==set(services)
 for page,anchor in links: assert anchor in ids[page],(page,anchor)
 sitemap=ElementTree.parse(DOCS/'sitemap.xml').getroot()
-expected={BASE_URL+'/'}|{BASE_URL+'/'+k+'/' for k in services} if ORIGIN else set()
+expected={BASE_URL+'/'}|{BASE_URL+'/'+k+'/' for k in [*services,*guides]} if ORIGIN else set()
 assert len(sitemap)==len(expected)
 assert {entry[0].text for entry in sitemap}==expected
 assert not ORIGIN or BASE_URL+'/sitemap.xml' in (DOCS/'robots.txt').read_text()

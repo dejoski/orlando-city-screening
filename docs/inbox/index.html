@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lead inbox | Orlando City Screening</title><meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/inbox.css"><script defer src="/assets/inbox.js"></script></head>
+<body><main class="wrap pad"><div class="kicker">Orlando City Screening</div>
+<div class="sectiontitle"><h1>Lead inbox</h1><button id="logout" hidden>Sign out</button></div>
+<div id="auth"><p>Private access for the site manager.</p>
+<form id="login"><label>Account email<input required type="email" name="email" autocomplete="email"></label><button class="btn primary">Email a code</button></form>
+<form id="verify"><label>One-time code<input required name="code" autocomplete="one-time-code" maxlength="12" pattern="[a-fA-F0-9]{12}"></label><button class="btn primary">Sign in</button></form></div>
+<p id="notice" role="status"></p>
+<section id="report" hidden><div class="tools"><label>Activity in the last <select id="days"><option>7</option><option selected>28</option><option>90</option></select> days</label><button id="refresh">Refresh</button></div>
+<div id="metrics"></div>
+<p>Activity by initial landing page. Visits count browser sessions. Phone taps show intent only. Revenue counts requests received in this period marked won.</p>
+<details><summary>Sources and landing pages</summary><div id="sources"></div></details>
+<details><summary>Latest phone taps (up to 100)</summary><p>Match taps to the phone log before marking a call confirmed. Count each inquiry once. Use Duplicate when a form or previous tap already represents the same lead.</p><div id="taps"></div></details>
+<h2>All form requests</h2><p>Newest first, across all dates. Times are Eastern. Email status reflects acceptance by the provider.</p>
+<div id="items"></div><div class="tools"><button id="prev">Previous</button><button id="next">Next</button></div></section></main>
+<template id="card"><article><h3></h3><a></a><p></p><p></p><small></small><form><label>Status<select name="stage"><option>New</option><option>Contacted</option><option>Quoted</option><option>Won</option><option>Lost</option><option>Spam</option></select></label><label>Revenue ($)<input name="revenue" type="number" step="0.01" min="0" max="100000000"></label>
+<label>Private notes<textarea name="notes" maxlength="900"></textarea></label><button class="btn primary">Save</button><span role="status"></span></form></article></template></body></html>

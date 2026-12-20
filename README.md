@@ -1,23 +1,35 @@
 # Orlando City Screening
 
-## GitHub Pages
+Live at https://orlandocityscreening.top/ on Cloudflare Worker `orlando-city-screening`. Use branch `main`. This is a direct Worker deployment. Pushing to GitHub alone does not publish it.
 
-Publish the `/docs` directory of `main` to serve this build at `https://dejoski.github.io/orlando-city-screening/`. The files are already built. The seven primary routes have canonical URLs and sitemap entries. The 70 older city paths forward to the corresponding service with a city hint and stay out of the sitemap.
+## Build and verify
 
-## Custom domain
-
-For a custom domain, set `OCS_ORIGIN` to the exact HTTPS origin, without a path, in the build environment. Allow that same origin in the lead Worker's CORS configuration before launch. Set `OCS_LEADS_URL` only to override the existing public endpoint. Both inputs are embedded in public HTML. Rebuild with Python 3.10+ and deploy the resulting `docs` directory at the root.
+Use Python 3.10+ and Node 24. No npm dependencies are required.
 
 ```sh
-python3 build.py
-python3 verify.py
-node --test test-form.cjs
+python3 -B build.py
+python3 -B verify.py
+node --test test-form.cjs test-worker.mjs
 ```
 
-The form defaults to the same Cloudflare lead receiver as the earlier site. It stores a request under the source `orlando-city-screening` with the notes in `message`. A confirmed receipt means the backend saved the lead. Verify delivery to the contractor separately. The site emits phone clicks, estimate clicks, starts and confirmed saves into `window.dataLayer`. An analytics destination must collect those events for reporting. A tap alone does not establish a completed call.
+The HTML build defaults to the HTTPS production origin. For a local preview set OCS_PREVIEW=1 for both Python commands and serve docs locally. Rebuild for production before committing. Phone links use the real business number even in preview. Never publish a preview build or its noindex headers to the custom domain.
 
-## Local testing
+## Release
 
-Serve `docs` locally with `python3 -m http.server 8080 --directory docs`. On a different hostname or outside the configured GitHub project path, the form switches to a local preview and sends nothing. Phone links are real. For a dedicated non-indexable preview build, set `OCS_PREVIEW=1` for the build and verifier. Unset it and rebuild before committing a release.
+Configure the deployed Worker using wrangler.jsonc. Set OWNER to the verified manager email and SALT to a persistent random secret via Cloudflare secrets. Keep these values outside Git. Configure the MAIL destination restriction to the same verified manager at deploy time. The Worker sends only to OWNER. Set up a verified sender on alerts.orlandocityscreening.top before deploying to a different account. Apply schema.sql to the dedicated D1 database with wrangler d1 execute or the D1 console. This file is additive. Never bind a different client database.
 
-The gallery uses AI-generated illustrations. DM Sans is self-hosted under the included OFL license.
+Run the build and checks, then wrangler deploy from the project root with the authorized Cloudflare account. Verify both host redirects, the HTTPS home page, robots.txt, all 11 sitemap entries, a 404, and /inbox/. The Worker handles 70 legacy city paths with permanent redirects. The inbox and API stay outside the sitemap. A request from outside the production origin cannot submit leads.
+
+## Operations
+
+Go to https://orlandocityscreening.top/inbox/ and use the registered manager email. Request a single-use code valid for ten minutes. Sign out after use. Only the manager receives new lead alerts. They contain a reference and link, no caller contact fields. Follow up from the inbox. An accepted alert means the email service accepted the message. If an alert fails the lead stays in D1. Check the inbox daily and review entries with notification status failed or pending. No automatic contractor forwarding is configured.
+
+- Record outcomes and won revenue. Use Spam to exclude junk forms. Requests with the same phone, city, service and message within ten minutes share one reference.
+- Check the actual phone log before marking a tap confirmed. A tap may open the dialer and stop there. Mark overlaps with existing leads Duplicate. Calls dialed manually are not captured.
+- Source is the initial visit for a 30 minute browser-tab session where available. Campaign slugs are limited to letters, digits, hyphens and underscores. Use non-personal campaign labels only. No raw referrer URLs or ad click IDs are stored. Client events may be blocked. Saved forms are counted directly from the database.
+- The private dashboard uses rolling periods, with lead revenue attributed to request creation time. The daily D1 view uses UTC days for forms and taps only. Activity older than 400 days without a call record is pruned. Review and remove personal lead details when no longer required. Keep contact details and raw exports out of Git.
+- Test on a fresh tab with ?utm_campaign=deployment-qa and use Site QA and 4075550132. Those events and that exact test identity are excluded from reporting. Only test in production when an owner alert is expected.
+
+## Search
+
+Submit https://orlandocityscreening.top/sitemap.xml after Search Console verification. Check indexing and query performance at 14 and 28 days. Prioritize service pages with impressions and low clicks, then compare resulting qualified leads. Avoid mass city pages. Confirm service areas, project photos and rates directly with the contractor. The photos in this release are illustrative. The calculators use editable benchmarks or example figures and never quote a contractor price.

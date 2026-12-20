@@ -1,0 +1,22 @@
+h1{font-size:clamp(2.4rem,6vw,4rem)}
+h2{margin:40px 0 15px;font-size:2rem}
+p,small{color:#c6d7df;overflow-wrap:anywhere;white-space:pre-line}
+p,form,.tools{margin:16px 0}
+a,#notice,button{color:var(--water);font-weight:bold}
+input,select,textarea{background:#0b1b22;border:1px solid #607b84;border-radius:8px;padding:10px;margin:5px 0;display:block;max-width:100%;width:100%}
+#days{display:inline-block;width:auto}
+summary{padding:16px 0;font-weight:bold}
+form,.tools,#metrics{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.tools{justify-content:space-between}
+form{align-items:flex-end}
+form button{margin-bottom:5px}
+article,#metrics>div{background:#142128;border-radius:16px;padding:22px;margin:12px 0;overflow-wrap:anywhere}
+#metrics>div{flex:1 1 120px}
+#metrics strong{display:block;font-size:1.7rem;color:var(--water)}
+label:has(textarea){flex:1 1 230px}
+textarea{height:49px}
+details{border-bottom:1px solid #36434c}
+details>div{overflow:auto}
+table{width:100%;text-align:left;border-collapse:collapse;white-space:nowrap}
+td,th{padding:10px;border-top:1px solid #36434c}
+button:disabled{opacity:.4}

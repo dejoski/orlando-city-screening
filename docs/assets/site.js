@@ -71,16 +71,51 @@ if(area && /^(orlando|kissimmee|winter-park|windermere|lake-nona|dr-phillips|ovi
     });
   }
 
-// Measurement hook only. Never send form contents or URL parameters to analytics.
+// Session-scoped first landing only. No raw URLs, click IDs or contact fields in events.
+function attribution(){
+ const page=document.body.dataset.route;
+ const info={page,landing:page,channel:'Unknown',session:'',campaign:''};
+ if(!live)return info;
+ try{
+  const params=new URLSearchParams(location.search);
+  const ref=document.referrer?new URL(document.referrer).hostname:'';
+  const paid=['gclid','gbraid','wbraid','msclkid','dclid'].some(k=>params.has(k))||/^(cpc|ppc|paid|paid_social|paid_search|display)$/i.test(params.get('utm_medium')||'');
+  const raw=params.get('utm_campaign')||'';
+  const campaign=/^[a-zA-Z0-9_-]{1,64}$/.test(raw)&&!/[0-9]{7}/.test(raw)?raw:'';
+  let old;
+  try{old=JSON.parse(sessionStorage.getItem('ocs'))}catch{}
+  const fresh=old&&Date.now()-old.at<1800000;
+  if(fresh&&(!ref||ref===location.hostname)&&(!paid||old.channel==='Paid')&&(!campaign||campaign===old.campaign)){
+   Object.assign(info,{channel:old.channel,landing:old.landing,session:old.session,campaign:old.campaign});
+  }else{
+   info.session=crypto.randomUUID();info.campaign=campaign;
+   info.channel=paid?'Paid':params.has('utm_source')?'Tagged':!ref||ref===location.hostname?'Direct':
+     /(^|\.)google\.(com|[a-z]{2}|co\.[a-z]{2})$/.test(ref)?'Google organic':
+     /(^|\.)(bing|duckduckgo|yahoo|ecosia)\.(com|org)$/.test(ref)?'Other search':
+     /(^|\.)(instagram|facebook|tiktok|pinterest)\.com$/.test(ref)?'Social':'Referral';
+   info.first=true;
+  }
+  try{sessionStorage.setItem('ocs',JSON.stringify({...info,at:Date.now()}))}catch{}
+ }catch{}
+ return info;
+}
 function metric(event,placement){
-  window.dataLayer=window.dataLayer||[];
-  window.dataLayer.push({event,placement,page:document.body.dataset.route});
+ window.dataLayer=window.dataLayer||[];
+ window.dataLayer.push({event,placement,page:document.body.dataset.route});
+ if(!live||event==='estimate_saved'||!window.navigator)return;
+ try{
+  const payload=JSON.stringify({...source,event,placement});
+  if(!window.navigator.sendBeacon?.('/api/events',new Blob([payload],{type:'application/json'})))
+    fetch('/api/events',{method:'POST',headers:{'Content-Type':'application/json'},body:payload,keepalive:true}).catch(()=>{});
+ }catch{}
 }
 all('a.call').forEach(a=>a.addEventListener('click',()=>metric('phone_click',a.dataset.placement)));
 const statusBox=$('#status');
 const submit=form.querySelector('button');
 const live=!!form.dataset.endpoint && location.origin===form.dataset.origin
   && (!form.dataset.prefix || location.pathname.startsWith(form.dataset.prefix+'/'));
+const source=attribution();
+if(source.first)metric('visit','page');
 if(!live) {
   submit.textContent='Review my request';
   $('.fine').textContent='Preview only. Review your request here without sending any details.';
@@ -93,7 +128,7 @@ form.onsubmit=async e=>{
   if(submit.disabled || field('website').value) return;
   const selected=field('service').selectedOptions[0];
   const value=k=>field(k).value.trim();
-  const data={name:value('name'),phone:value('phone'),city:value('city'),message:value('message'),
+  const data={...source,website:value('website'),name:value('name'),phone:value('phone'),city:value('city'),message:value('message'),
     service:selected.textContent,page:document.body.dataset.route,source:'orlando-city-screening'};
   for(const [key,valid,hint] of [
     ['name',data.name.length>=2,'Please enter your name.'],
@@ -110,12 +145,13 @@ form.onsubmit=async e=>{
   const timer=setTimeout(()=>controller.abort(),15000);
   try{
     const response=await fetch(form.dataset.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:controller.signal});
+    if(response.status===429){status('Too many requests. Please wait a few minutes or call (407) 766-0202.');return;}
     if(!response.ok) throw new Error('request failed');
     const receipt=await response.json();
     if(receipt.ok!==true || !receipt.id) throw new Error('missing receipt');
     status('Your request was saved. Reference '+String(receipt.id)+'.');
     form.reset();
-    metric('estimate_saved','estimate');
+    if(!receipt.duplicate)metric('estimate_saved','estimate');
   }catch{
     status('We couldn’t confirm your request. Please call (407) 766-0202.');
   }finally{clearTimeout(timer);submit.disabled=false;}
@@ -125,3 +161,39 @@ form.addEventListener('input',()=>metric('estimate_start','form'),{once:true});
 all('a[href="#estimate"]').forEach(a=>a.addEventListener('click',()=>{
   metric('estimate_click',a.closest('header')?'header':a.closest('.hero')?'hero':'planner');
 }));
+
+const calc=$('#calc');
+if(calc?.dataset.calc){
+ const result=calc.querySelector('output');
+ const usd=x=>x.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2});
+ const isArea=calc.dataset.calc==='pool-screen-cost';
+ function calculate(){
+  const v=Object.fromEntries([...new FormData(calc)].map(([k,x])=>[k,Number(x)]));
+  if(!calc.checkValidity()){result.textContent='Check each value to see your comparison.';return}
+  if(isArea){
+   const perimeter=2*(v.length+v.width);
+   if(v.open>perimeter){result.textContent='Unscreened length exceeds the perimeter.';return}
+   if(v.high<v.low){result.textContent='The high rate must be at least the low rate.';return}
+   const area=(perimeter-v.open)*v.height+v.width*v.length;
+   result.textContent='About '+Math.round(area).toLocaleString('en-US')+' sq ft of screen\n'+usd(area*v.low)+' – '+usd(area*v.high);
+   return 'Rescreen planning: '+v.length+' × '+v.width+' ft, '+v.height+' ft high, '+v.open+' ft unscreened. Please confirm dimensions and pricing.';
+  }
+  if(!v.walls&&!v.roofs){result.textContent='Enter at least one damaged panel.';return}
+  const repair=Math.max(v.minimum,v.side*v.walls+v.roof*v.roofs);
+  const delta=Math.round((v.whole-repair)*100)/100;
+  result.textContent='Panel repair '+usd(repair)+'\nFull rescreen '+usd(v.whole)+'\n'+(delta===0?'Both totals match.':(delta>0?'Repair':'Rescreening')+' costs '+usd(Math.abs(delta))+' less upfront.');
+  return 'Compare repair and full rescreen: '+v.walls+' side and '+v.roofs+' roof panels damaged.';
+ }
+ calculate();
+ calc.oninput=calculate;
+ calc.onsubmit=e=>{
+  e.preventDefault();const note=calculate();if(!note)return;
+  const box=field('message');
+  if(!box.value.includes(note)){
+   const combined=[note,box.value].filter(Boolean).join('\n');
+   if(combined.length>box.maxLength){result.textContent='Your project notes are almost full. Shorten them first.';return}
+   box.value=combined;
+  }
+  metric('calculator','tool');location.hash='estimate';field('name').focus({preventScroll:true});
+ };
+}

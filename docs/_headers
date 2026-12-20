@@ -1,0 +1,8 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+
+/inbox/*
+  Cache-Control: private, no-store
+  X-Robots-Tag: noindex, nofollow
