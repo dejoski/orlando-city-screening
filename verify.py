@@ -2,7 +2,7 @@
 from html.parser import HTMLParser
 from urllib.parse import urlsplit
 from xml.etree import ElementTree
-from build import DOCS, ORIGIN, services, CITIES
+from build import DOCS, ORIGIN, BASE_URL, LEADS, PREFIX, services, CITIES
 import json
 import re
 
@@ -48,6 +48,18 @@ for page in pages:
     json.loads(re.search('<script type="application/ld[+]json">(.*?)</script>',text)[1])
     assert ('name="robots" content="noindex"' in text)==(not ORIGIN)
     assert ('rel="canonical"' in text)==bool(ORIGIN)
+    if ORIGIN:
+        route='/'+page.relative_to(DOCS).as_posix().removesuffix('index.html')
+        assert f'rel="canonical" href="{BASE_URL}{route}"' in text
+        assert f'data-origin="{ORIGIN}" data-prefix="{PREFIX}"' in text
+        assert 'Review my request' not in text and LEADS
+    assert text.count('href="tel:+14077660202"') == 4
+    assert len(re.findall(r'data-image="',text))==4
+    assert set(re.findall(r'data-pick="([^"]+)"',text))==set(services)
 for page,anchor in links: assert anchor in ids[page],(page,anchor)
-assert len(ElementTree.parse(DOCS/'sitemap.xml').getroot())==(len(titles) if ORIGIN else 0)
+sitemap=ElementTree.parse(DOCS/'sitemap.xml').getroot()
+expected={BASE_URL+'/'}|{BASE_URL+'/'+k+'/' for k in services} if ORIGIN else set()
+assert len(sitemap)==len(expected)
+assert {entry[0].text for entry in sitemap}==expected
+assert not ORIGIN or BASE_URL+'/sitemap.xml' in (DOCS/'robots.txt').read_text()
 print(f'PASS · {len(titles)} primary pages, {len(pages)-len(titles)} legacy links, {len(links)} local anchors. Production metadata enabled: {bool(ORIGIN)}')

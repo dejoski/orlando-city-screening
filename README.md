@@ -1,27 +1,23 @@
 # Orlando City Screening
 
-The Python generator builds static HTML for the homepage, six service pages and 70 legacy city URLs. Old links forward to the relevant page with a city suggestion. Only the primary pages are candidates for indexing. The planner and estimate review work without paid services.
+## GitHub Pages
 
-## Preview locally
+Publish the `/docs` directory of `main` to serve this build at `https://dejoski.github.io/orlando-city-screening/`. The files are already built. The seven primary routes have canonical URLs and sitemap entries. The 70 older city paths forward to the corresponding service with a city hint and stay out of the sitemap.
 
-Use Python 3.10+ and a current browser.
+## Custom domain
+
+For a custom domain, set `OCS_ORIGIN` to the exact HTTPS origin, without a path, in the build environment. Allow that same origin in the lead Worker's CORS configuration before launch. Set `OCS_LEADS_URL` only to override the existing public endpoint. Both inputs are embedded in public HTML. Rebuild with Python 3.10+ and deploy the resulting `docs` directory at the root.
 
 ```sh
 python3 build.py
 python3 verify.py
-python3 -m http.server 8080 --directory docs
+node --test test-form.cjs
 ```
 
-The checked-in build uses relative paths, noindex and local-only form review. Open the root of the local server. The direct phone links are real. No sample leads are transmitted. Keep this preview off production until the domain and routing are confirmed.
+The form defaults to the same Cloudflare lead receiver as the earlier site. It stores a request under the source `orlando-city-screening` with the notes in `message`. A confirmed receipt means the backend saved the lead. Verify delivery to the contractor separately. The site emits phone clicks, estimate clicks, starts and confirmed saves into `window.dataLayer`. An analytics destination must collect those events for reporting. A tap alone does not establish a completed call.
 
-Run `node --test test-form.cjs` on Node 20+ for the offline form checks.
+## Local testing
 
-## Production settings
+Serve `docs` locally with `python3 -m http.server 8080 --directory docs`. On a different hostname or outside the configured GitHub project path, the form switches to a local preview and sends nothing. Phone links are real. For a dedicated non-indexable preview build, set `OCS_PREVIEW=1` for the build and verifier. Unset it and rebuild before committing a release.
 
-Set OCS_ORIGIN to the final HTTPS origin and OCS_LEADS_URL to the approved HTTPS lead API in the deployment environment. Both values are public build inputs. Never put secrets there. Rebuild and verify with the same environment and deploy docs at the root of that origin. Keep the review build separate. Confirm the receiver accepts the new origin and routes this site's inquiries to the right person.
-
-The form sends name, phone, city, service, message, page and source as JSON. The success state requires a successful response with ok=true and an id. A storage receipt alone does not verify client delivery. Test with an authorized contact and verify receipt separately.
-
-The browser emits phone_click and estimate_saved to window.dataLayer with route and placement only. Connect the approved analytics destination before launch. No third-party tracking is loaded here. A tap shows dialing intent. Actual calls on the shared number need separate confirmation.
-
-Confirm business details, service coverage and image rights. The images are AI-generated illustrations. Substitute approved job photos when available. DM Sans is self-hosted under the included OFL license. Check the sitemap, canonical URLs and Search Console after launch.
+The gallery uses AI-generated illustrations. DM Sans is self-hosted under the included OFL license.

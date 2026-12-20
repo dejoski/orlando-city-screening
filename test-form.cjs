@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const test = require('node:test');
 const script = readFileSync('docs/assets/site.js','utf8');
 
-function fixture(live, response) {
+function fixture(live, response, prefix='', pathname='/', origin='https://example.invalid') {
   const fields = {};
   const values = {website:'',service:'screen-repair',name:'Sample',phone:'4075550132',city:'Orlando',message:'Two roof panels'};
   for(const [key,value] of Object.entries(values)){
@@ -15,17 +15,20 @@ function fixture(live, response) {
   Object.assign(fields.service,{selectedOptions:[option],querySelector:()=>option});
   const submit={disabled:true};
   const node=()=>({dataset:{},focus(){}});
-  const nodes={'#lead-form':{dataset:{origin:'https://example.invalid',endpoint:live?'https://example.invalid/leads':''},
+  const nodes={'#lead-form':{dataset:{prefix,origin:'https://example.invalid',endpoint:live?'https://example.invalid/leads':''},
     elements:{namedItem:name=>fields[name]},querySelector:()=>submit,reset(){this.cleared=true}}};
   const posts=[];
+  const listeners={};
+  nodes['#lead-form'].addEventListener=(key,fn)=>{listeners[key]=fn};
+  const phone={dataset:{placement:'hero'},addEventListener(key,fn){listeners['phone_'+key]=fn}};
   const context={
-    document:{querySelector:key=>nodes[key]??=node(),querySelectorAll:()=>[],addEventListener(){},body:{dataset:{route:'/screen-repair/'}}},
-    location:{origin:'https://example.invalid',search:''},window:{},URLSearchParams,AbortController,setTimeout,clearTimeout,
+    document:{querySelector:key=>nodes[key]??=node(),querySelectorAll:s=>s==='a.call'?[phone]:[],addEventListener(){},body:{dataset:{route:'/screen-repair/'}}},
+    location:{origin,pathname,search:''},window:{},URLSearchParams,AbortController,setTimeout,clearTimeout,
     fetch:async (url,options)=>{posts.push(JSON.parse(options.body));return {ok:true,json:async()=>response}}
   };
   runInNewContext(script,context);
   const form=nodes['#lead-form'];
-  return {send:()=>form.onsubmit({preventDefault(){}}),form,fields,posts,status:nodes['#status']};
+  return {listeners,events:()=>context.window.dataLayer||[],send:()=>form.onsubmit({preventDefault(){}}),form,fields,posts,status:nodes['#status']};
 }
 test('preview stays local',async()=>{
   const flow=fixture(false);
@@ -45,4 +48,42 @@ test('one request for concurrent clicks, notes survive, receipt required',async(
   assert.equal(flow.form.cleared,true);
   const failed=fixture(true,{ok:true});await failed.send();assert.ok(!failed.form.cleared);
   assert.match(failed.status.textContent,/couldn’t confirm/);
+});
+test('preview separates intent from saved requests and keeps user input out of events',async()=>{
+  const flow=fixture(false);
+  flow.listeners.phone_click();
+  flow.listeners.input();
+  await flow.send();
+  const events=JSON.parse(JSON.stringify(flow.events()));
+  assert.deepEqual(events,[
+    {event:'phone_click',placement:'hero',page:'/screen-repair/'},
+    {event:'estimate_start',placement:'form',page:'/screen-repair/'}
+  ]);
+});
+test('only confirmed receipts count as saved requests',async()=>{
+  const failed=fixture(true,{ok:true});
+  await failed.send();
+  assert.equal(failed.events().length,0);
+  const saved=fixture(true,{ok:true,id:'receipt-1'});
+  await saved.send();
+  assert.deepEqual(JSON.parse(JSON.stringify(saved.events())),[
+    {event:'estimate_saved',placement:'estimate',page:'/screen-repair/'}
+  ]);
+});
+test('Pages project only posts inside its own deployment path and origin',async()=>{
+  const prefix='/orlando-city-screening';
+  const receipt={ok:true,id:'saved-1'};
+  for (const path of ['/', '/other/',prefix+'-demo/']) {
+    const preview=fixture(true,receipt,prefix,path);
+    await preview.send();
+    assert.equal(preview.posts.length,0);
+  }
+  const preview=fixture(true,receipt,prefix,prefix+'/','https://preview.invalid');
+  await preview.send();
+  assert.equal(preview.posts.length,0);
+  const pages=fixture(true,receipt,prefix,prefix+'/pool-enclosures/');
+  await pages.send();
+  assert.equal(pages.posts.length,1);
+  assert.equal(pages.posts[0].source,'orlando-city-screening');
+  assert.match(pages.status.textContent,/saved-1/);
 });

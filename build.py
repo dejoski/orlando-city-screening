@@ -1,4 +1,4 @@
-"""Build the Pages site with only the Python standard library. Preview is the default."""
+"""Build the Pages site with only the Python standard library. Default output targets the repository’s Pages path."""
 from pathlib import Path
 from html import escape as esc
 from urllib.parse import urlsplit
@@ -6,12 +6,18 @@ from xml.sax.saxutils import escape as xml
 import os, json, re
 
 DOCS = Path(__file__).parent/'docs'
-ORIGIN = os.getenv('OCS_ORIGIN','').rstrip('/')
-LEADS = os.getenv('OCS_LEADS_URL','')
-if ORIGIN and not re.fullmatch(r'https://[a-zA-Z0-9.-]+', ORIGIN):
+# Production uses the original GitHub project path unless the deployment
+# supplies its own origin. Explicit preview builds never contact the lead API.
+PAGES_ORIGIN = 'https://dejoski.github.io'
+PREVIEW = os.getenv('OCS_PREVIEW') == '1'
+ORIGIN = '' if PREVIEW else os.getenv('OCS_ORIGIN',PAGES_ORIGIN).rstrip('/')
+LEADS = '' if PREVIEW else os.getenv('OCS_LEADS_URL','https://central-florida-well-pros-leads.dejanstajic12.workers.dev/leads')
+if not PREVIEW and not re.fullmatch(r'https://[a-zA-Z0-9.-]+', ORIGIN):
     raise ValueError('Set OCS_ORIGIN to one HTTPS origin without a path.')
-if LEADS and (not ORIGIN or urlsplit(LEADS).scheme != 'https' or not urlsplit(LEADS).hostname):
-    raise ValueError('Set both OCS_ORIGIN and the approved HTTPS lead endpoint.')
+if not PREVIEW and (urlsplit(LEADS).scheme != 'https' or not urlsplit(LEADS).hostname):
+    raise ValueError('Set OCS_LEADS_URL to the approved HTTPS lead endpoint.')
+PREFIX = '/orlando-city-screening' if ORIGIN == PAGES_ORIGIN else ''
+BASE_URL = ORIGIN + PREFIX
 PHONE='(407) 766-0202'
 TEL='tel:+14077660202'
 CITIES=['Orlando','Kissimmee','Winter Park','Windermere','Lake Nona','Dr Phillips','Oviedo','Sanford','Winter Garden','Clermont']
@@ -93,7 +99,7 @@ def planner():
     return f'''<section class="plan" id="planner"><div class="wrap pad pair">
     <div><div class="kicker">Project planner</div><h2>Repair or rescreen?</h2>
     <p>Tell us what you see. Get a recommendation before you share any contact details.</p>
-    <div class="choices"><button data-pick="screen-repair" aria-pressed="true">One or two tears</button><button data-pick="rescreening" aria-pressed="false">Worn mesh all over</button><button data-pick="patio-porch-screening" aria-pressed="false">Open patio or porch</button><button data-pick="pool-enclosures" aria-pressed="false">No pool enclosure yet</button></div></div>
+    <div class="choices"><button data-pick="screen-repair" aria-pressed="true">One or two tears</button><button data-pick="rescreening" aria-pressed="false">Worn mesh all over</button><button data-pick="patio-porch-screening" aria-pressed="false">Open patio or porch</button><button data-pick="pool-enclosures" aria-pressed="false">No pool enclosure yet</button><button data-pick="lanai-screening" aria-pressed="false">Lanai screening</button><button data-pick="storm-damage-screen-repair" aria-pressed="false">Storm damage</button></div></div>
     <div class="advice" aria-live="polite"><small>Suggested service</small><h3 id="recommend">Pool screen repair</h3>
     <p id="explain">If the rest of the mesh is tight and intact, ask about replacing only the damaged sections. Count roof and side panels separately.</p><a class="textlink" id="use" href="#estimate">Use this for my estimate</a></div>
     </div></section>'''
@@ -107,7 +113,7 @@ def estimate(key):
     options=''.join(f'<option value="{k}" {"selected" if k==key else ""}>{esc(v[0])}</option>' for k,v in services.items())
     return f'''<section id="estimate"><div class="wrap pad pair"><div><div class="kicker">Free estimates</div><h2>Tell us about<br>your project.</h2>
     <p>Prefer to talk it through? Call us directly.</p>{call('estimate')}</div>
-    <form id="lead-form" method="post" data-endpoint="{esc(LEADS)}" data-origin="{esc(ORIGIN)}">
+    <form id="lead-form" method="post" data-endpoint="{esc(LEADS)}" data-origin="{esc(ORIGIN)}" data-prefix="{PREFIX}">
     <label>Service<select name="service"><option value="">Help me decide</option>{options}</select></label>
     <div class="row"><label>Your name<input name="name" autocomplete="name" required minlength="2" maxlength="90"></label><label>Phone number<input name="phone" type="tel" autocomplete="tel" required maxlength="24"></label></div>
     <label>City<input name="city" autocomplete="address-level2" required maxlength="90"></label>
@@ -129,12 +135,12 @@ def render(key=''):
     subject=services[key][0] if key else 'Pool screen repair & enclosures'
     title=esc(subject+' in Orlando, FL | Orlando City Screening')
     desc=esc((services[key][2] if key else 'Pool screen repair, full cage rescreening and patio screening in Orlando, FL.')+' Call (407) 766-0202 for a free estimate.')
-    canonical=f'<link rel="canonical" href="{ORIGIN}{path}">' if ORIGIN else '<meta name="robots" content="noindex">'
+    canonical=f'<link rel="canonical" href="{BASE_URL}{path}">' if ORIGIN else '<meta name="robots" content="noindex">'
     business={'@context':'https://schema.org','@type':'HomeAndConstructionBusiness','name':'Orlando City Screening LLC','foundingDate':'2015','telephone':'+14077660202','areaServed':'Orlando, FL'}
-    if ORIGIN: business['url']=ORIGIN+'/'
+    if ORIGIN: business['url']=BASE_URL+'/'
     body=guide(key) if key else cards()
     write(path, f'''<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111111"><meta name="color-scheme" content="dark"><meta name="darkreader-lock">
 <title>{title}</title><meta name="description" content="{desc}">{canonical}
 <link rel="icon" type="image/svg+xml" href="@/assets/mark.svg">
 <link rel="preload" href="@/assets/700.woff" as="font" type="font/woff" crossorigin>
@@ -156,6 +162,6 @@ if __name__=='__main__':
 <body><a href="{target}">Continue to Orlando City Screening</a></body></html>''')
     urls=['/']+[f'/{k}/' for k in services] if ORIGIN else []
     sm='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-    sm+=''.join(f'<url><loc>{xml(ORIGIN+u)}</loc></url>\n' for u in urls)+'</urlset>\n'
+    sm+=''.join(f'<url><loc>{xml(BASE_URL+u)}</loc></url>\n' for u in urls)+'</urlset>\n'
     (DOCS/'sitemap.xml').write_text(sm)
-    (DOCS/'robots.txt').write_text('User-agent: *\nAllow: /\n'+(f'Sitemap: {ORIGIN}/sitemap.xml\n' if ORIGIN else ''))
+    (DOCS/'robots.txt').write_text('User-agent: *\nAllow: /\n'+(f'Sitemap: {BASE_URL}/sitemap.xml\n' if ORIGIN else ''))

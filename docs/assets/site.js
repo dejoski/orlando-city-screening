@@ -38,6 +38,8 @@ gallery.forEach(button=>button.onclick=()=>{
 });
 const tips = {
   'screen-repair': $('#explain').textContent,
+  'lanai-screening':'Count the open bays and mention any torn mesh or gaps along the door or the frame.',
+  'storm-damage-screen-repair':'From the ground, note torn or missing panels. Mention bent rails or doors that no longer close separately.',
   'rescreening':'If several panels are sagging or splitting, compare a full rescreen with a series of repairs. Mention the height of the cage and whether the roof is worn too.',
   'patio-porch-screening':'For a covered outdoor space, count the openings between posts. Include any door you want to add and where it should open.',
   'pool-enclosures':'Plan around the whole deck, including seating and access to the yard. Rough deck dimensions and the stage of your pool project are a good start.'
@@ -57,7 +59,17 @@ $('#use').onclick=()=>{
 };
 const area=new URLSearchParams(location.search).get('area');
 if(area && /^(orlando|kissimmee|winter-park|windermere|lake-nona|dr-phillips|oviedo|sanford|winter-garden|clermont)$/.test(area))
-  field('city').value=area.split('-').map(s=>s[0].toUpperCase()+s.slice(1)).join(' ');
+  {
+    field('city').value=area.split('-').map(s=>s[0].toUpperCase()+s.slice(1)).join(' ');
+    // Carry an existing city hint to linked pages without copying visitor input.
+    all('a[href]').forEach(link=>{
+      const raw=link.getAttribute('href');
+      if(!raw.startsWith('./')&&!raw.startsWith('../'))return;
+      const url=new URL(raw,location.href);
+      url.searchParams.set('area',area);
+      link.href=url.href;
+    });
+  }
 
 // Measurement hook only. Never send form contents or URL parameters to analytics.
 function metric(event,placement){
@@ -67,7 +79,8 @@ function metric(event,placement){
 all('a.call').forEach(a=>a.addEventListener('click',()=>metric('phone_click',a.dataset.placement)));
 const statusBox=$('#status');
 const submit=form.querySelector('button');
-const live=!!form.dataset.endpoint && location.origin===form.dataset.origin;
+const live=!!form.dataset.endpoint && location.origin===form.dataset.origin
+  && (!form.dataset.prefix || location.pathname.startsWith(form.dataset.prefix+'/'));
 if(!live) {
   submit.textContent='Review my request';
   $('.fine').textContent='Preview only. Review your request here without sending any details.';
@@ -108,3 +121,7 @@ form.onsubmit=async e=>{
   }finally{clearTimeout(timer);submit.disabled=false;}
 };
 submit.disabled=false;
+form.addEventListener('input',()=>metric('estimate_start','form'),{once:true});
+all('a[href="#estimate"]').forEach(a=>a.addEventListener('click',()=>{
+  metric('estimate_click',a.closest('header')?'header':a.closest('.hero')?'hero':'planner');
+}));
