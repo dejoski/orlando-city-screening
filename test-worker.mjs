@@ -41,9 +41,12 @@ test('Owner-only access, single-use code, outcomes and logout',async()=>{
  }
  await post('logout',{},cookie);assert.equal((await post('inbox',{},cookie)).status,401)
 });
-test('Canonical host and old city redirects preserve attribution',async()=>{
- for(const [url,end] of [['https://www.orlandocityscreening.top/rescreening/','/rescreening/'],[host+'/locations/kissimmee/screen-repair/?utm_source=search','/screen-repair/?utm_source=search&area=kissimmee']]){
- const r=await worker.fetch(new Request(url),env,ctx);assert.equal(r.headers.get('location'),host+end)}
+test('Canonical host redirects; city pages serve directly',async()=>{
+ const r=await worker.fetch(new Request('https://www.orlandocityscreening.top/rescreening/'),env,ctx);
+ assert.equal(r.headers.get('location'),host+'/rescreening/');
+ const hosted={...env,ASSETS:{fetch:async()=>new Response('city page')}};
+ const c=await worker.fetch(new Request(host+'/locations/kissimmee/screen-repair/?utm_source=search'),hosted,ctx);
+ assert.equal(c.status,200);assert.equal(await c.text(),'city page');
 });
 test('new landing pages retain organic attribution in the private report data',async()=>{
  for(const landing of ['/projects/','/pool-screen-price-tracker/']){
