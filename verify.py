@@ -37,9 +37,6 @@ for page in pages:
         if dest.is_dir(): dest=dest/'index.html'
         assert dest.is_file(), (page,url)
         if loc.fragment: links.append((dest.resolve(),loc.fragment))
-    if 'locations' in page.parts:
-        assert 'noindex' in text and 'http-equiv="refresh"' in text
-        continue
     title=re.search('<title>(.*?)</title>',text)[1]
     assert title not in titles
     titles.add(title)
@@ -54,11 +51,13 @@ for page in pages:
         assert f'data-origin="{ORIGIN}" data-prefix="{PREFIX}"' in text
         assert 'Review my request' not in text and LEADS
     assert text.count('href="tel:+14077660202"') == (3 if page.parent.name in ('projects','pool-screen-price-tracker','orlando-pool-screen-companies') else 4)
-    assert len(re.findall(r'data-image="',text))==(0 if page.parent.name in ('projects','pool-screen-price-tracker','orlando-pool-screen-companies') else 4)
-    assert set(re.findall(r'data-pick="([^"]+)"',text))==set(services)
+    assert len(re.findall(r'data-image="',text))==(0 if page.parent.name in ('projects','pool-screen-price-tracker','orlando-pool-screen-companies') or 'locations' in page.parts else 4)
+    assert set(re.findall(r'data-pick="([^"]+)"',text))==(set() if 'locations' in page.parts else set(services))
 for page,anchor in links: assert anchor in ids[page],(page,anchor)
 sitemap=ElementTree.parse(DOCS/'sitemap.xml').getroot()
-expected={BASE_URL+'/'}|{BASE_URL+'/'+k+'/' for k in [*services,*guides]} if ORIGIN else set()
+from build import slug
+city_urls={BASE_URL+f'/locations/{slug(c)}/' for c in CITIES}|{BASE_URL+f'/locations/{slug(c)}/{k}/' for c in CITIES for k in services}
+expected=({BASE_URL+'/'}|{BASE_URL+'/'+k+'/' for k in [*services,*guides]}|city_urls) if ORIGIN else set()
 assert len(sitemap)==len(expected)
 assert {entry[0].text for entry in sitemap}==expected
 assert not ORIGIN or BASE_URL+'/sitemap.xml' in (DOCS/'robots.txt').read_text()
