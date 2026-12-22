@@ -124,3 +124,12 @@ test('Manual handoffs persist through a sale without attributing duplicate leads
  await outcome('New');await mark(false);assert.deepEqual(await v(),[1,0,0,0,0,0]);
  assert.equal(calls.length,count);
 });
+
+test('Price tracker page always carries the Dataset license',async()=>{
+ const creator='"creator": {"@type": "Organization", "name": "Orlando City Screening website"},';
+ for(const body of [`<script>{${creator} "x": 1}</script>`,readFileSync('docs/pool-screen-price-tracker/index.html','utf8')]){
+  const hosted={...env,ASSETS:{fetch:async()=>new Response(body,{headers:{'content-type':'text/html; charset=utf-8',etag:'"a"'}})}};
+  const html=await (await worker.fetch(new Request(host+'/pool-screen-price-tracker/'),hosted,ctx)).text();
+  assert.equal(html.split('"license": "https://creativecommons.org/licenses/by/4.0/"').length,2);
+ }
+});

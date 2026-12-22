@@ -185,6 +185,16 @@ async function notifyIndex(env){
   ok?JSON.stringify(current):(state?.accepted||'{}'),status,time).run();
  checked=ok;
 }
+// Stopgap until the next full asset publish: older tracker HTML lacks the Dataset license. Remove once the deployed page carries it.
+const creator='"creator": {"@type": "Organization", "name": "Orlando City Screening website"},';
+async function trackerLicense(res){
+ if(res.status!==200||!(res.headers.get('content-type')||'').includes('text/html'))return res;
+ const html=await res.text();
+ if(html.includes('"license"')||!html.includes(creator))return new Response(html,res);
+ const out=new Response(html.replace(creator,creator+' "license": "https://creativecommons.org/licenses/by/4.0/",'),res);
+ out.headers.delete('content-length');out.headers.delete('etag');
+ return out;
+}
 export default {
  async fetch(r,env,ctx){
   const u=new URL(r.url),path=u.pathname;
@@ -198,6 +208,7 @@ export default {
   if(path==='/'+publicKey+'.txt'&&['GET','HEAD'].includes(r.method))
    return new Response(r.method==='HEAD'?null:publicKey,{headers:{'Content-Type':'text/plain; charset=utf-8','X-Robots-Tag':'noindex'}});
   if(r.method==='GET'&&path==='/sitemap.xml'&&!u.search)ctx.waitUntil(notifyIndex(env).catch(()=>{}));
+  if(r.method==='GET'&&path==='/pool-screen-price-tracker/')return trackerLicense(await env.ASSETS.fetch(r));
   return env.ASSETS.fetch(r);
  }
 };
