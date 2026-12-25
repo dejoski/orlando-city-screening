@@ -104,3 +104,20 @@ for rate in history[-1]['rates']:
     trips=price(rate,[1,0,0])+price(rate,[0,0,1])
     assert f'<td>{dollars(two)}</td><td>{dollars(trips)}</td>' in combined_visit()
 assert '930</td><td>$1,163–$1,721' in (DOCS/'rescreening/index.html').read_text()
+
+# One distinct door diagnostic guide, not a city/service template or a second backend.
+from guides import DOOR_GUIDE_SOURCES
+door=(DOCS/'screen-door-repair/index.html').read_text()
+assert door.count('href="../screen-repair/#estimate"')>=3
+assert 'value="screen-repair" selected' in door
+assert 'Hardware-only service availability needs confirmation' in door
+assert 'id="pool-barrier-safety"' in door and 'Prevent unsupervised access' in door
+assert not any(p.parent.name=='screen-door-repair' for p in (DOCS/'locations').rglob('index.html'))
+assert all(url in door for _,url in DOOR_GUIDE_SOURCES)
+for linked in ('screen-repair','rescreening','screen-mesh'):
+    assert 'href="../screen-door-repair/"' in (DOCS/linked/'index.html').read_text()
+if ORIGIN:
+    door_schema=json.loads(re.search('<script type="application/ld[+]json">(.*?)</script>',door)[1])[0]
+    assert door_schema['@type']=='WebPage' and door_schema['citation']==[url for _,url in DOOR_GUIDE_SOURCES]
+    assert BASE_URL+'/screen-door-repair/' in {entry[0].text for entry in sitemap}
+print('PASS · door guide CTA, safety, cited WebPage, contextual links and no city clones')

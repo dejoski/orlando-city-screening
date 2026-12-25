@@ -19,6 +19,7 @@ metadata = {
  'rescreening':('Pool Cage Rescreening Orlando, FL | Full Enclosures','How much does it cost to rescreen a pool cage in Orlando? See worked estimates by enclosure size, compare mesh options and request a free estimate.'),
  'pool-screen-cost':('Orlando Pool Cage Rescreening Cost Calculator','Calculate screen area from your deck, walls and roof. See a worked Orlando cost comparison and check the rate on your own estimate.'),
  'repair-or-rescreen':('Pool Screen Repair vs. Rescreening | Quote Comparison','Compare two written estimates with a calculator that accounts for panel counts, a visit minimum and the cost of a second trip.'),
+ 'screen-door-repair':('Pool Cage Screen Door Repair: Closers, Latches & Sweeps | Orlando','Pool cage or lanai screen door won’t close, drags, has torn mesh or a bottom gap? Use a safe symptom and photo checklist before asking about repair.'),
  'screen-mesh':('18×14 vs. 20×20 Pool Screen Mesh | Orlando Guide','Compare standard, no-see-um and reinforced mesh for your pool, lanai or patio. Check airflow, visibility and pet wear before ordering a rescreen.'),
  'enclosure-planning':('Orlando Pool Enclosure Permits & Cost Guide','Check city limits, find the right permit office and compare screen enclosure quotes for an Orlando pool deck, including frame, doors and site work.'),
  'storm-damage-screen-repair':('Storm Damage Pool Screen Repair | Orlando, FL','Report missing roof panels, loose screen edges and visible frame changes after a storm in Orlando. Prepare a repair list and request an estimate.'),
@@ -98,6 +99,10 @@ def extra(k):
     return block('Project checklist',h,f'<p>{p}</p>',f'<h3>{h2}</h3><p>{p2}</p>')
 
 guide_faq = {
+'screen-door-repair':[
+ ('Does a torn door screen need an entirely new door?', 'Not necessarily. Ask whether a new mesh insert and spline can be fitted to the existing frame. Frame condition and mounting details need assessment.'),
+ ('Can new mesh fix a gap under the door?', 'A gap at the threshold may involve door fit or the sweep rather than the mesh. Ask about the actual opening and whether hardware-only work is available.'),
+ ('Should I force a door that will not latch?', 'No. Keep a potentially damaged structure clear. If the door is part of the pool safety barrier, prevent unsupervised access until qualified assessment.')],
 'orlando-pool-screen-companies':[
  ('Who has the lowest price for my panels?', 'Use the <a href="@/pool-screen-price-tracker/">panel tracker</a> to check a particular mix of openings. The examples exclude unpublished prices. Ask for the total for your address and compare the same mesh, scope and warranty.'),
  ('Does a visit minimum get added to labor?', 'A minimum sets a floor for the work covered by that charge. If the work costs $125 and the minimum is $150, the covered work costs $150. A separately billed trip fee goes in extras. Ask which arrangement applies.'),
@@ -116,7 +121,7 @@ guide_faq = {
  ('What if my two estimates use different mesh?', 'Request a matching product and scope on both quotes. A full upgrade to fine mesh can make a single standard panel look cheaper than a like-for-like comparison would.')],
 'screen-mesh':[
  ('What do 18 × 14 and 20 × 20 mean?', 'The two numbers count strands per inch in each direction. Strand thickness also affects how much of the opening remains clear, so compare samples from the exact product lines.'),
- ('Should the whole cage have pet screen?', 'If the damage is confined to one door, start with a reinforced insert there. A horizontal rail may also let you change the lower bays while leaving the upper view unchanged.')],
+ ('Should the whole cage have pet screen?', 'If the damage is confined to one door, start with a reinforced insert there. If the issue is a gap or closing problem, use the <a href="@/screen-door-repair/">screen door fit and hardware guide</a>. A horizontal rail may also let you change the lower bays while leaving the upper view unchanged.')],
 'enclosure-planning':[
  ('Is a covered patio the same as a new screen enclosure?', 'A covered patio may already have posts and a roof. A freestanding cage needs its own support and roof design. Identify every existing support on the sketch before requesting a scope.'),
  ('What paperwork should I ask for before work begins?', 'Ask for a written scope, the approved layout, a list of exclusions and the permit numbers for any required work. Confirm who schedules inspections and how you will get the final record.')]

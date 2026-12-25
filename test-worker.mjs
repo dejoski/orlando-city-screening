@@ -136,3 +136,19 @@ test('Price tracker page always carries the Dataset license',async()=>{
   assert.equal(html.split('"license": "https://creativecommons.org/licenses/by/4.0/"').length,2);
  }
 });
+
+test('Door guide serves its actual generated page and preserves landing attribution offline',async()=>{
+ const route='/screen-door-repair/';
+ const generated=readFileSync('docs'+route+'index.html','utf8');
+ const hosted={...env,ASSETS:{fetch:async req=>{
+   assert.equal(new URL(req.url).pathname,route);
+   return new Response(generated,{headers:{'content-type':'text/html; charset=utf-8'}});
+ }}};
+ const got=await worker.fetch(new Request(host+route),hosted,ctx);
+ assert.equal(got.status,200);assert.equal(await got.text(),generated);
+ const session=crypto.randomUUID();
+ assert.ok((await post('events',{event:'visit',placement:'page',channel:'Google organic',landing:route,page:route,campaign:'deployment-qa',session})).ok);
+ const row=db.prepare('select landing,page,test from events where session=?').get(session);
+ assert.deepEqual([row.landing,row.page,row.test],[route,route,1]);
+ await Promise.all(tasks);
+});
