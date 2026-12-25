@@ -121,3 +121,24 @@ if ORIGIN:
     assert door_schema['@type']=='WebPage' and door_schema['citation']==[url for _,url in DOOR_GUIDE_SOURCES]
     assert BASE_URL+'/screen-door-repair/' in {entry[0].text for entry in sitemap}
 print('PASS · door guide CTA, safety, cited WebPage, contextual links and no city clones')
+
+# Resource navigation must enumerate every other canonical guide (no positional truncation).
+for current in ('', *services, *guides):
+    page=(DOCS/current/'index.html').read_text()
+    resources=re.findall(r'<div class="wrap more resources">(.*?)</div>',page,re.S)
+    assert len(resources)==1, (current,'resource list count',len(resources))
+    parser=Links()
+    parser.feed(resources[0])
+    expected={k for k in guides if k!=current}
+    target_dir=DOCS/current
+    actual=[]
+    for href in parser.urls:
+        loc=urlsplit(href)
+        assert not loc.scheme and not loc.query and not loc.fragment, (current,href)
+        destination=(target_dir/loc.path).resolve()
+        assert destination.parent == DOCS.resolve() and destination.is_dir(), (current,href)
+        actual.append(destination.name)
+    assert len(actual)==len(expected) and set(actual)==expected, (current,actual,expected)
+from guides import GUIDE_LINK_LABELS
+assert set(GUIDE_LINK_LABELS) == set(guides), 'Guide navigation labels must match guide keys'
+print('PASS · resource navigation includes every other canonical guide without duplicates')
