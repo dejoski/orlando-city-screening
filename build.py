@@ -7,7 +7,7 @@ import os, json, re
 from compare import SLUG as COMPARE, comparison, THREAD
 from tracker import SLUG, MAPS, BZ, GALLERY, tracker, projects, csv_text, range_for, latest, history
 from local import SUNBIZ, PROFILE, extra, metadata, guide_faq
-from guides import topics, guides, links, article
+from guides import topics, guides, links, article, DOOR_GUIDE_SOURCES
 from cities import CITY, HB803, DETAIL
 
 DOCS = Path(__file__).parent/'docs'
@@ -168,6 +168,7 @@ def render(key=''):
                 business['mainEntity']={'@type':'Dataset','name':'Orlando pool screen repair panel prices','description':metadata[key][1],'url':BASE_URL+path,'datePublished':history[0]['date'],'variableMeasured':['Lower panel rate (USD)','Side panel rate (USD)','Roof panel rate (USD)','Visit minimum (USD)'],'measurementTechnique':'Public price schedules checked by date. Apply each provider’s eligible minimum once per visit.','dateModified':latest['date'],'temporalCoverage':history[0]['date']+'/'+latest['date'],'spatialCoverage':'Central Florida','creator':{'@type':'Organization','name':'Orlando City Screening website'},'license':'https://creativecommons.org/licenses/by/4.0/','citation':[r['url'] for r in latest['rates']],'distribution':{'@type':'DataDownload','encodingFormat':'text/csv','contentUrl':BASE_URL+'/assets/orlando-panel-prices.csv'}}
             if key=='projects':business['citation']=[GALLERY,BZ,THREAD]
             if key==COMPARE:business['citation']=[r['url'] for r in latest['rates']]
+            if key=='screen-door-repair':business['citation']=[url for _,url in DOOR_GUIDE_SOURCES]
         elif key:
             business={'@context':'https://schema.org','@type':'Service','serviceType':subject,'areaServed':'Orlando, FL','url':BASE_URL+path,'provider':business}
     if ORIGIN and key:
@@ -181,6 +182,8 @@ def render(key=''):
         body=comparison()
     elif key=='projects':
         body=projects(THREAD)
+    elif key=='screen-door-repair':
+        body=article(key)
     else:
         body=article(key) if key in guides else guide(key) if key else cards()
         if key in ('screen-repair','rescreening'):
@@ -197,6 +200,10 @@ def render(key=''):
     addon='<script defer src="@/assets/prices.js?v=1"></script>' if key==SLUG else ''
     if key==COMPARE:
         addon='<link rel="stylesheet" href="@/assets/bids.css"><script defer src="@/assets/bids.js?v=2"></script>'
+    head_html,hero_html=header(),hero(key)
+    if key=='screen-door-repair':
+        head_html=head_html.replace('href="#estimate"','href="@/screen-repair/#estimate"')
+        hero_html=hero_html.replace('href="#estimate"','href="@/screen-repair/#estimate"')
     write(path, f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111111"><meta name="color-scheme" content="dark"><meta name="darkreader-lock">
 <title>{title}</title><meta name="description" content="{desc}">{canonical}
@@ -206,7 +213,7 @@ def render(key=''):
 <meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:type" content="website">
 <meta property="og:url" content="{BASE_URL}{path}"><meta property="og:image" content="{BASE_URL}/assets/{guides[key][1] if key in guides else services[key][1] if key else 'pool'}.webp">
 <script type="application/ld+json">{json.dumps(business)}</script></head>
-<body data-route="{path}">{header()}<main id="main">{hero(key)}{body}{planner()}{faq(key)}{estimate(target)}</main>{footer()}</body></html>''')
+<body data-route="{path}">{head_html}<main id="main">{hero_html}{body}{planner()}{faq(key)}{estimate(target)}</main>{footer()}</body></html>''')
 
 def render_city(city,key=''):
     c=CITY[city]; path=f'/locations/{slug(city)}/{key}/' if key else f'/locations/{slug(city)}/'

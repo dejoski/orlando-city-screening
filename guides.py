@@ -1,17 +1,25 @@
 """Homeowner guides and service-specific answers. No contractor prices or invented jobs."""
 from html import escape as e
 
+DOOR_GUIDE_SOURCES = (
+    ('Phifer: screen terminology', 'https://www.phifer.com/blog/understanding-window-screen-terms/'),
+    ('Wright Products: example lanai screen-door hardware', 'https://wrightproducts.com/products/lanai-corrosion-resistant-hardware-kit/vlant-bz'),
+    ('PCA Products: screen-door terms', 'https://www.pcaproducts.com/support/common-terms'),
+    ('Florida Statutes §515.29', 'https://www.flsenate.gov/Laws/Statutes/2026/515.29'),
+    ('CPSC: drowning prevention', 'https://www.cpsc.gov/safety-education/neighborhood-safety-network/toolkits/drowning-prevention'),
+)
+
 topics={
 'screen-repair':[
 ('What counts as one panel?', 'Look for the aluminum rails around the tear. Each opening between rails holds its own piece of screen. Three holes inside one opening may need just one panel. A rip crossing a rail can involve two.'),
-('Does a loose edge need new mesh?', 'If the material came out of the groove in one piece, ask whether it can be secured again with new spline. A frayed edge may leave too little material to pull taut. A damaged groove needs a closer look before a new panel goes in.'),
+('Does a loose edge need new mesh?', 'If the material came out of the groove in one piece, ask whether it can be secured again with new spline. A frayed edge may leave too little material to pull taut. A damaged groove needs a closer look before a new panel goes in. For a door insert or a door that does not close properly, use the <a href="@/screen-door-repair/">screen door troubleshooting guide</a>.'),
 ('Why quote wall and roof panels separately?', 'Two openings can be the same size but take different amounts of work. A wall beside an open deck is easier to reach than a roof panel above water. Separate the counts in your request and mention planters, a spa or a narrow side yard.'),
 ('Will one new panel match the old screen?', 'Compare the color and weave in daylight. Even a close match can look darker beside weathered mesh. If the tear sits directly in your view from the house, ask for a sample before deciding whether to replace adjoining panels.')],
 'rescreening':[
 ('What should a full rescreen quote include?', 'Check the list of openings against the cage. Ask whether it includes the roof, wall panels, transoms over doors, door inserts and removal of old material. Look for a separate line for any hardware or frame repairs.'),
 ('Why does a 600 sq ft pool deck need more than 600 sq ft of mesh?', 'A 30 by 20 ft deck has a 600 sq ft footprint. If the two ends and one long side are screened to 8 ft, the walls alone add 560 sq ft. A sloped roof adds more surface than a flat one.'),
 ('Should every opening use the same mesh?', 'One product keeps the appearance consistent. If pets press against the bottom panels or tiny insects are the main problem, ask for separate options by section. Confirm the frame can accommodate each choice.'),
-('Can I reuse the doors?', 'Ask for the door leaf, hinges, sweep, latch and closer to be assessed separately. A mesh replacement can leave a worn sweep untouched. Listing each item makes competing quotes easier to compare.')],
+('Can I reuse the doors?', 'Ask for the door leaf, hinges, sweep, latch and closer to be assessed separately. A mesh replacement can leave a worn sweep untouched. Listing each item makes competing quotes easier to compare. The <a href="@/screen-door-repair/">screen door repair checklist</a> helps identify what to ask about.')],
 'pool-enclosures':[
 ('Can I get a quote while the pool is still being designed?', 'A dimensioned deck plan is a useful starting point. Mark the edge of the proposed deck, house wall, equipment and any raised spa. Ask the pool builder and enclosure installer to agree on where the frame will meet the deck.'),
 ('Where should the screen doors go?', 'Trace the route from the house to the lawn and pool equipment. Sketch how a door would swing beside loungers or steps. A door in the busiest corner can make an otherwise roomy deck feel tight.'),
@@ -39,7 +47,8 @@ guides={
 'pool-screen-cost':('Pool cage rescreening cost calculator','pool','Estimate screen area and compare a planning range with the rates on a written quote.','rescreening'),
 'repair-or-rescreen':('Repair or rescreen your pool cage?','panel','Compare the cost of fixing damaged panels with the price of a complete rescreen.','screen-repair'),
 'screen-mesh':('Pool screen mesh comparison','patio','Compare standard 18 × 14, fine 20 × 20 and reinforced screen for a pool cage or lanai.','rescreening'),
-'enclosure-planning':('Orlando pool enclosure costs and permits','cage','Find the right local office and prepare a deck plan before requesting a new enclosure.','pool-enclosures')}
+'enclosure-planning':('Orlando pool enclosure costs and permits','cage','Find the right local office and prepare a deck plan before requesting a new enclosure.','pool-enclosures'),
+'screen-door-repair':('Pool cage screen door won’t close or has a gap? Orlando homeowner guide','panel','Identify the symptom, prepare a few safe photos and ask the right questions about your hinged pool cage or lanai screen door.','screen-repair')}
 def links(current):
     return '<div class="wrap more resources">'+''.join(f'<a href="@/{k}/">{label}</a>' for k,label in zip(guides,('Compare repair companies','Panel price tracker','Projects & reviews','Rescreen cost calculator','Repair vs. rescreen','Compare mesh','Local planning guide')) if k!=current)+'</div>'
 def fields(items):
@@ -60,7 +69,31 @@ def tool(key):
     return f"""<section class="wrap pad pair guide"><div><div class="kicker">Planning calculator</div><h2>{heading}</h2><p>{note}</p><p>{explain}</p><p>{source}</p></div>
     <form class="advice calc" id="calc" data-calc="{key}"><div class="row">{inputs}</div><output aria-live="polite"></output><button class="btn primary">Add details to my request</button>
     <noscript>Enable JavaScript for the calculator or call for a quote.</noscript></form></section>"""
+def door_guide():
+    rows=[
+        ('Torn mesh in the door insert', 'Ask whether the existing frame and spline groove are suitable for a new insert. Spline is the strip that retains screen mesh in its groove.'),
+        ('Slams, stays open or stops short', 'Ask whether the closer, latch or alignment needs inspection. A pneumatic closer controls door movement; hardware compatibility depends on the door.'),
+        ('Gap at the bottom; insects enter', 'Ask whether the sweep, threshold or fit is damaged or uneven. Replacing intact mesh does not close a physical opening.'),
+        ('Dragging, uneven gap, bent rail or storm impact', 'Request a frame and hinge assessment before considering a mesh-only repair. Do not force or adjust a potentially damaged enclosure.'),
+    ]
+    sources=' · '.join(f'<a href="{e(url)}">{e(label)}</a>' for label,url in DOOR_GUIDE_SOURCES)
+    return ('<section class="wrap pad guide" id="door-symptoms"><div class="kicker">Start with what you can see</div>'
+        '<h2>What is your screen door doing?</h2><p>This guide covers hinged pool cage and lanai screen doors, not sliding glass doors or house-entry locks. A symptom is a starting point for an assessment, not a remote diagnosis.</p>'
+        '<table class="prices"><caption>Symptoms and questions for the estimator</caption><thead><tr><th scope="col">What you notice</th><th scope="col">What to ask about</th></tr></thead><tbody>'
+        +''.join(f'<tr><th scope="row">{e(label)}</th><td>{e(detail)}</td></tr>' for label,detail in rows)
+        +'</tbody></table><p>A door can have more than one problem. An insert, sweep, latch or closer is not automatically a whole-door replacement. For damaged surrounding wall mesh, <a href="@/screen-repair/#panel-list">count the screen panels separately</a>.</p></section>'
+        '<section class="wrap pad pair guide" id="door-photos"><div><div class="kicker">Four-photo quote checklist</div><h2>Before requesting an assessment</h2>'
+        '<p>If it is safe to approach, take these four views from ground level. Save them for discussion with the installer. No photos are required for the estimate form.</p><ol><li>Entire door and frame.</li><li>Closer and latch, without dismantling anything.</li><li>Bottom gap, sweep and threshold as visible.</li><li>Surrounding rails or adjacent frame changes.</li></ol>'
+        '<p>Describe what happened and when, city, door location, and any adjacent damage. Do not climb, force the door, or remove hardware. Skip photos when access is unsafe.</p>'
+        '<p><a class="btn primary" href="@/screen-repair/#estimate">Ask about screen repair</a></p>'
+        '<p>Hardware-only service availability needs confirmation. Ask whether the contractor can assess your particular door and provide an itemized estimate. No standalone hardware-service or price promise is made here.</p></div>'
+        '<div class="advice" id="pool-barrier-safety"><div class="kicker">Pool safety comes first</div><h3>If this door is part of your pool safety barrier</h3>'
+        '<p>Prevent unsupervised access to the pool until the problem has been assessed by a qualified professional. Ordinary insect mesh and bug sweeps do not establish a compliant safety barrier.</p>'
+        '<p><a href="https://www.flsenate.gov/Laws/Statutes/2026/515.29">Florida Statutes §515.29(3)</a> describes outward-opening, self-closing and self-latching pool access gates. Applicability and required barrier features depend on your particular installation. Do not make DIY changes to a required barrier based on this guide. The <a href="https://www.cpsc.gov/safety-education/neighborhood-safety-network/toolkits/drowning-prevention">CPSC drowning-prevention guidance</a> recommends layers of protection, including supervision and barriers.</p></div></section>'
+        '<section class="wrap pad guide" id="door-sources"><h2>Sources and further reading</h2><p>'+sources+'</p><p>The hardware examples explain components, not the brands or materials used by Orlando City Screening. For aging mesh in multiple openings, compare <a href="@/rescreening/">full rescreening</a> and <a href="@/screen-mesh/">screen mesh options</a>.</p></section>')
+
 def article(k):
+    if k=='screen-door-repair':return door_guide()
     if k in ('pool-screen-cost','repair-or-rescreen'):return tool(k)
     if k=='screen-mesh':
         rows=[('18 × 14 pool screen','Start here for a general pool enclosure. The numbers describe the strand counts per inch in two directions. Check a sample against the view from your pool deck.'),
