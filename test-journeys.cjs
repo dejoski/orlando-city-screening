@@ -99,3 +99,49 @@ for(const width of [375,1366])test('Local examples to estimates at '+width+'px w
   console.log(links.length+' paths verified at '+width+'px');
  }finally{await context.close();await browser.close()}
 });
+
+test('One vs two visits shows six accurate pairs, a private print view and an editable estimate',{skip:!active,timeout:60000},async()=>{
+ const {chromium}=require('playwright');
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM||undefined,headless:true});
+ const {panelCost}=require('./docs/assets/prices.js');
+ const latest=require('./prices.json').at(-1);
+ const {page,context,posts,errors}=await fixture(browser,360);
+ try{
+  await page.goto(url('/orlando-pool-screen-companies/?utm_campaign=deployment-qa#two-visits'));
+  const choices=page.locator('#pair-select option'),visible=page.locator('[data-pair]:visible');
+  assert.equal(await choices.count(),6);
+  assert.equal(await visible.getAttribute('data-pair'),'0-1-1');
+  for(const opt of await choices.all()){
+   const id=await opt.getAttribute('value'),counts=id.split('-').map(Number);
+   await page.selectOption('#pair-select',id);
+   assert.equal(await visible.count(),1);
+   await fits(page,id);
+   const rows=visible.locator('tbody tr');
+   assert.equal(await rows.count(),latest.rates.length);
+   for(const row of await rows.all()){
+    const label=await row.locator('a').textContent();
+    const r=latest.rates.find(r=>label.startsWith(r.name));
+    const both=panelCost(r,counts).total;
+    const separate=counts.reduce((sum,n,i)=>sum+n*panelCost(r,[0,1,2].map(k=>+(i===k))).total,0);
+    const actual=await row.locator('td').allTextContents();
+    assert.deepEqual(actual,[separate,both,separate-both].map(n=>'$'+n.toLocaleString('en-US')));
+   }
+   assert.ok((await visible.locator('a.textlink').getAttribute('href')).endsWith('#compare-'+latest.date+'-'+id));
+  }
+  await page.locator('#bid-example').click();
+  await page.evaluate(()=>{window.print=()=>{}});
+  await page.locator('#print-pair').click();await page.emulateMedia({media:'print'});
+  assert.equal(await page.locator('#lead-form').isVisible(),false);
+  assert.equal(await page.locator('#bid-tool').isVisible(),false);
+  assert.equal(await visible.count(),1);
+  assert.equal(await visible.locator('tbody tr:visible').count(),latest.rates.length);
+  await page.evaluate(()=>window.dispatchEvent(new Event('afterprint')));await page.emulateMedia({media:'screen'});
+  await visible.locator('.textlink').click();
+  await page.waitForURL(url('/pool-screen-price-tracker/#compare-'+latest.date+'-0-0-2'));
+  assert.equal(await page.locator('#mix').textContent(),'2 roof');
+  await page.locator('#scope').click();
+  assert.match(await page.locator('#lead-form textarea').inputValue(),/2 roof/);
+  assert.equal(posts.length,0);
+  assert.deepEqual(errors,[]);
+ }finally{await context.close();await browser.close()}
+});

@@ -196,3 +196,24 @@ for key in ['',*guides,*services]:
     for other in guides:
         assert ('/'+other+'/' in resources)==(other!=key)
 print(f'PASS · {sum(map(len,incoming.values()))} local example links, all guides reachable, estimate notes match examples')
+
+with (DOCS/'assets/orlando-repair-visits.csv').open() as f:
+    observed=list(csv.DictReader(f))
+assert len(observed)==sum(len(s['rates'])*6 for s in history)
+from itertools import combinations_with_replacement
+panels=['lower','side','roof']
+for sample in history:
+    for r in sample['rates']:
+        subset=[x for x in observed if x['observed']==sample['date'] and x['provider']==r['name']]
+        assert len(subset)==6
+        for a,b in combinations_with_replacement(panels,2):
+            row=next(x for x in subset if (x['first_panel'],x['second_panel'])==(a,b))
+            minimum=r['minimum']
+            first=max(r[a],minimum)
+            second=max(r[b],minimum)
+            combined=max(r[a]+r[b],minimum if r['minimumThrough']!=1 else 0)
+            expected=[first,second,first+second,combined,first+second-combined]
+            assert [int(row[key]) for key in ['first_visit_usd','second_visit_usd','separate_total_usd','one_visit_usd','difference_usd']]==expected
+            assert row['source']==r['url'] and row['starting_rates']==str(r['from'])
+assert compare.count('data-pair=')==6 and 'id="two-visits"' in compare
+print('PASS · all',len(observed),'two-panel price observations and sources')

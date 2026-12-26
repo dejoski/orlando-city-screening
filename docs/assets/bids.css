@@ -37,3 +37,25 @@
 
 #compare-quotes{scroll-margin-top:96px}
 @media(max-width:600px){.bid-pair input{width:50%}}
+#two-visits{scroll-margin-top:42px}
+#two-visits p{max-width:78ch}
+#two-visits select{background:#102633;color:white;border:1px solid #88a3b3;padding:11px;border-radius:8px;max-width:100%;margin-top:5px}
+#two-visits .more a{margin:0}
+#two-visits th a{margin:0}
+#pair-label:not([hidden]){display:flex;flex-direction:column;align-items:flex-start;margin-top:22px;font-size:1rem;font-weight:700}
+#two-visits .print-brand{display:none}
+@media print {
+ body.print-trip{background:white;color:black;font:12pt/1.45 Arial,sans-serif;color-scheme:light}
+ .print-trip> :not(main),.print-trip main> :not(#two-visits),.print-trip #two-visits :is(#pair-label,.more,.textlink,[hidden]){display:none!important}
+ .print-trip #two-visits{width:100%;padding:0}
+ .print-trip #two-visits *{color:#112a34;background:white}
+ .print-trip #two-visits h2{font-size:24pt}
+ .print-trip #two-visits table{display:table;font-size:10pt}
+ .print-trip #two-visits thead{display:table-header-group;position:static;clip-path:none}
+ .print-trip #two-visits tbody{display:table-row-group}
+ .print-trip #two-visits tr{display:table-row}
+ .print-trip #two-visits :is(th,td){display:table-cell;padding:8pt 4pt;width:auto;font-size:10pt}
+ .print-trip #two-visits td:before{content:none}
+ .print-trip #two-visits caption{display:table-caption}
+ .print-trip #two-visits .print-brand{display:block;font-size:10pt}
+}

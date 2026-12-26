@@ -1,0 +1,37 @@
+observed,provider,first_panel,second_panel,first_visit_usd,second_visit_usd,separate_total_usd,one_visit_usd,difference_usd,starting_rates,source
+2026-12-20,Affordable Screen Guy,lower,lower,95,95,190,95,95,False,https://affordablescreenguy.com/
+2026-12-20,FullScreenFix,lower,lower,160,160,320,160,160,True,https://fullscreenfix.com/pool-screen-repair-orlando-guide
+2026-12-20,Southern Construction,lower,lower,145,145,290,290,0,False,https://www.southernconstructionpools.com/guides/pool-cage-rescreen-cost/
+2026-12-20,Affordable Screen Guy,lower,side,95,95,190,95,95,False,https://affordablescreenguy.com/
+2026-12-20,FullScreenFix,lower,side,160,160,320,160,160,True,https://fullscreenfix.com/pool-screen-repair-orlando-guide
+2026-12-20,Southern Construction,lower,side,145,165,310,310,0,False,https://www.southernconstructionpools.com/guides/pool-cage-rescreen-cost/
+2026-12-20,Affordable Screen Guy,lower,roof,95,95,190,120,70,False,https://affordablescreenguy.com/
+2026-12-20,FullScreenFix,lower,roof,160,160,320,160,160,True,https://fullscreenfix.com/pool-screen-repair-orlando-guide
+2026-12-20,Southern Construction,lower,roof,145,195,340,340,0,False,https://www.southernconstructionpools.com/guides/pool-cage-rescreen-cost/
+2026-12-20,Affordable Screen Guy,side,side,95,95,190,100,90,False,https://affordablescreenguy.com/
+2026-12-20,FullScreenFix,side,side,160,160,320,160,160,True,https://fullscreenfix.com/pool-screen-repair-orlando-guide
+2026-12-20,Southern Construction,side,side,165,165,330,330,0,False,https://www.southernconstructionpools.com/guides/pool-cage-rescreen-cost/
+2026-12-20,Affordable Screen Guy,side,roof,95,95,190,130,60,False,https://affordablescreenguy.com/
+2026-12-20,FullScreenFix,side,roof,160,160,320,160,160,True,https://fullscreenfix.com/pool-screen-repair-orlando-guide
+2026-12-20,Southern Construction,side,roof,165,195,360,360,0,False,https://www.southernconstructionpools.com/guides/pool-cage-rescreen-cost/
+2026-12-20,Affordable Screen Guy,roof,roof,95,95,190,160,30,False,https://affordablescreenguy.com/
+2026-12-20,FullScreenFix,roof,roof,160,160,320,170,150,True,https://fullscreenfix.com/pool-screen-repair-orlando-guide
+2026-12-20,Southern Construction,roof,roof,195,195,390,390,0,False,https://www.southernconstructionpools.com/guides/pool-cage-rescreen-cost/
+2026-12-25,Affordable Screen Guy,lower,lower,95,95,190,95,95,False,https://affordablescreenguy.com/
+2026-12-25,FullScreenFix,lower,lower,160,160,320,160,160,True,https://fullscreenfix.com/pool-screen-repair-orlando-guide
+2026-12-25,Southern Construction,lower,lower,145,145,290,290,0,False,https://www.southernconstructionpools.com/guides/pool-cage-rescreen-cost/
+2026-12-25,Affordable Screen Guy,lower,side,95,95,190,95,95,False,https://affordablescreenguy.com/
+2026-12-25,FullScreenFix,lower,side,160,160,320,160,160,True,https://fullscreenfix.com/pool-screen-repair-orlando-guide
+2026-12-25,Southern Construction,lower,side,145,165,310,310,0,False,https://www.southernconstructionpools.com/guides/pool-cage-rescreen-cost/
+2026-12-25,Affordable Screen Guy,lower,roof,95,95,190,120,70,False,https://affordablescreenguy.com/
+2026-12-25,FullScreenFix,lower,roof,160,160,320,160,160,True,https://fullscreenfix.com/pool-screen-repair-orlando-guide
+2026-12-25,Southern Construction,lower,roof,145,195,340,340,0,False,https://www.southernconstructionpools.com/guides/pool-cage-rescreen-cost/
+2026-12-25,Affordable Screen Guy,side,side,95,95,190,100,90,False,https://affordablescreenguy.com/
+2026-12-25,FullScreenFix,side,side,160,160,320,160,160,True,https://fullscreenfix.com/pool-screen-repair-orlando-guide
+2026-12-25,Southern Construction,side,side,165,165,330,330,0,False,https://www.southernconstructionpools.com/guides/pool-cage-rescreen-cost/
+2026-12-25,Affordable Screen Guy,side,roof,95,95,190,130,60,False,https://affordablescreenguy.com/
+2026-12-25,FullScreenFix,side,roof,160,160,320,160,160,True,https://fullscreenfix.com/pool-screen-repair-orlando-guide
+2026-12-25,Southern Construction,side,roof,165,195,360,360,0,False,https://www.southernconstructionpools.com/guides/pool-cage-rescreen-cost/
+2026-12-25,Affordable Screen Guy,roof,roof,95,95,190,160,30,False,https://affordablescreenguy.com/
+2026-12-25,FullScreenFix,roof,roof,160,160,320,170,150,True,https://fullscreenfix.com/pool-screen-repair-orlando-guide
+2026-12-25,Southern Construction,roof,roof,195,195,390,390,0,False,https://www.southernconstructionpools.com/guides/pool-cage-rescreen-cost/

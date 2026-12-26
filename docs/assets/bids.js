@@ -54,3 +54,25 @@ if(typeof document!=='undefined')(()=>{
   });
   tool.hidden=false;
 })();
+
+if(typeof document!=='undefined')(()=>{
+  const select=document.querySelector('#pair-select'),print=document.querySelector('#print-pair');
+  if(!select||!print)return;
+  let used=false;
+  function update(){
+    for(const group of document.querySelectorAll('[data-pair]'))group.hidden=group.dataset.pair!==select.value;
+  }
+  select.onchange=()=>{
+    update();
+    if(!used){metric('calculator','tool');used=true}
+  };
+  update();
+  document.querySelector('#pair-label').hidden=false;
+  print.hidden=false;
+  print.onclick=()=>{
+    metric('print_open','tool');
+    document.body.classList.add('print-trip');
+    window.print();
+  };
+  window.addEventListener('afterprint',()=>document.body.classList.remove('print-trip'));
+})();

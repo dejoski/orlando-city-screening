@@ -102,3 +102,7 @@ OCS_BROWSER_TEST=1 node --test test-journeys.cjs
 ```
 
 The test verifies every contextual link at phone and desktop widths, city selection, estimate notes, source attribution, one visit per session and an intact request at the character limit. The standard Node suite skips this browser-only check unless enabled.
+
+## One visit or two
+
+The comparison at /orlando-pool-screen-companies/#two-visits and /assets/orlando-repair-visits.csv are generated from prices.json. For each company and date the comparison uses the same panel rates on one visit and on two separate visits. Apply any minimum once per eligible trip. Compare published examples within a company, since mesh and included work can vary. A difference between starting prices is only an illustration. The print button excludes private bid inputs and lead information.

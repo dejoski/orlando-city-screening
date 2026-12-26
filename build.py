@@ -4,7 +4,7 @@ from html import escape as esc
 from urllib.parse import urlsplit
 from xml.sax.saxutils import escape as xml
 import os, json, re
-from compare import SLUG as COMPARE, comparison, THREAD
+from compare import SLUG as COMPARE, comparison, THREAD, pairs_csv
 from tracker import SLUG, MAPS, BZ, GALLERY, tracker, projects, csv_text, range_for, latest, history
 from local import SUNBIZ, PROFILE, extra, metadata, guide_faq
 from guides import topics, guides, links, article, DOOR_GUIDE_SOURCES
@@ -216,7 +216,7 @@ def render(key=''):
     if key=='pool-screen-cost':
         addon='<link rel="stylesheet" href="@/assets/rescreen.css?v=1"><script defer src="@/assets/rescreen.js?v=1"></script>'
     if key==COMPARE:
-        addon='<link rel="stylesheet" href="@/assets/bids.css"><script defer src="@/assets/bids.js?v=2"></script>'
+        addon='<link rel="stylesheet" href="@/assets/bids.css?v=3"><script defer src="@/assets/bids.js?v=3"></script>'
     head_html,hero_html=header(),hero(key)
     if key=='pool-screen-cost':
         hero_html=hero_html.replace('href="#estimate">Get a free estimate','href="#calc">Calculate my cost')
@@ -293,6 +293,7 @@ if __name__=='__main__':
     (DOCS/'assets').mkdir(parents=True,exist_ok=True)
     (DOCS/'assets/mark.svg').write_text(mark.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" color="#0a2c42" '))
     (DOCS/"assets/orlando-panel-prices.csv").write_text(csv_text())
+    (DOCS/'assets/orlando-repair-visits.csv').write_text(pairs_csv())
     render()
     for key in [*services,*guides]: render(key)
     for city in CITIES:
