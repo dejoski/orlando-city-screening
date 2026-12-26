@@ -73,7 +73,7 @@ def service_links():
 def header(city=False):
     return f'''<a class="skip" href="#main">Skip to content</a><header><div class="wrap bar">{brand}
     <nav id="menu" aria-label="Primary"><details class="dropdown"><summary>Services {icon('down')}</summary><div>{service_links()}<a href="@/projects/">Projects &amp; reviews</a><a href="@/pool-screen-price-tracker/">Panel price tracker</a><a href="@/#services">All services</a></div></details>
-    {'' if city else '<a href="#planner">Project planner</a><a href="#faq">FAQs</a>'}</nav>
+    {'' if city else '<a href="#planner">Project planner</a><a href="#faq">FAQs</a>'}<a class="mobile-estimate" href="#estimate">Free estimate</a></nav>
     {call('header')}<a class="btn primary headquote" href="#estimate">Free estimate</a>
     <button id="toggle" aria-expanded="false" aria-controls="menu" aria-label="Menu">{icon("menu")}{icon("close")}</button></div></header>'''
 def hero(key):
@@ -239,7 +239,7 @@ def render(key=''):
 <title>{title}</title><meta name="description" content="{desc}">{canonical}
 <link rel="icon" type="image/svg+xml" href="@/assets/mark.svg">
 <link rel="preload" href="@/assets/700.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="@/assets/site.css?v=8"><script defer src="@/assets/site.js?v={script_version}"></script>{addon}
+<link rel="stylesheet" href="@/assets/site.css?v=9"><script defer src="@/assets/site.js?v={script_version}"></script>{addon}
 <meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:type" content="website">
 <meta property="og:url" content="{BASE_URL}{path}"><meta property="og:image" content="{BASE_URL}/assets/{guides[key][1] if key in guides else services[key][1] if key else 'pool'}.webp">
 <script type="application/ld+json">{json.dumps(business)}</script></head>
@@ -286,7 +286,7 @@ def render_city(city):
 <title>{esc(title)}</title><meta name="description" content="{esc(intro)}">{canonical}
 <link rel="icon" type="image/svg+xml" href="@/assets/mark.svg">
 <link rel="preload" href="@/assets/700.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="@/assets/site.css?v=8"><script defer src="@/assets/site.js?v=9"></script>
+<link rel="stylesheet" href="@/assets/site.css?v=9"><script defer src="@/assets/site.js?v=9"></script>
 <meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(intro)}"><meta property="og:type" content="website">
 <meta property="og:url" content="{BASE_URL}{path}"><meta property="og:image" content="{BASE_URL}/assets/{img}.webp">
 <script type="application/ld+json">{json.dumps(business)}</script></head>
