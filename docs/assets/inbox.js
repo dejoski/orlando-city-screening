@@ -1,6 +1,33 @@
 'use strict';
 const el=id=>document.getElementById(id), notice=msg=>el('notice').textContent=msg;
-let offset=0;
+let offset=0,view=0,metricsVersion=0;
+let selectedQueue='all',selectedDays='28';
+const dirty=new Set();
+function discardEdits(){
+ if(!dirty.size||confirm('Discard unsaved changes to these requests or calls?'))return true;
+ el('queue').value=selectedQueue;
+ el('days').value=selectedDays;
+ return false;
+}
+function appendTaps(d,start){
+ const older=el('older'),snapshot=view;
+ d.taps.forEach(t=>card(t,true));
+ older.hidden=!d.moreTaps;
+ older.disabled=false;
+ older.onclick=async()=>{
+  const last=d.taps.at(-1);
+  if(!last||older.disabled||snapshot!==view)return;
+  older.disabled=true;
+  try{
+   const page=await post('taps',{start,before:{created:last.created,id:last.id}});
+   if(snapshot!==view)return;
+   notice('');
+   appendTaps(page,start);
+  }catch(err){
+   if(snapshot===view){notice(err.message);older.disabled=false}
+  }
+ };
+}
 async function post(path,data={}){
  const r=await fetch('/api/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
  if(!r.ok)throw Error(r.status===429?'Try again in a few minutes.':r.status===401?'Please sign in with a fresh code.':'Request failed. Try again.');
@@ -54,14 +81,37 @@ function card(l,phone=false){
  q('small').textContent='Reference '+l.id+' · Alert '+l.notification;
  }
  f.elements.stage.value=l.stage||'Unverified';f.elements.revenue.value=l.revenue_cents/100;f.elements.notes.value=l.notes||'';
+ let editVersion=0;
+ f.oninput=()=>{editVersion++;dirty.add(f);msg.textContent='Unsaved changes'};
  f.onsubmit=async e=>{e.preventDefault();b.disabled=true;
- try{await post(phone?'call':'update',{id:l.id,stage:f.elements.stage.value,cents:Math.round(f.elements.revenue.value*100),notes:f.elements.notes.value});l.stage=f.elements.stage.value;f.dispatchEvent(new Event('saved'));msg.textContent='Saved';await refresh(true)}
+ const values={id:l.id,stage:f.elements.stage.value,cents:Math.round(f.elements.revenue.value*100),notes:f.elements.notes.value};
+ const submitted=editVersion;
+ try{
+  await post(phone?'call':'update',values);
+  l.stage=values.stage;
+  f.dispatchEvent(new Event('saved'));
+  if(submitted===editVersion){dirty.delete(f);msg.textContent='Saved'}
+  await refresh(true);
+ }
  catch(err){msg.textContent=err.message}finally{b.disabled=false}};
  el(phone?'taps':'items').append(item);
 }
 async function refresh(metricsOnly=false){
+ const snapshot=metricsOnly?view:++view;
+ const version=++metricsVersion;
+ if(!metricsOnly)el('report').inert=true;
  try{
- const d=await post('inbox',{offset,days:Number(el('days').value)});
+ const d=await post('inbox',{offset,queue:el('queue').value,days:Number(el('days').value)});
+ if(snapshot!==view)return;
+ if(!metricsOnly){
+  dirty.clear();
+  selectedQueue=el('queue').value;selectedDays=el('days').value;
+  el('taps').replaceChildren();if(!d.taps.length)el('taps').textContent='No phone taps during this period.';
+  appendTaps(d,d.start);
+  el('items').replaceChildren();if(!d.leads.length)el('items').textContent='No matching requests.';
+  d.leads.slice(0,50).forEach(l=>card(l));el('prev').disabled=!offset;el('next').disabled=d.leads.length<=50;
+ }
+ if(version!==metricsVersion)return;
  el('auth').hidden=true;el('report').hidden=el('logout').hidden=false;notice('');
  const metrics=el('metrics');metrics.replaceChildren();
  for(const [name,value] of Object.entries({Visits:'visits','Phone taps':'taps','Form starts':'starts','Valid forms':'forms','Forms sent':'handoffs','Verified calls':d.phone.confirmed,Won:d.summary.won+d.phone.won,Revenue:(d.summary.cents+d.phone.cents)/100})){
@@ -86,13 +136,8 @@ async function refresh(metricsOnly=false){
   a.download='orlando-screening-'+period[0].slice(0,10)+'-to-'+period[1].slice(0,10)+'.csv';
   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
  };
- if(!metricsOnly){
-  el('taps').replaceChildren();if(!d.taps.length)el('taps').textContent='No phone taps during this period.';
-  d.taps.forEach(t=>card(t,true));
-  el('items').replaceChildren();if(!d.leads.length)el('items').textContent='No requests yet.';
-  d.leads.slice(0,50).forEach(l=>card(l));el('prev').disabled=!offset;el('next').disabled=d.leads.length<=50;
- }
- }catch(err){el('auth').hidden=false;el('report').hidden=el('logout').hidden=true;notice(err.message)}
+ }catch(err){if(snapshot!==view||version!==metricsVersion)return;el('auth').hidden=false;el('report').hidden=el('logout').hidden=true;notice(err.message)}
+ finally{if(!metricsOnly&&snapshot===view)el('report').inert=false}
 }
 for(const key of ['login','verify'])el(key).onsubmit=async e=>{
  e.preventDefault();const f=e.target,b=f.querySelector('button');b.disabled=true;notice('Working…');
@@ -101,6 +146,6 @@ for(const key of ['login','verify'])el(key).onsubmit=async e=>{
  else{f.reset();await refresh()}}catch(err){notice(err.message)}finally{b.disabled=false}
 };
 el('logout').onclick=async()=>{try{await post('logout');location.reload()}catch(err){notice(err.message)}};
-el('days').onchange=()=>refresh();el('refresh').onclick=()=>refresh();
-for(const id of ['prev','next'])el(id).onclick=()=>{offset+=id==='next'?50:-50;refresh();el('items').scrollIntoView()};
+el('queue').onchange=el('days').onchange=el('refresh').onclick=()=>{if(discardEdits()){offset=0;refresh()}};
+for(const id of ['prev','next'])el(id).onclick=()=>{if(!discardEdits())return;offset=Math.max(0,offset+(id==='next'?50:-50));el('prev').disabled=el('next').disabled=true;refresh();el('items').scrollIntoView()};
 refresh();

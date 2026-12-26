@@ -48,6 +48,23 @@ async function submit(env,d,ip,attr,ctx){
  return json({ok:true,id:receipt,duplicate:!created},created?201:200);
 }
 const sessionCookie=(value,age)=>({'Set-Cookie':'__Host-ocs='+value+'; Path=/; Max-Age='+age+'; HttpOnly; Secure; SameSite=Strict'});
+// Queues apply to all form dates. Never narrow the period metrics or call log.
+const queues=new Map([
+ ['all','1'],
+ ['new',"stage='New'"],
+ ['alerts',"stage='New' AND notification<>'accepted'"],
+ ['unsent',"stage IN ('New','Contacted') AND h.lead_id IS NULL"]
+]);
+function tapPage(env,start,before){
+ const cursor=before?' AND (e.created,e.id)<(?,?)':'';
+ return stmt(env,`SELECT e.id,e.created,e.page,e.placement,e.channel,e.campaign,c.stage,c.notes,c.revenue_cents
+  FROM events e LEFT JOIN calls c ON c.event_id=e.id
+  WHERE e.event='phone_click' AND e.test=0 AND e.created>=?${cursor}
+  ORDER BY e.created DESC,e.id DESC LIMIT 101`,start,...(before?[before.created,before.id]:[]));
+}
+function tapResults(rows){
+ return {taps:rows.slice(0,100),moreTaps:rows.length>100};
+}
 async function admin(env,r,path,d,ip){
  const t=now();
  if(path==='/api/login'){
@@ -90,12 +107,23 @@ async function admin(env,r,path,d,ip){
   ]);
   return read.results.length?json(read.results[0]):fail(404);
  }
+ if(path==='/api/taps'){
+  const {before,start}=d;
+  // Keep the original period while paging. Reject expired or malformed cursors.
+  if(!Number.isSafeInteger(start)||start<t-91*86400||start>t||
+     !Number.isSafeInteger(before?.created)||before.created<start||before.created>t||
+     typeof before.id!=='string'||!/^[a-f0-9]{32}$/.test(before.id))return fail();
+  const [page]=await env.DB.batch([tapPage(env,start,before)]);
+  return json(tapResults(page.results));
+ }
  if(path==='/api/inbox'){
+  const filter=queues.get(d.queue??'all');
+  if(!filter)return fail();
   const offset=Number.isSafeInteger(d.offset)&&d.offset>=0?d.offset:0;
   const days=[7,28,90].includes(d.days)?d.days:28;
   const start=t-days*86400;
   const [leads,stats,taps,summary,phone]=await env.DB.batch([
-   stmt(env,'SELECT id,created,name,phone,service,city,message,channel,landing,page,campaign,stage,revenue_cents,notes,notification,h.recorded FROM leads LEFT JOIN handoffs h ON h.lead_id=leads.id WHERE test=0 ORDER BY created DESC,id LIMIT 51 OFFSET ?',offset),
+   stmt(env,`SELECT id,created,name,phone,service,city,message,channel,landing,page,campaign,stage,revenue_cents,notes,notification,h.recorded FROM leads LEFT JOIN handoffs h ON h.lead_id=leads.id WHERE test=0 AND ${filter} ORDER BY created DESC,id LIMIT 51 OFFSET ?`,offset),
    stmt(env,`WITH activity AS (
      SELECT e.channel,e.landing,e.event,c.stage,c.revenue_cents,NULL AS recorded
        FROM events e LEFT JOIN calls c ON e.id=c.event_id AND e.event='phone_click'
@@ -113,13 +141,12 @@ async function admin(env,r,path,d,ip){
      count(CASE WHEN stage='Won' THEN 1 END) won,
      sum(CASE WHEN stage='Won' THEN revenue_cents ELSE 0 END) cents
    FROM activity GROUP BY channel,landing ORDER BY won DESC,handoffs DESC,verified DESC,forms DESC,visits DESC`,start,start),
-   stmt(env,`SELECT e.id,e.created,e.page,e.placement,e.channel,e.campaign,c.stage,c.notes,c.revenue_cents
-     FROM events e LEFT JOIN calls c ON c.event_id=e.id WHERE e.event='phone_click' AND e.test=0 AND e.created>=? ORDER BY e.created DESC LIMIT 100`,start),
+   tapPage(env,start),
    stmt(env,"SELECT count(*) won,coalesce(sum(revenue_cents),0) cents FROM leads WHERE test=0 AND stage='Won' AND created>=?",start),
    stmt(env,`SELECT count(*) confirmed,coalesce(sum(stage='Won'),0) won,coalesce(sum(CASE WHEN stage='Won' THEN revenue_cents ELSE 0 END),0) cents
      FROM calls JOIN events ON events.id=calls.event_id WHERE events.test=0 AND events.created>=? AND stage IN ('Confirmed','Quoted','Lost','Won')`,start)
   ]);
-  return json({start,end:t,leads:leads.results,stats:stats.results,taps:taps.results,summary:summary.results[0],phone:phone.results[0]});
+  return json({start,end:t,leads:leads.results,stats:stats.results,...tapResults(taps.results),summary:summary.results[0],phone:phone.results[0]});
  }
  if(path==='/api/call'){
   if(!['Unverified','Confirmed','Quoted','Won','Lost','Duplicate','Spam'].includes(d.stage)||!Number.isSafeInteger(d.cents)||d.cents<0||d.cents>1e10||typeof d.notes!=='string'||d.notes.length>900)return fail();

@@ -152,3 +152,58 @@ test('Door guide serves its actual generated page and preserves landing attribut
  assert.deepEqual([row.landing,row.page,row.test],[route,route,1]);
  await Promise.all(tasks);
 });
+
+test('Inbox finds missed alerts across dates and reconciles every tap without changing totals',async()=>{
+ await post('login',{email:env.OWNER});
+ const code=calls.at(-1).text.match(/[a-f0-9]{12}/)[0];
+ const cookie=(await post('verify',{code})).headers.get('set-cookie').split(';')[0];
+ const inbox=async queue=>(await post('inbox',{queue,days:7},cookie)).json();
+ assert.equal((await post('inbox',{queue:'unknown'},cookie)).status,400);
+ const now=Math.floor(Date.now()/1000);
+ const lead=db.prepare(`INSERT INTO leads(id,created,name,phone,city,service,message,channel,landing,page,campaign,session,fingerprint,stage,notification,test)
+  VALUES (?,?,'Test','4075550191','Orlando','Pool screen repair','','Direct','/','/','','','',?,?,?)`);
+ const missed='1111111111111111',pending='2222222222222222',sent='3333333333333333';
+ for(const [id,stage,status,qa] of [[missed,'New','failed send',0],[pending,'New','pending',0],
+  [sent,'Contacted','accepted',0],['4444444444444444','Spam','failed',0],['5555555555555555','New','failed',1]]){
+  lead.run(id,now-9*86400,stage,status,qa);
+ }
+ const ids=async queue=>(await inbox(queue)).leads.map(l=>l.id);
+ assert.deepEqual(await ids('alerts'),[missed,pending]);
+ assert.ok((await ids('unsent')).includes(sent));
+ assert.ok((await post('handoff',{id:sent,sent:true},cookie)).ok);
+ assert.ok(!(await ids('unsent')).includes(sent));
+ assert.ok((await post('update',{id:missed,stage:'Contacted',cents:0,notes:''},cookie)).ok);
+ assert.deepEqual(await ids('alerts'),[pending]);
+ assert.ok(!(await ids('new')).includes(missed));
+
+ const insert=db.prepare("INSERT INTO events VALUES (?,?,'phone_click','hero','Direct','/','/','','',?)");
+ const expected=Array.from({length:205},(_,i)=>i.toString(16).padStart(32,'0'));
+ for(const id of expected)insert.run(id,now-10,0);
+ insert.run('a'.repeat(32),now,1);
+ insert.run('b'.repeat(32),now-8*86400,0);
+ const full=await inbox('all'),filtered=await inbox('alerts');
+ assert.deepEqual(filtered.stats,full.stats);
+ assert.deepEqual(full.taps,filtered.taps);
+ const more=before=>post('taps',{start:full.start,before},cookie);
+ assert.equal((await post('taps',{})).status,401);
+ assert.equal((await more({created:now,id:'oops'})).status,400);
+ assert.equal((await more(null)).status,400);
+ assert.equal(full.taps.length,100);
+ assert.equal(full.moreTaps,true);
+ insert.run('c'.repeat(32),now,0); // A newer event must not duplicate or skip any row.
+ const all=[...full.taps];
+ let page=full;
+ while(page.moreTaps){
+  const next=await more(page.taps.at(-1));
+  assert.equal(next.status,200);
+  page=await next.json();
+  assert.ok(page.taps.length>0&&page.taps.length<=100);
+  all.push(...page.taps);
+  assert.ok(all.length<=300);
+ }
+ assert.equal(new Set(all.map(t=>t.id)).size,all.length);
+ assert.deepEqual(all.filter(t=>expected.includes(t.id)).map(t=>t.id),expected.reverse());
+ assert.ok(!all.some(t=>['a','b','c'].includes(t.id[0])&&t.id===t.id[0].repeat(32)));
+ assert.equal(all.length,full.stats.reduce((n,row)=>n+row.taps,0));
+ await post('logout',{},cookie);
+});
