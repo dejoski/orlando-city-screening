@@ -45,7 +45,7 @@ guides={
 'pool-screen-price-tracker':('Orlando pool screen repair price tracker','panel','Compare Orlando pool screen repair prices for lower, wall and roof panels with visit minimums included.','screen-repair'),
 'projects':('Orlando City Screening projects and reviews','cage','Browse two documented Orlando City Screening projects, from a full rescreen to a covered porch and new enclosure.',''),
 'pool-screen-cost':('Pool cage rescreening cost calculator','pool','Estimate screen area and compare a planning range with the rates on a written quote.','rescreening'),
-'repair-or-rescreen':('Repair or rescreen your pool cage?','panel','Compare the cost of fixing damaged panels with the price of a complete rescreen.','screen-repair'),
+'repair-or-rescreen':('Pool cage repair or rescreening in Orlando?','panel','See what one visit costs, then compare it with replacing every panel on your cage.','screen-repair'),
 'screen-mesh':('Pool screen mesh comparison','patio','Compare standard 18 × 14, fine 20 × 20 and reinforced screen for a pool cage or lanai.','rescreening'),
 'enclosure-planning':('Orlando pool enclosure costs and permits','cage','Find the right local office and prepare a deck plan before requesting a new enclosure.','pool-enclosures'),
 'screen-door-repair':('Pool cage screen door won’t close or has a gap? Orlando homeowner guide','panel','Identify the symptom, prepare a few safe photos and ask the right questions about your hinged pool cage or lanai screen door.','screen-repair')}

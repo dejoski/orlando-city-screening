@@ -314,3 +314,10 @@ footer>small:last-child{text-align:right}
  :is(#one-visit,#by-size) .prices :is(td,th){padding-inline:3px}
  #one-visit .prices th:first-child{max-width:32vw}
 }
+
+#areas .more,.insight .more{display:flex;flex-flow:row wrap;gap:12px 24px}
+#areas .more a,.insight .more a,.prices td a{margin:0}
+#repair-costs td a{white-space:nowrap}
+#repair-costs .prices{margin-top:0}
+#repair-costs>div,.guide>div{min-width:0}
+#calc{scroll-margin-top:110px}

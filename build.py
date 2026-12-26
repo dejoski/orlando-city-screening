@@ -8,7 +8,7 @@ from compare import SLUG as COMPARE, comparison, THREAD
 from tracker import SLUG, MAPS, BZ, GALLERY, tracker, projects, csv_text, range_for, latest, history
 from local import SUNBIZ, PROFILE, extra, metadata, guide_faq
 from guides import topics, guides, links, article, DOOR_GUIDE_SOURCES
-from cities import CITY, HB803, DETAIL
+from cities import CITY
 
 DOCS = Path(__file__).parent/'docs'
 # Production targets the Cloudflare custom domain unless the deployment
@@ -145,7 +145,7 @@ def estimate(key):
     <button class="btn primary" type="submit" disabled>{'Request a callback' if LEADS else 'Review my request'}</button><p id="status" role="status" tabindex="-1"></p><noscript>Please call for an estimate.</noscript>
     </form></div></section>'''
 def footer(city=False):
-    return f'''<footer class="wrap">{brand}<div><a href="@/#company">Company</a><a href="@/#services">Services</a>{'' if city else '<a href="#planner">Project planner</a><a href="#faq">FAQs</a>'}</div>{call('footer')}
+    return f'''<footer class="wrap">{brand}<div><a href="@/#company">Company</a><a href="@/#areas">Area guides</a><a href="@/#services">Services</a>{'' if city else '<a href="#planner">Project planner</a><a href="#faq">FAQs</a>'}</div>{call('footer')}
     <small>Orlando City Screening LLC · Orlando, Florida</small><small>Illustrative images generated for this site.</small></footer>'''
 def write(path,body):
     file=DOCS/path.strip('/')/'index.html'
@@ -196,6 +196,10 @@ def render(key=''):
             album='rescreen-project' if key=='rescreening' else 'porch-project'
             label='Full rescreen and fastener replacement' if key=='rescreening' else 'Covered porch and enclosure rebuild'
             body+=f'<p class="wrap worklink">Related project · <a class="textlink" href="@/projects/#{album}">{label}</a></p>'
+    if key=='repair-or-rescreen':
+        from local import repair_choice
+        body=repair_choice()+body
+    if not key: body+=areas()
     body+=links(key)
     addon='<script defer src="@/assets/prices.js?v=1"></script>' if key==SLUG else ''
     if key==COMPARE:
@@ -209,48 +213,64 @@ def render(key=''):
 <title>{title}</title><meta name="description" content="{desc}">{canonical}
 <link rel="icon" type="image/svg+xml" href="@/assets/mark.svg">
 <link rel="preload" href="@/assets/700.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="@/assets/site.css?v=5"><script defer src="@/assets/site.js?v=5"></script>{addon}
+<link rel="stylesheet" href="@/assets/site.css?v=6"><script defer src="@/assets/site.js?v=6"></script>{addon}
 <meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:type" content="website">
 <meta property="og:url" content="{BASE_URL}{path}"><meta property="og:image" content="{BASE_URL}/assets/{guides[key][1] if key in guides else services[key][1] if key else 'pool'}.webp">
 <script type="application/ld+json">{json.dumps(business)}</script></head>
 <body data-route="{path}">{head_html}<main id="main">{hero_html}{body}{planner()}{faq(key)}{estimate(target)}</main>{footer()}</body></html>''')
 
-def render_city(city,key=''):
-    c=CITY[city]; path=f'/locations/{slug(city)}/{key}/' if key else f'/locations/{slug(city)}/'
-    label=services[key][0] if key else 'Pool screen repair & enclosures'
-    title=f'{label} {city} FL | Orlando City Screening'
-    desc=f'{label} in {city}, FL ({c["zips"]}, {c["county"]}). Free estimate, itemized in writing. Call {PHONE}.'
+def render_city(city):
+    from tracker import day
+    topic,intro,planning,sources,scenario,case,counts,related=CITY[city]
+    path=f'/locations/{slug(city)}/'
+    display=city.replace('Dr Phillips','Dr. Phillips')
+    label='Pool screen repair'
+    title=f'Pool Screen Repair in {display}, FL | Orlando City Screening'
     canonical=f'<link rel="canonical" href="{BASE_URL}{path}">' if ORIGIN else '<meta name="robots" content="noindex">'
-    business={'@context':'https://schema.org','@type':'Organization','sameAs':[SUNBIZ,PROFILE,MAPS,BZ],'identifier':'L15000181778','name':'Orlando City Screening LLC','telephone':'+14077660202','areaServed':city+', FL'}
+    business={'@context':'https://schema.org','@type':'WebPage','name':title,'description':intro,
+        'citation':[s[1] for s in sources], 'about':{'@type':'Place','name':display+', Florida'}}
     if ORIGIN:
-        business['url']=BASE_URL+'/'; business['@id']=BASE_URL+'/#business'
-        business={'@context':'https://schema.org','@type':'Service','serviceType':label,'areaServed':city+', FL','url':BASE_URL+path,'provider':business}
-        crumb={'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':[
+        business.update(url=BASE_URL+path,publisher={'@id':BASE_URL+'/#business','@type':'Organization','name':'Orlando City Screening LLC','url':BASE_URL+'/'})
+        business=[business,{'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':[
           {'@type':'ListItem','position':1,'name':'Home','item':BASE_URL+'/'},
-          {'@type':'ListItem','position':2,'name':city,'item':BASE_URL+f'/locations/{slug(city)}/'},
-          {'@type':'ListItem','position':3,'name':label,'item':BASE_URL+path}]}
-        business=[business,crumb]
-    img=services[key][1] if key else 'pool'
+          {'@type':'ListItem','position':2,'name':display,'item':BASE_URL+path}]}]
+    img=services[related][1] if related in services else guides[related][1]
     hero_html=f"""<section class="hero sub"><img id="scene" fetchpriority="high" src="@/assets/{img}.webp" alt="{photos[img]}"><div class="wrap stage">
-    <div class="intro"><div class="eyebrow"><a href="@/">Home</a> <span class="slash">/</span> {city}</div><h1>{esc(label)} in {city}</h1><p>{esc(services[key][2] if key else 'Pool enclosures, rescreening and screen repair with a free, itemized estimate.')}</p>
+    <div class="intro"><div class="eyebrow"><a href="@/#areas">Area guides</a> <span class="slash">/</span> Florida</div><h1>{label} in {display}</h1><p>{esc(intro)}</p>
     <div class="actions"><a class="btn bright" href="#estimate">Get a free estimate</a>{call('hero')}</div></div></div></section>"""
-    svc_links=''.join(f'<a href="@/locations/{slug(city)}/{k}/">{esc(v[0])} in {city}</a>' for k,v in services.items() if k!=key)
-    city_links=''.join(f'<a href="@/locations/{slug(o)}/{key}/">{esc(label)} in {o}</a>' for o in CITIES if o!=city) if key else ''.join(f'<a href="@/locations/{slug(o)}/">Screening in {o}</a>' for o in CITIES if o!=city)
-    body=f"""<section class="wrap pad pair guide"><div><div class="kicker">{city} · {c['county']} · {c['zips']}</div>
-    <h2>What {esc(label.lower())} looks like in {city}</h2><p>{c['stock']}</p></div>
-    <div><h3>Permits in {city}</h3><p>{c['permit']}</p><p>{HB803 if not key else 'Florida HB 803 (July 1, 2026): non-structural work under $7,500 on a single-family home outside a flood hazard area is permit-exempt after a written exemption request; structural work still permits normally. Mesh replacement is non-structural; a new frame is not.'}</p>
-    <h3>HOA and design review</h3><p>{c['hoa']}</p><h3>On the ground in {city}</h3><p>{DETAIL[city]}</p></div></section>
-    <div class="wrap more">{svc_links}</div><div class="wrap more">{city_links}</div>"""
+    links=''.join(f'<a href="@/{k}/">{esc(v[0])}</a>' for k,v in services.items())
+    resources=' · '.join(f'<a href="{esc(href)}">{esc(name)}</a>' for name,href in sources)
+    detail=services[related][0] if related in services else guides[related][0]
+    mix=' + '.join(f'{n} {part}' for n,part in zip(counts,['lower','side','roof']) if n)
+    sample='-'.join(map(str,counts))
+    body=f"""<section class="wrap pad pair guide"><div><div class="kicker">{display} · Project notes</div>
+    <h2>{esc(scenario)}</h2><p>{esc(case)}</p><p><a href="@/{related}/">{esc(detail)}</a></p></div>
+    <div class="advice"><small>One visit · {mix}</small><h3>{range_for(counts)}</h3>
+    <p>Example based on {len(latest['rates'])} Central Florida providers’ published panel rates on {day(latest)}, including applicable minimums. Some are starting prices. Orlando City Screening quotes separately.</p>
+    <p><a href="@/pool-screen-price-tracker/#compare-{latest['date']}-{sample}">See the three calculations or change the counts</a></p></div></section>
+    <section class="wrap pad pair guide insight"><div><div class="kicker">Local records</div><h2>{esc(topic)}</h2>
+    <p>{esc(planning)}</p><p>{resources}</p></div><div><h3>Request a site-specific estimate</h3>
+    <p>Tell us the city and what needs work. Call to confirm availability for your address or <a href="#estimate">request a callback</a>. Check any proposed structural changes with the office that covers your property.</p>
+    <div class="more">{links}</div></div></section>"""
+    form=estimate('').replace('name="city"',f'name="city" value="{esc(city)}"')
     write(path, f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111111"><meta name="color-scheme" content="dark"><meta name="darkreader-lock">
-<title>{esc(title)}</title><meta name="description" content="{esc(desc)}">{canonical}
+<title>{esc(title)}</title><meta name="description" content="{esc(intro)}">{canonical}
 <link rel="icon" type="image/svg+xml" href="@/assets/mark.svg">
 <link rel="preload" href="@/assets/700.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="@/assets/site.css?v=5"><script defer src="@/assets/site.js?v=5"></script>
-<meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:type" content="website">
+<link rel="stylesheet" href="@/assets/site.css?v=6"><script defer src="@/assets/site.js?v=6"></script>
+<meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(intro)}"><meta property="og:type" content="website">
 <meta property="og:url" content="{BASE_URL}{path}"><meta property="og:image" content="{BASE_URL}/assets/{img}.webp">
 <script type="application/ld+json">{json.dumps(business)}</script></head>
-<body data-route="{path}">{header(city=True)}<main id="main">{hero_html}{body}{estimate(key)}</main>{footer(city=True)}</body></html>""")
+<body data-route="{path}">{header(city=True)}<main id="main">{hero_html}{body}{form}</main>{footer(city=True)}</body></html>""")
+    # The Worker serves a permanent redirect. Keep the equivalent fallback on static previews.
+    for k,v in services.items():
+        dest=f'@/{k}/?area={slug(city)}'
+        write(path+k+'/',f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url={dest}"><title>{esc(v[0])}</title></head><body><a href="{dest}">{esc(v[0])}</a></body></html>')
+
+def areas():
+    links=''.join(f'<a href="@/locations/{slug(city)}/">{city.replace("Dr Phillips","Dr. Phillips")}</a>' for city in CITIES)
+    return f'<section class="wrap pad guide insight" id="areas"><div class="kicker">Central Florida</div><h2>Plan a repair near you</h2><p>Choose your area for a local project example, panel costs and public records. Call to confirm availability at your address.</p><div class="more">{links}</div></section>'
 
 if __name__=='__main__':
     (DOCS/'assets').mkdir(parents=True,exist_ok=True)
@@ -260,8 +280,7 @@ if __name__=='__main__':
     for key in [*services,*guides]: render(key)
     for city in CITIES:
         render_city(city)
-        for key in services: render_city(city,key)
-    urls=(['/']+[f'/{k}/' for k in [*services,*guides]]+[f'/locations/{slug(c)}/' for c in CITIES]+[f'/locations/{slug(c)}/{k}/' for c in CITIES for k in services]) if ORIGIN else []
+    urls=(['/']+[f'/{k}/' for k in [*services,*guides]]+[f'/locations/{slug(c)}/' for c in CITIES]) if ORIGIN else []
     sm='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     sm+=''.join(f'<url><loc>{xml(BASE_URL+u)}</loc></url>\n' for u in urls)+'</urlset>\n'
     (DOCS/'sitemap.xml').write_text(sm)

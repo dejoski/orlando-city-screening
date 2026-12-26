@@ -1,10 +1,36 @@
 const root='https://orlandocityscreening.top';
 const services=['Help me decide','Pool screen repair','Pool cage rescreening','Patio & porch screening','New pool enclosures','Lanai screening','Storm damage screen repair'];
-const routes=['/','/orlando-pool-screen-companies/','/pool-screen-price-tracker/','/projects/','/pool-enclosures/','/screen-repair/','/rescreening/','/storm-damage-screen-repair/','/patio-porch-screening/','/lanai-screening/','/pool-screen-cost/','/screen-mesh/','/screen-door-repair/','/repair-or-rescreen/','/enclosure-planning/','/locations/orlando/','/locations/kissimmee/','/locations/winter-park/','/locations/windermere/','/locations/lake-nona/','/locations/dr-phillips/','/locations/oviedo/','/locations/sanford/','/locations/winter-garden/','/locations/clermont/','/locations/orlando/screen-repair/','/locations/orlando/rescreening/','/locations/orlando/patio-porch-screening/','/locations/orlando/pool-enclosures/','/locations/orlando/lanai-screening/','/locations/orlando/storm-damage-screen-repair/','/locations/kissimmee/screen-repair/','/locations/kissimmee/rescreening/','/locations/kissimmee/patio-porch-screening/','/locations/kissimmee/pool-enclosures/','/locations/kissimmee/lanai-screening/','/locations/kissimmee/storm-damage-screen-repair/','/locations/winter-park/screen-repair/','/locations/winter-park/rescreening/','/locations/winter-park/patio-porch-screening/','/locations/winter-park/pool-enclosures/','/locations/winter-park/lanai-screening/','/locations/winter-park/storm-damage-screen-repair/','/locations/windermere/screen-repair/','/locations/windermere/rescreening/','/locations/windermere/patio-porch-screening/','/locations/windermere/pool-enclosures/','/locations/windermere/lanai-screening/','/locations/windermere/storm-damage-screen-repair/','/locations/lake-nona/screen-repair/','/locations/lake-nona/rescreening/','/locations/lake-nona/patio-porch-screening/','/locations/lake-nona/pool-enclosures/','/locations/lake-nona/lanai-screening/','/locations/lake-nona/storm-damage-screen-repair/','/locations/dr-phillips/screen-repair/','/locations/dr-phillips/rescreening/','/locations/dr-phillips/patio-porch-screening/','/locations/dr-phillips/pool-enclosures/','/locations/dr-phillips/lanai-screening/','/locations/dr-phillips/storm-damage-screen-repair/','/locations/oviedo/screen-repair/','/locations/oviedo/rescreening/','/locations/oviedo/patio-porch-screening/','/locations/oviedo/pool-enclosures/','/locations/oviedo/lanai-screening/','/locations/oviedo/storm-damage-screen-repair/','/locations/sanford/screen-repair/','/locations/sanford/rescreening/','/locations/sanford/patio-porch-screening/','/locations/sanford/pool-enclosures/','/locations/sanford/lanai-screening/','/locations/sanford/storm-damage-screen-repair/','/locations/winter-garden/screen-repair/','/locations/winter-garden/rescreening/','/locations/winter-garden/patio-porch-screening/','/locations/winter-garden/pool-enclosures/','/locations/winter-garden/lanai-screening/','/locations/winter-garden/storm-damage-screen-repair/','/locations/clermont/screen-repair/','/locations/clermont/rescreening/','/locations/clermont/patio-porch-screening/','/locations/clermont/pool-enclosures/','/locations/clermont/lanai-screening/','/locations/clermont/storm-damage-screen-repair/'];
+const routes=[
+  "/",
+  "/enclosure-planning/",
+  "/lanai-screening/",
+  "/locations/clermont/",
+  "/locations/dr-phillips/",
+  "/locations/kissimmee/",
+  "/locations/lake-nona/",
+  "/locations/orlando/",
+  "/locations/oviedo/",
+  "/locations/sanford/",
+  "/locations/windermere/",
+  "/locations/winter-garden/",
+  "/locations/winter-park/",
+  "/orlando-pool-screen-companies/",
+  "/patio-porch-screening/",
+  "/pool-enclosures/",
+  "/pool-screen-cost/",
+  "/pool-screen-price-tracker/",
+  "/projects/",
+  "/repair-or-rescreen/",
+  "/rescreening/",
+  "/screen-door-repair/",
+  "/screen-mesh/",
+  "/screen-repair/",
+  "/storm-damage-screen-repair/"
+];
 const channels=['ChatGPT','Claude','Perplexity','Gemini','Copilot','Grok','Google organic','Other search','Direct','Paid','Referral','Social','Tagged','Unknown',
  'Florida Home Network','Trusoro','BestYell','TechTools','CityLocal Orlando','Near Me Orlando','Orlando Mom','This Is Florida',
  'The Florida Guide','SiteCity','NoSignupTools','FreeNoSignup','IgnLab','Zearches','SchemaFinder',
- 'Morning Orlando','Wave Locals','Florida Does It','PITHE','CityCrown'];
+ 'Central Florida Local','Morning Orlando','Wave Locals','Florida Does It','PITHE','CityCrown'];
 const json=(data,status=200,extra={})=>Response.json(data,{status,headers:{'cache-control':'private, no-store','x-robots-tag':'noindex','X-Content-Type-Options':'nosniff',...extra}});
 const fail=(status=400)=>json({ok:false},status);
 const token=()=>crypto.randomUUID().replaceAll('-','');
@@ -172,7 +198,7 @@ async function notifyIndex(env){
  const lock=await stmt(env,`INSERT INTO discovery(id,attempted,status,submitted) VALUES(1,?,0,?)
     ON CONFLICT(id) DO UPDATE SET attempted=excluded.attempted,status=0,submitted=excluded.submitted
     WHERE discovery.attempted=? AND (discovery.status IN (200,202) OR discovery.attempted < ?)
-    RETURNING attempted`,time,urlList.length,state?.attempted??-1,time-3600).first();
+    RETURNING attempted`,time,urlList.length,state?.attempted??-1,time-(state?.status===429?86400:3600)).first();
  if(!lock)return;
  let status=0;
  try{
@@ -199,6 +225,14 @@ export default {
  async fetch(r,env,ctx){
   const u=new URL(r.url),path=u.pathname;
   if(u.origin!==root)return ['GET','HEAD'].includes(r.method)?Response.redirect(root+path+u.search,301):fail(403);
+  // Preserve the service and area of legacy bookmarks without publishing clones.
+  const old=path.match(/^\/locations\/([a-z-]+)\/([a-z-]+)\/?$/);
+  if(old && ['GET','HEAD'].includes(r.method) && routes.includes('/locations/'+old[1]+'/') &&
+    ['screen-repair','rescreening','patio-porch-screening','pool-enclosures','lanai-screening','storm-damage-screen-repair'].includes(old[2])){
+   u.pathname='/'+old[2]+'/';
+   u.searchParams.set('area',old[1]);
+   return Response.redirect(u.href,301);
+  }
   if(path.startsWith('/api/')){try{return await api(r,env,path,ctx)}catch{return fail(503)}}
   if(path==='/'+publicKey+'.txt'&&['GET','HEAD'].includes(r.method))
    return new Response(r.method==='HEAD'?null:publicKey,{headers:{'Content-Type':'text/plain; charset=utf-8','X-Robots-Tag':'noindex'}});

@@ -1,6 +1,6 @@
 """Public records, dated price comparisons and project-specific guidance."""
 from html import escape
-from tracker import repair_summary, MAPS, latest, day, price, dollars
+from tracker import repair_summary, MAPS, latest, day, price, dollars, range_for
 
 SUNBIZ = 'https://search.sunbiz.org/Inquiry/CorporationSearch/SearchResultDetail?aggregateId=flal-l15000181778-5fae44b4-f60e-44bc-9338-b1dfb8f47750&directionType=Initial&inquirytype=EntityName&listNameOrder=ORLANDOCITYPASTA+L110000617550&searchNameOrder=ORLANDOCITYSCREENING+L150001817780&searchTerm=Orlando+City+Pasta%2C+LLC'
 PROFILE = 'https://www.bbb.org/us/fl/orlando/profile/screen-repair/orlando-city-screening-llc-0733-90573402'
@@ -18,7 +18,7 @@ metadata = {
  'screen-repair':('Pool Screen Repair Orlando, FL | Roof & Side Panels','See what one torn roof or side panel costs in Orlando, how much a second panel adds on the same visit, and request a free pool screen repair estimate.'),
  'rescreening':('Pool Cage Rescreening Orlando, FL | Full Enclosures','How much does it cost to rescreen a pool cage in Orlando? See worked estimates by enclosure size, compare mesh options and request a free estimate.'),
  'pool-screen-cost':('Orlando Pool Cage Rescreening Cost Calculator','Calculate screen area from your deck, walls and roof. See a worked Orlando cost comparison and check the rate on your own estimate.'),
- 'repair-or-rescreen':('Pool Screen Repair vs. Rescreening | Quote Comparison','Compare two written estimates with a calculator that accounts for panel counts, a visit minimum and the cost of a second trip.'),
+ 'repair-or-rescreen':('Pool Cage Rescreening vs. Repair Costs in Orlando','Compare one visit for damaged panels with a full rescreen on a 30 × 15 ft cage. Check panel rates, minimum charges and your own quotes.'),
  'screen-door-repair':('Pool Cage Screen Door Repair: Closers, Latches & Sweeps | Orlando','Pool cage or lanai screen door won’t close, drags, has torn mesh or a bottom gap? Use a safe symptom and photo checklist before asking about repair.'),
  'screen-mesh':('18×14 vs. 20×20 Pool Screen Mesh | Orlando Guide','Compare standard, no-see-um and reinforced mesh for your pool, lanai or patio. Check airflow, visibility and pet wear before ordering a rescreen.'),
  'enclosure-planning':('Orlando Pool Enclosure Permits & Cost Guide','Check city limits, find the right permit office and compare screen enclosure quotes for an Orlando pool deck, including frame, doors and site work.'),
@@ -126,3 +126,16 @@ guide_faq = {
  ('Is a covered patio the same as a new screen enclosure?', 'A covered patio may already have posts and a roof. A freestanding cage needs its own support and roof design. Identify every existing support on the sketch before requesting a scope.'),
  ('What paperwork should I ask for before work begins?', 'Ask for a written scope, the approved layout, a list of exclusions and the permit numbers for any required work. Confirm who schedules inspections and how you will get the final record.')]
 }
+
+
+def repair_choice():
+    # Keep the whole-cage benchmark fixed to the dated source. Panel prices track new observations.
+    examples=[('1 side panel',(0,1,0)),('1 side + 1 roof',(0,1,1)),('2 sides + 1 roof',(0,2,1))]
+    rows=''.join(f'<tr><th scope="row">{label}</th><td><a href="@/pool-screen-price-tracker/#compare-{latest["date"]}-{"-".join(map(str,counts))}">{range_for(counts)}</a></td></tr>' for label,counts in examples)
+    return block('Orlando · Repair or replace','What does it cost to rescreen a pool cage?',
+        f'<p>For a 30 × 15 ft cage with a flat screen roof and three 8 ft walls, a full rescreen works out to <strong>$1,163–$1,721</strong>. That’s 930 sq ft of mesh at <a href="{RATE_A}">FullScreenFix’s one-story rate</a> of $1.25–$1.85 per sq ft, checked December 25, 2026.</p>'
+        '<p>Still have tight mesh around a single tear? Price the damaged panels first. If the other panels are brittle, compare the cost of a second visit with a <a href="@/rescreening/#by-size">full rescreen by size</a>.</p>'
+        '<p><a href="@/pool-screen-cost/">Calculate your cage area</a> or <a href="#calc">enter your own quotes</a>.</p>',
+        f'<table class="prices"><caption>One repair visit · {day(latest)}</caption><thead><tr><th scope="col">Damaged mesh</th><th scope="col">Example total</th></tr></thead><tbody>{rows}</tbody></table>'
+        f'<p>Select a total to see how each provider prices the same repair. These ranges include applicable minimums from <a href="@/pool-screen-price-tracker/#sources">{len(latest["rates"])} published schedules</a>. Some are starting prices. They exclude frame repairs.</p>'
+        '<p>Orlando City Screening prices your project separately. <a href="#estimate">Request a free estimate</a>.</p>', 'repair-costs')

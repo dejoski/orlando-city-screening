@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const test = require('node:test');
 const script = readFileSync('docs/assets/site.js','utf8');
 
-function fixture(live, response, prefix='', pathname='/', origin='https://example.invalid',referrer='',search='',track=false) {
+function fixture(live, response, prefix='', pathname='/', origin='https://example.invalid',referrer='',search='',track=false,route='/screen-repair/') {
   const fields = {};
   const values = {website:'',service:'screen-repair',name:'Sample',phone:'4075550132',city:'Orlando',message:'Two roof panels'};
   for(const [key,value] of Object.entries(values)){
@@ -22,14 +22,14 @@ function fixture(live, response, prefix='', pathname='/', origin='https://exampl
   nodes['#lead-form'].addEventListener=(key,fn)=>{listeners[key]=fn};
   const phone={dataset:{placement:'hero'},addEventListener(key,fn){listeners['phone_'+key]=fn}};
   const context={
-    document:{referrer,querySelector:key=>nodes[key]??=node(),querySelectorAll:s=>s==='a.call'?[phone]:[],addEventListener(){},body:{dataset:{route:'/screen-repair/'}}},
+    document:{referrer,querySelector:key=>route.startsWith('/locations/')&&['#use','#explain','#recommend'].includes(key)?null:(nodes[key]??=node()),querySelectorAll:s=>s==='a.call'?[phone]:[],addEventListener(){},body:{dataset:{route}}},
     location:{origin,pathname,search,hostname:new URL(origin).hostname},window:{},URLSearchParams,URL,crypto:require('node:crypto').webcrypto,AbortController,setTimeout,clearTimeout,
     fetch:async (url,options)=>{posts.push(JSON.parse(options.body));return {ok:true,json:async()=>response}}
   };
   if(track)context.window.navigator={};
   runInNewContext(script,context);
   const form=nodes['#lead-form'];
-  return {listeners,events:()=>context.window.dataLayer||[],send:()=>form.onsubmit({preventDefault(){}}),form,fields,posts,status:nodes['#status']};
+  return {submit,listeners,events:()=>context.window.dataLayer||[],send:()=>form.onsubmit({preventDefault(){}}),form,fields,posts,status:nodes['#status']};
 }
 test('directory visits, phone taps and estimates agree without storing referring URLs',async()=>{
  for(const [ref,qs,expected] of [
@@ -142,4 +142,16 @@ test('organic estimate credit excludes Maps, Gmail and paid clicks',async()=>{
   await f.send();assert.equal(f.posts[0].channel,expected);
   assert.ok(!JSON.stringify(f.posts).includes('private'));
  }
+});
+
+test('Local pages enable the form even without the generic planner and preserve the exact landing',async()=>{
+ const route='/locations/winter-park/';
+ const flow=fixture(true,{ok:true,id:'local'},'',route,'https://example.invalid','https://www.centralfloridalocal.com/listing','','',route);
+ assert.equal(flow.submit.disabled,false);
+ assert.equal(flow.fields.city.value,'Winter Park');
+ await flow.send();
+ assert.equal(flow.posts[0].landing,route);
+ assert.equal(flow.posts[0].channel,'Central Florida Local');
+ assert.equal(flow.posts[0].city,'Winter Park');
+ assert.equal(flow.events().filter(x=>x.event==='visit').length,1);
 });

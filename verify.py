@@ -25,8 +25,20 @@ assert len(pages)==(1+len(services))*(1+len(CITIES))+len(guides)
 ids={}
 links=[]
 titles=set()
+descriptions=set()
+redirects=[]
+comparisons=[]
 for page in pages:
     text=page.read_text()
+    if 'http-equiv="refresh"' in text:
+        assert 'name="robots" content="noindex"' in text
+        _,city,service,_=page.relative_to(DOCS).parts
+        assert service in services and f'url=../../../{service}/?area={city}"' in text
+        redirects.append(page)
+        continue
+    description=re.search(r'<meta name="description" content="([^"]+)"',text)[1]
+    assert description not in descriptions,(page,description)
+    descriptions.add(description)
     parser=Links()
     parser.feed(text)
     ids[page.resolve()]=parser.ids
@@ -36,7 +48,10 @@ for page in pages:
         dest=(page.parent/loc.path) if loc.path else page
         if dest.is_dir(): dest=dest/'index.html'
         assert dest.is_file(), (page,url)
-        if loc.fragment: links.append((dest.resolve(),loc.fragment))
+        if re.match(r'compare-[0-9]',loc.fragment):
+            assert dest.parent.name=='pool-screen-price-tracker'
+            comparisons.append(loc.fragment)
+        elif loc.fragment: links.append((dest.resolve(),loc.fragment))
     title=re.search('<title>(.*?)</title>',text)[1]
     assert title not in titles
     titles.add(title)
@@ -56,7 +71,29 @@ for page in pages:
 for page,anchor in links: assert anchor in ids[page],(page,anchor)
 sitemap=ElementTree.parse(DOCS/'sitemap.xml').getroot()
 from build import slug
-city_urls={BASE_URL+f'/locations/{slug(c)}/' for c in CITIES}|{BASE_URL+f'/locations/{slug(c)}/{k}/' for c in CITIES for k in services}
+city_urls={BASE_URL+f'/locations/{slug(c)}/' for c in CITIES}
+assert len(redirects)==len(CITIES)*len(services)
+assert len(comparisons)>=len(CITIES)+3
+from tracker import latest
+for sample in comparisons:
+    assert re.fullmatch('compare-'+latest['date']+r'(-[0-9]{1,2}){3}',sample)
+for city in CITIES:
+    citypath='locations/'+slug(city)+'/'
+    html=(DOCS/citypath/'index.html').read_text()
+    assert f'href="./{citypath}"' in (DOCS/'index.html').read_text()
+    assert f'name="city" value="{city}"' in html
+    assert 'HB 803' not in html and 'itemized in writing' not in html
+    assert 'data-route="/'+citypath+'"' in html
+    if ORIGIN:
+        page,crumb=json.loads(re.search('<script type="application/ld[+]json">(.*?)</script>',html)[1])
+        assert page['citation'] and len(crumb['itemListElement'])==2
+        assert page['url']==BASE_URL+'/'+citypath
+    assert '#compare-'+latest['date'] in html
+assert 'id="repair-costs"' in (DOCS/'repair-or-rescreen/index.html').read_text()
+if ORIGIN:
+    routes=json.loads(re.search(r'const routes=(\[.*?\]);',(DOCS.parent/'worker.mjs').read_text(),re.S)[1])
+    assert set(routes)==set(json.loads((DOCS/'assets/public-pages.json').read_text()))
+
 expected=({BASE_URL+'/'}|{BASE_URL+'/'+k+'/' for k in [*services,*guides]}|city_urls) if ORIGIN else set()
 assert len(sitemap)==len(expected)
 assert {entry[0].text for entry in sitemap}==expected

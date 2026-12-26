@@ -1,68 +1,66 @@
-"""City substance for location pages: county, permitting, housing stock, HOA reality.
-Permit facts: Florida HB 803 (eff. July 1, 2026) requires local governments to exempt
-non-structural work under $7,500 on single-family homes outside flood hazard areas,
-but only after a written exemption request; structural work (a new enclosure frame)
-still needs a permit. Panel repair and rescreening are non-structural mesh work.
-"""
-HB803 = ("Since July 1, 2026, Florida HB 803 requires local building departments to exempt "
-"non-structural work valued under $7,500 on a single-family home from permit requirements, "
-"provided the property is not in a flood hazard area and a written exemption request is filed first. "
-"Replacing screen mesh is non-structural, so most panel repairs and rescreens fall on the exempt side; "
-"a brand-new enclosure frame is structural and still goes through permitting and inspection. "
-"The exemption is never automatic and a project may not be split to stay under the limit.")
-
+"""One resident guide per area. Building links are public resources, never permit determinations."""
+ORLANDO = ('Orlando address check', 'https://www.orlando.gov/Check-Your-Address')
+ORANGE = ('Orange County Fast Track', 'https://fasttrack.ocfl.net/OnlineServices/')
+# Each example is a planning exercise, not an invoice or a claim of work done locally.
 CITY = {
-'Orlando': dict(county='Orange County', zips='32801–32837',
- stock="Orlando pool homes span 1960s block houses in College Park and Conway with low, flat-roof cages, to two-story enclosures over newer builds in Lake Nona and Horizon West's eastern edge. Older cages often have corroded fasteners and spline channels that decide whether a panel swap stays a panel swap.",
- permit="Inside city limits the City of Orlando Permitting Services reviews new enclosure structures; unincorporated addresses fall to Orange County. Which office applies depends on the parcel, not the mailing city, so the estimate should confirm jurisdiction before anyone promises a timeline.",
- hoa="HOA architectural review is the usual delay in master-planned Orlando neighborhoods: frame color (bronze vs white), roof profile and setback from the rear lot line are commonly regulated even when the county permit is straightforward."),
-'Kissimmee': dict(county='Osceola County', zips='34741–34747',
- stock="Kissimmee mixes owner-occupied pool homes in Buenaventura Lakes and Mill Run with short-term-rental villas near the US-192 corridor, where guest turnover means screen doors, latches and lower wall panels take the damage first. Rental cages also get inspected by management companies, so torn panels become a booking problem, not just a bug problem.",
- permit="City of Kissimmee Building Services handles permits inside city limits; much of the 34744/34747 pool stock sits in unincorporated Osceola County and goes through the county instead. Vacation-rental licensing is separate from building permits and does not cover enclosure work.",
- hoa="Many Kissimmee subdivisions and nearly all resort communities require architectural approval for a new enclosure, and rental HOAs often dictate frame color so cages match across the street."),
-'Winter Park': dict(county='Orange County', zips='32789–32792',
- stock="Winter Park enclosures skew older and larger: lakefront homes around Lake Maitland and Lake Virginia carry tall mansard cages from the 1980s and 90s, where roof panels are oversized and access over water decides the labor. Tree canopy means leaf load and algae on north-facing mesh.",
- permit="The City of Winter Park Building Department is known for careful plan review, and lakefront lots can add setback and floodplain questions on top of the structural permit for a new cage. Rescreening existing mesh stays non-structural.",
- hoa="Winter Park's older neighborhoods often have deed restrictions rather than active HOAs, but the city itself regulates enclosure height and placement relative to the house, which matters more here than in newer suburbs."),
-'Windermere': dict(county='Orange County', zips='34786',
- stock="Windermere and the Butler Chain lakefronts hold some of the largest residential enclosures in Central Florida — wide-span, two-story cages over pool, spa and summer kitchen. At that scale a full rescreen is measured in thousands of square feet of mesh, and roof-panel access planning drives the quote.",
- permit="Town of Windermere addresses permit through the town; Isleworth, Keene's Pointe and most of 34786 are unincorporated Orange County. Lakefront parcels need floodplain checked before assuming the HB 803 exemption applies to any work.",
- hoa="Gated-community architectural committees in Windermere review enclosure color, roof shape and screening material, and approval letters are typically required before a county permit application is complete."),
-'Lake Nona': dict(county='Orange County', zips='32827',
- stock="Lake Nona is new construction: Laureate Park, VillageWalk and Eagle Creek cages are mostly under fifteen years old, so failures are usually single panels, door hardware and pet or golf-cart damage rather than wholesale mesh rot. Builder-grade spline and fasteners are the weak point.",
- permit="Lake Nona sits inside Orlando city limits, so City of Orlando permitting applies to new structures. Because the housing stock is new, most screen work here is repair-scale and non-structural.",
- hoa="Lake Nona HOAs are active and specific: enclosure frame color, screen type and even visible repair patches can draw a compliance notice, which is why matching mesh and spline matters more than the cheapest panel."),
-'Dr Phillips': dict(county='Orange County', zips='32819',
- stock="Dr. Phillips pool homes around Bay Hill and Sand Lake Road date largely from the 1980s–2000s, with mature landscaping pressing on cage walls and roots lifting deck edges. Two-story cages over screened lanais are common, so roof panels often need interior access planning.",
- permit="Dr. Phillips is unincorporated Orange County, so county permitting governs new enclosure structures; there is no city building department. Flood maps around the Sand Lake chain should be checked before relying on any permit exemption.",
- hoa="Bay Hill and Dr. Phillips subdivisions commonly require architectural approval for new enclosures and frame-color changes, while like-for-like rescreening usually passes without a filing."),
-'Oviedo': dict(county='Seminole County', zips='32765',
- stock="Oviedo pool homes along the Alafaya corridor and in Live Oak Reserve are mostly 1990s–2010s builds with standard gable cages. Oviedo's tree cover and afternoon storms make roof-panel tears and debris punctures the typical call.",
- permit="City of Oviedo Building Services permits new enclosure structures inside city limits; addresses east toward Chuluota fall to Seminole County. The distinction matters because review timelines and inspection scheduling differ.",
- hoa="Oviedo HOAs generally regulate new enclosure placement and color but leave repair and rescreen work alone, so most jobs here move without an architectural filing."),
-'Sanford': dict(county='Seminole County', zips='32771–32773',
- stock="Sanford ranges from historic-district homes near Lake Monroe, where enclosures must respect older architecture, to newer pool subdivisions toward Lake Mary and Heathrow. Older cages near the lake show more corrosion from humidity and storm exposure.",
- permit="City of Sanford permits new structures inside city limits, with Seminole County handling unincorporated addresses. Properties near Lake Monroe and the St. Johns floodplain need the flood-hazard check before any HB 803 exemption is assumed.",
- hoa="Historic-district and HOA rules both appear in Sanford: new enclosures near downtown can face design review, while subdivision HOAs focus on frame color and rear-yard placement."),
-'Winter Garden': dict(county='Orange County', zips='34787',
- stock="Winter Garden splits between historic downtown homes near Plant Street and the Horizon West master-planned villages, where cages are new, HOA-regulated and often paired with summer kitchens. Stoneybrook and Independence homes are entering the age where original mesh starts failing panel by panel.",
- permit="City of Winter Garden Building Services covers city addresses; Horizon West villages are largely unincorporated Orange County despite the Winter Garden mailing address, so jurisdiction must be confirmed by parcel.",
- hoa="Horizon West HOAs are among the strictest in the area on enclosure color, roof profile and screen material, and architectural approval is effectively a prerequisite to a new cage."),
-'Clermont': dict(county='Lake County', zips='34711–34715',
- stock="Clermont's hill-country lots mean sloped decks and enclosures stepped into grade, which complicates both new-cage footings and rescreen access. South Lake pool homes in Kings Ridge, Legends and Summit Greens are reaching first-rescreen age together.",
- permit="City of Clermont permits inside city limits; much of the 34711/34714 pool stock is unincorporated Lake County. Sloped lots can trigger additional footing and drainage review for a new structure.",
- hoa="Clermont HOAs commonly require architectural approval for new enclosures and restrict frame color to bronze or white to match the subdivision, while repairs proceed without filings."),
-}
-
-DETAIL = {
-'Orlando': "Neighborhoods like Baldwin Park, Audubon Park and Delaney Park have tight rear-yard access through side gates, so panel dimensions and ladder placement get planned before arrival. Conway and Belle Isle lake lots add dock-side cages where wind off the water tears roof mesh first. Summer afternoon storms track across the city daily from June to September, and most Orlando screen calls spike in the week after the first named storm brushes the coast.",
-'Kissimmee': "Around Storey Lake, Windsor Hills and ChampionsGate the cages belong to rental villas booked back to back, so repairs get scheduled between guest stays and photographed for property managers. Poinciana and Buenaventura Lakes owner-occupied homes run older mesh that fails at the spline line. Kissimmee's flat, wet lots also mean algae-darkened lower panels where sprinklers overspray the screen daily.",
-'Winter Park': "Homes off Park Avenue and around the Chain of Lakes hide enclosures behind mature oak canopy, and falling limbs are the leading cause of sudden roof-panel loss here. The Rollins College area and Winter Park Pines have smaller cages where a single rescreen crew finishes in a day. Winter Park owners tend to choose finer mesh for no-see-ums drifting off the lakes at dusk.",
-'Windermere': "Lake Butler, Lake Down and Lake Tibet frontage means cages engineered for wind exposure off open water, with heavier framing than subdivision standard. Keene's Pointe golf-course lots take the occasional ball strike through wall panels. Access is usually through gated entries, so crew arrival windows get coordinated with community security in advance.",
-'Lake Nona': "Laureate Park's alley-loaded lots put enclosures close to rear property lines, and VillageWalk's canal-side cages collect debris after heavy rain. Eagle Creek and NorthLake Park homes are hitting the ten-year mark where original door closers and latches wear out together. Lake Nona buyers also ask about pet-resistant mesh for ground-level panels more than any other area.",
-'Dr Phillips': "Restaurant Row traffic aside, the work here is Bay Hill fairway cages, Sand Lake shoreline enclosures and Turkey Lake Road subdivisions with two-story mansard roofs. Screen doors on lanais facing the golf course take cart-path dust and need closer adjustments. Dr. Phillips owners frequently upgrade to tighter weave mesh when rescreening because of lake gnats.",
-'Oviedo': "Live Oak Reserve, Alafaya Woods and Twin Rivers account for most Oviedo calls, with standard gable cages over rectangular pools. The Econlockhatchee River corridor brings heavier mosquito pressure, pushing owners toward finer mesh at rescreen time. Oviedo's afternoon storm cell pattern drops oak debris on roof panels through the summer.",
-'Sanford': "Mayfair, Lake Forest and the Historic District each present differently: newer subdivision cages, gated lake-community enclosures, and older homes where the cage was added decades after the house. Sanford's riverfront humidity corrodes fasteners faster than inland suburbs. Heathrow and Alaqua Lakes addresses carry a Sanford mailing city but sit in county jurisdiction.",
-'Winter Garden': "Downtown Winter Garden's older homes near Lake Apopka have small, low enclosures, while Horizon West villages like Hamlin, Waterleigh and Lakeshore build large cages with summer kitchens and picture-window panels. Stoneybrook West and Independence mesh is aging into its first full rescreen cycle. West Orange Trail neighborhoods ask about privacy mesh on trail-facing walls.",
-'Clermont': "Kings Ridge and Legends retirement communities favor low-maintenance rescreens with pet doors worked into wall panels. Summit Greens, Hartwood Marsh and the US-27 corridor subdivisions sit on slopes where cage footings step down the grade. Clermont's elevation brings stronger storm gusts than the Orlando basin, and roof panels on west-facing cages fail first.",
+'Orlando': (
+ 'Which office covers your pool deck?',
+ 'A new cage, a roof change and a torn mesh panel need different estimates. Start with your parcel and the part that needs work.',
+ 'Run the address check first. An Orlando mailing address can fall outside city limits. For a city property, the residential pool checklist separates a screened roof from a solid one. Mark the roof type and distance to the lot line on your sketch before asking for a new layout.',
+ [ORLANDO, ('City pool and spa checklist','https://www.orlando.gov/Building-Development/Permits-Inspections/Get-a-Permit/Permitting-Checklists/Residential-Swimming-Pool-and-Spa-Checklist'), ORANGE],
+ 'A tear over the water', 'If a roof panel split and a wall panel has pulled away from its edge, photograph both from the deck. Get one price for the roof and another for the additional wall repair on the same visit. Ask whether the wall just needs new spline.', (0,1,1), 'screen-repair'),
+'Kissimmee': (
+ 'Arranging a repair between guest stays',
+ 'For a rental pool cage, separate urgent door problems from torn panels and plan access with the property manager.',
+ 'Look up the home before arranging structural work. Kissimmee has its own permits and inspections desk. For a county property, check the county records portal. Ask the manager for the previous enclosure plans and the next gap between stays. Keep gate codes out of the estimate form.',
+ [('Kissimmee permits and inspections','https://www.kissimmee.gov/Business-Development/Permits-Inspections'),('Osceola County permit records','https://permits.osceola.org/CitizenAccess/Default.aspx')],
+ 'Two low panels beside the door', 'Record the two openings individually and note whether the door closes and latches. Request a separate hardware line and completion photos for the manager. Keep access to the pool secured if the latch fails.', (2,0,0), 'screen-door-repair'),
+'Winter Park': (
+ 'Fitting repairs around an existing porch',
+ 'Keep the view through an older porch consistent by checking the frame, the mesh and the size of each opening.',
+ 'Look for the original porch or pool plans in your property files. Winter Park lists application forms and a self-service portal under Building & Permitting Services. If you want to move posts or widen a door, mark those changes separately from replacing fabric in the existing openings.',
+ [('Winter Park building and permitting','https://cityofwinterpark.org/departments/building-permitting-services/')],
+ 'A patchwork of old and new screens', 'Compare a sample beside the existing mesh in daylight. If a single replacement stands out, ask for two options covering just that opening or the three adjacent wall panels in the same sightline.', (0,3,0), 'screen-mesh'),
+'Windermere': (
+ 'Keeping the view through a wide pool cage',
+ 'A wide opening facing the water can have different material and access requirements from a standard wall panel.',
+ 'Check the town boundary before using a Windermere mailing address for a permit inquiry. The town lists building and zoning contacts together. For an address outside the town, use the county property search to identify the right office. Keep the original beam layout handy if the new design would remove posts.',
+ [('Windermere building and zoning','https://www.town.windermere.fl.us/page/building-department/'),ORANGE],
+ 'One wide opening or two standard bays?', 'A photo taken straight across the deck helps show each upright. The two-panel example below assumes a center post and two conventional bays. Ask for a measured price for a continuous picture window and a separate assessment for any change to the framing.', (0,2,0), 'pool-enclosures'),
+'Lake Nona': (
+ 'Extending the screen beyond a covered lanai',
+ 'Mark the edge of the existing covered patio before comparing prices for a new screened pool deck.',
+ 'Start with the street address in the Orlando lookup. If it falls outside city limits, verify the local authority before choosing an application. On your plan, use different outlines for the covered lanai and the proposed screen roof. A community design application may also ask for frame finish and an elevation drawing.',
+ [ORLANDO,ORANGE],
+ 'Where the two roofs meet', 'For a repair, distinguish the solid porch cover from the screen roof over the pool. Mark the affected roof bay on a photo. Water dripping at the joint may need a separate gutter or flashing assessment, which a mesh price does not cover.', (0,0,1), 'enclosure-planning'),
+'Dr Phillips': (
+ 'Planning access to the back of the cage',
+ 'A narrow side yard or a planter against the frame can change how a crew reaches damaged mesh.',
+ 'Search the address or parcel in Orange County Fast Track. If your mailing address says Orlando, check the city boundary as well. Find any records for a deck extension and mark where the enclosure meets it. For a new frame, ask whether the existing slab needs a separate assessment.',
+ [ORANGE,ORLANDO],
+ 'Panels behind landscaping', 'List obstructions along the route from the driveway. Separate low screen below the horizontal rail from standard side mesh above it. Ask whether the crew needs plants moved and whether the quote includes replacing retaining strips.', (1,1,0), 'lanai-screening'),
+'Oviedo': (
+ 'Tracing where insects get through',
+ 'A damp evening can reveal tiny gaps around a door, loose mesh along an edge or a need for finer screening.',
+ 'Oviedo offers online permit status and inspection scheduling. If a porch conversion is already in progress, look up its status before adding screen work to the project. Give the installer a drawing showing the door and the fixed openings so the two bids cover the same perimeter.',
+ [('Oviedo permits and inspection status','https://cityofoviedo.net/1072/Online-Building-Permit-Applications')],
+ 'Lower mesh by a pet door', 'Check for daylight beneath the door and a loose edge near the bottom rail. Price the torn lower section first. Ask separately for reinforced fabric in that opening and a new sweep if needed. Changing all the mesh will leave a gap under the door untouched.', (1,0,0), 'screen-mesh'),
+'Sanford': (
+ 'Documenting a storm repair',
+ 'Separate missing roof panels from shifted rails, loose attachments or a door that has stopped closing.',
+ 'The Sanford Building Division directs permit inquiries to Citizenserve. For a repair that changes the structure, ask the office how to find the original enclosure record. Keep the original photo, a dated photo of the damage and the contractor’s written scope together.',
+ [('Sanford Building Division','https://sanfordfl.gov/government/development-services/building-division/')],
+ 'Two roof openings after a storm', 'Count missing bays from a sheltered spot. If the frame has moved, keep clear and request an assessment before pricing new fabric. The example below assumes two standard roof openings on an intact frame. Ask to see frame and cable work as separate items.', (0,0,2), 'storm-damage-screen-repair'),
+'Winter Garden': (
+ 'Comparing bids for a patio expansion',
+ 'Put every quote on the same drawing so a new screen wall, a door and an extension of the pool cage stay separate.',
+ 'Check whether the lot falls inside Winter Garden. The city lists digital plan submission and revision instructions on its Building page. If the patio design has changed, put the revision date on each sketch you send to bidders. For a county address, check the county record separately.',
+ [('Winter Garden building and plan revisions','https://www.cwgdn.com/291/Building'),ORANGE],
+ 'Where the patio meets the existing screen', 'Mark the panels that will remain after the extension. If one side opening and the two lower sections next to it need new fabric, get a price for those before adding the new wall, door and concrete work to the scope.', (2,1,0), 'patio-porch-screening'),
+'Clermont': (
+ 'How tall is the outside wall?',
+ 'On a sloped lot, the height above the pool deck and the distance to the ground outside can be very different.',
+ 'Clermont lists residential permit information and an online route for checking work through its building department. Verify the parcel is within the city before relying on the city record. If a plan shows a raised deck, include the elevation sheet when requesting a replacement enclosure.',
+ [('Clermont residential permits','https://www.clermontfl.gov/560/Residential-Permits'),('Clermont online services','https://clermontfl.gov/514/Online-Services')],
+ 'Two wall panels and a roof bay', 'Take one photo from the deck and another from level ground outside, if accessible. Show any drop beyond the slab. This example uses ordinary side-panel rates. A high wall, upper row of mesh or difficult equipment access may change the quote.', (0,2,1), 'rescreening')
 }

@@ -36,28 +36,30 @@ gallery.forEach(button=>button.onclick=()=>{
   scene.src=button.dataset.image;
   scene.alt=button.getAttribute('aria-label').slice(5);
 });
-const tips = {
-  'screen-repair': $('#explain').textContent,
-  'lanai-screening':'Count the open bays and mention any torn mesh or gaps along the door or the frame.',
-  'storm-damage-screen-repair':'From the ground, note torn or missing panels. Mention bent rails or doors that no longer close separately.',
-  'rescreening':'If several panels are sagging or splitting, compare a full rescreen with a series of repairs. Mention the height of the cage and whether the roof is worn too.',
-  'patio-porch-screening':'For a covered outdoor space, count the openings between posts. Include any door you want to add and where it should open.',
-  'pool-enclosures':'Plan around the whole deck, including seating and access to the yard. Rough deck dimensions and the stage of your pool project are a good start.'
-};
-const choices = all('[data-pick]');
-function choose(key){
-  choices.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pick===key)));
-  $('#recommend').textContent=field('service').querySelector('option[value="'+key+'"]').textContent;
-  $('#explain').textContent=tips[key];
-  $('#use').dataset.service=key;
+if ($('#explain') && $('#use')) {
+  const tips = {
+    'screen-repair': $('#explain').textContent,
+    'lanai-screening':'Count the open bays and mention any torn mesh or gaps along the door or the frame.',
+    'storm-damage-screen-repair':'From the ground, note torn or missing panels. Mention bent rails or doors that no longer close separately.',
+    'rescreening':'If several panels are sagging or splitting, compare a full rescreen with a series of repairs. Mention the height of the cage and whether the roof is worn too.',
+    'patio-porch-screening':'For a covered outdoor space, count the openings between posts. Include any door you want to add and where it should open.',
+    'pool-enclosures':'Plan around the whole deck, including seating and access to the yard. Rough deck dimensions and the stage of your pool project are a good start.'
+  };
+  const choices = all('[data-pick]');
+  function choose(key){
+    choices.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pick===key)));
+    $('#recommend').textContent=field('service').querySelector('option[value="'+key+'"]').textContent;
+    $('#explain').textContent=tips[key];
+    $('#use').dataset.service=key;
+  }
+  choices.forEach(b=>b.onclick=()=>choose(b.dataset.pick));
+  choose(Object.hasOwn(tips, field('service').value)?field('service').value:'screen-repair');
+  $('#use').onclick=()=>{
+    field('service').value=$('#use').dataset.service;
+    field('service').dispatchEvent(new Event('change',{bubbles:true}));
+  };
 }
-choices.forEach(b=>b.onclick=()=>choose(b.dataset.pick));
-choose(Object.hasOwn(tips, field('service').value)?field('service').value:'screen-repair');
-$('#use').onclick=()=>{
-  field('service').value=$('#use').dataset.service;
-  field('service').dispatchEvent(new Event('change',{bubbles:true}));
-};
-const area=new URLSearchParams(location.search).get('area');
+const area=document.body.dataset.route.match(/^\/locations\/([a-z-]+)\/$/)?.[1] || new URLSearchParams(location.search).get('area');
 if(area && /^(orlando|kissimmee|winter-park|windermere|lake-nona|dr-phillips|oviedo|sanford|winter-garden|clermont)$/.test(area))
   {
     field('city').value=area.split('-').map(s=>s[0].toUpperCase()+s.slice(1)).join(' ');
@@ -65,6 +67,7 @@ if(area && /^(orlando|kissimmee|winter-park|windermere|lake-nona|dr-phillips|ovi
     all('a[href]').forEach(link=>{
       const raw=link.getAttribute('href');
       if(!raw.startsWith('./')&&!raw.startsWith('../'))return;
+      if(raw.includes('locations/'))return;
       const url=new URL(raw,location.href);
       url.searchParams.set('area',area);
       link.href=url.href;
@@ -112,7 +115,7 @@ function attribution(){
      ['The Florida Guide','theflguide.com'],['SiteCity','sitecity.org'],
      ['NoSignupTools','nosignuptools.com'],['FreeNoSignup','freenosignup.com'],
      ['IgnLab','launch.ignlab.net'],['Zearches','zearches.com'],['SchemaFinder','schemafinder.com'],
-     ['Morning Orlando','morningorlando.com'],['Wave Locals','wavelocals.com'],['Wave Locals','homelifewave.com'],
+     ['Central Florida Local','centralfloridalocal.com'],['Morning Orlando','morningorlando.com'],['Wave Locals','wavelocals.com'],['Wave Locals','centralfloridawave.com'],['Wave Locals','homelifewave.com'],
      ['Florida Does It','floridadoesit.com'],['PITHE','pithegroup.com'],['CityCrown','citycrown.ai']
    ].find(([,host])=>viaHost===host||viaHost.endsWith('.'+host)||(tag==='floridahomenetwork'&&host==='floridahomenetwork.com'));
    info.channel=paid?'Paid':ai?ai[0]:directory?directory[0]:tag==='google'&&params.get('utm_medium')?.toLowerCase()==='organic'?'Google organic':params.has('utm_source')||params.has('utm_medium')?'Tagged':!ref||ref===location.hostname?'Direct':
@@ -184,7 +187,7 @@ form.onsubmit=async e=>{
 };
 submit.disabled=false;
 form.addEventListener('input',()=>metric('estimate_start','form'),{once:true});
-all('a[href="#estimate"]').forEach(a=>a.addEventListener('click',()=>{
+all('a[href="#estimate"], a[href$="/#estimate"]').forEach(a=>a.addEventListener('click',()=>{
   metric('estimate_click',a.closest('header')?'header':a.closest('.hero')?'hero':'planner');
 }));
 
@@ -211,7 +214,11 @@ if(calc?.dataset.calc){
   return 'Compare repair and full rescreen: '+v.walls+' side and '+v.roofs+' roof panels damaged.';
  }
  calculate();
- calc.oninput=calculate;
+ let interacted=false;
+ calc.oninput=()=>{
+  if(!interacted){metric('calculator','tool');interacted=true}
+  calculate();
+ };
  calc.onsubmit=e=>{
   e.preventDefault();const note=calculate();if(!note)return;
   const box=field('message');
@@ -220,18 +227,21 @@ if(calc?.dataset.calc){
    if(combined.length>box.maxLength){result.textContent='Your project notes are almost full. Shorten them first.';return}
    box.value=combined;
   }
-  metric('calculator','tool');location.hash='estimate';field('name').focus({preventScroll:true});
+  if(!interacted){metric('calculator','tool');interacted=true}
+  metric('estimate_click','tool');location.hash='estimate';field('name').focus({preventScroll:true});
  };
 }
 
 // Local-only counters. The list enters the callback form only on explicit request.
 const panelTool=$('#panel-tool');
 if(panelTool?.id==='panel-tool'){
+ let interacted=false;
  const counts={wall:0,roof:0,door:0};
  const result=panelTool.querySelector('output');
  const condition=$('#condition');
  const total=()=>counts.wall+counts.roof+counts.door;
  function update(){
+   if(!interacted){metric('calculator','tool');interacted=true}
    result.textContent=total()?total()+' damaged opening'+(total()===1?'':'s')+' listed.':'Counts open for review.';
    if(condition.selectedIndex===3)result.textContent+=' Request a frame assessment first.';
  }
@@ -255,6 +265,7 @@ if(panelTool?.id==='panel-tool'){
    if(next.length>box.maxLength){result.textContent='Shorten your notes before adding the list.';return}
    last=note;box.value=next;
    if(!field('service').value)field('service').value='screen-repair';
-   metric('calculator','tool');location.hash='estimate';field('name').focus({preventScroll:true});
+   if(!interacted){metric('calculator','tool');interacted=true}
+  metric('estimate_click','tool');location.hash='estimate';field('name').focus({preventScroll:true});
  };
 }

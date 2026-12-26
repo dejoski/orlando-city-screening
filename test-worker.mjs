@@ -45,11 +45,19 @@ test('Canonical host redirects; city pages serve directly',async()=>{
  const r=await worker.fetch(new Request('https://www.orlandocityscreening.top/rescreening/'),env,ctx);
  assert.equal(r.headers.get('location'),host+'/rescreening/');
  const hosted={...env,ASSETS:{fetch:async()=>new Response('city page')}};
- const c=await worker.fetch(new Request(host+'/locations/kissimmee/screen-repair/?utm_source=search'),hosted,ctx);
+ const c=await worker.fetch(new Request(host+'/locations/kissimmee/?utm_source=search'),hosted,ctx);
  assert.equal(c.status,200);assert.equal(await c.text(),'city page');
+ const manifest=JSON.parse(readFileSync('docs/assets/public-pages.json'));
+ const cities=Object.keys(manifest).filter(p=>p.startsWith('/locations/'));
+ assert.equal(cities.length,10);
+ for(const city of cities)for(const key of ['screen-repair','rescreening','patio-porch-screening','pool-enclosures','lanai-screening','storm-damage-screen-repair']){
+  const legacy=await worker.fetch(new Request(host+city+key+'/?utm_source=search'),hosted,ctx);
+  assert.equal(legacy.status,301);
+  assert.equal(legacy.headers.get('location'),host+'/'+key+'/?utm_source=search&area='+city.split('/')[2]);
+ }
 });
 test('new landing pages retain organic attribution in the private report data',async()=>{
- for(const landing of ['/projects/','/pool-screen-price-tracker/']){
+ for(const landing of ['/projects/','/pool-screen-price-tracker/','/locations/kissimmee/']){
   const id=(await (await post('leads',{...data,landing,page:landing,message:'Test landing '+landing})).json()).id;
   const row=db.prepare('SELECT landing,page,channel FROM leads WHERE id=?').get(id);
   assert.equal(row.landing,landing);assert.equal(row.page,landing);assert.equal(row.channel,'Google organic');
@@ -84,6 +92,8 @@ test('IndexNow submits canonical pages once, confirms key and ignores query stri
   await get('/sitemap.xml?private');assert.equal(requests.length,0);
   await get('/sitemap.xml');await get('/sitemap.xml');assert.equal(requests.length,1);
   assert.equal(db.prepare('select status from discovery').get().status,429);
+  db.exec("update discovery set attempted=unixepoch()-7200");
+  await get('/sitemap.xml');assert.equal(requests.length,1);
   db.exec("update discovery set attempted=0,accepted='"+JSON.stringify({'/':manifest['/']})+"'");
   await get('/sitemap.xml');await get('/sitemap.xml');
   assert.equal(requests.length,2);assert.equal(requests[1].urlList.length,Object.keys(manifest).length-1);
