@@ -164,6 +164,18 @@ if ORIGIN:
     assert BASE_URL+'/screen-door-repair/' in {entry[0].text for entry in sitemap}
 print('PASS · door guide CTA, safety, cited WebPage, contextual links and no city clones')
 
+cage=(DOCS/'pool-enclosures/index.html').read_text()
+cost=cage.split('id="new-cage-cost">',1)[1].split('</section>',1)[0]
+assert '$6,000–$9,000' in cost and '$10–$15' in cost
+assert 'https://poolscreensorlando.com/services/screen-enclosure-installation/' in cost
+from rescreen import RATES, SOURCE, money
+area=20*30+8*(20+30+20)
+assert SOURCE in cost and f'{area:,} sq ft' in cost and '–'.join(money(area*r) for r in RATES[1]) in cost
+assert 'href="../pool-screen-cost/#size-30-20-8-30-0-1"' in cost and 'href="#estimate"' in cost
+for linked in ('enclosure-planning','repair-or-rescreen'):
+    assert 'href="../pool-enclosures/#new-cage-cost"' in (DOCS/linked/'index.html').read_text()
+print('PASS · local installation vs rescreen scope, sources, dimensions and estimate link')
+
 worksheet=(DOCS/'pool-screen-cost/index.html').read_text()
 assert worksheet.count('data-example=')==11 and 'id="calc"' in worksheet
 assert 'name="bid"' not in worksheet and 'id="local-bid"' in worksheet

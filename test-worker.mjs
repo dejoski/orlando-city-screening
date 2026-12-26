@@ -2,7 +2,7 @@ import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import worker from './worker.mjs';
+import worker, {easternMonthStart} from './worker.mjs';
 const db=new DatabaseSync(':memory:');
 db.exec(readFileSync('schema.sql','utf8'));
 const calls=[],tasks=[],ctx={waitUntil:t=>tasks.push(t)};
@@ -249,4 +249,57 @@ test('Qualification and confirmed booking are explicit states, not triggered by 
  assert.deepEqual(await stages('Spam','Booked'),[1,1,1,0,0]);
  assert.deepEqual(await stages('Duplicate','Won'),[1,0,1,1,0]);
  assert.deepEqual(await stages('Lost','Lost'),[0,0,1,0,1]);
+});
+
+test('Month boundaries use Eastern time at month start, including spring and fall transitions',()=>{
+ for(const [iso,expected] of [
+   ['2027-01-01T04:59:59Z','2026-12-01T05:00:00Z'],
+   ['2027-01-01T05:00:00Z','2027-01-01T05:00:00Z'],
+   ['2026-03-20T18:00:00Z','2026-03-01T05:00:00Z'],
+   ['2026-11-23T17:00:00Z','2026-11-01T04:00:00Z'],
+   ['2026-07-31T22:00:00Z','2026-07-01T04:00:00Z']
+ ])assert.equal(easternMonthStart(Date.parse(iso)/1000),Date.parse(expected)/1000);
+});
+test('Dated qualifications and bookings survive wins and repeat saves. Never infer a booking from a win.',async()=>{
+ const owner=await managerSession(), channel='CityDesk Orlando',landing='/orlando-pool-screen-companies/';
+ const item={...data,landing,page:landing,channel,message:'Monthly outcome test'};
+ const {id}=await (await post('leads',item)).json();
+ await Promise.all(tasks);
+ const save=async(stage,ref=id,method='update')=>post(method,{id:ref,stage,cents:0,notes:''},owner);
+ const read=async()=> (await post('inbox',{days:7},owner)).json();
+ const count=async()=>{
+  const report=await read();
+  const row=report.outcomes.find(r=>r.channel===channel&&r.landing===landing);
+  if(row)assert.deepEqual(Object.keys(row).sort(),['bookings','channel','landing','qualified']);
+  return row?[row.qualified,row.bookings]:[0,0];
+ };
+ const stamp=()=>db.prepare('select qualified_at,booked_at from lead_milestones where ref=?').get(id);
+ assert.deepEqual(await count(),[0,0]);
+ assert.equal((await save('Qualified')).status,200);
+ assert.deepEqual(await count(),[1,0]);
+ assert.equal(stamp().booked_at,null);
+ await save('Booked');const first=stamp();
+ assert.ok(first.booked_at>=first.qualified_at);
+ assert.deepEqual(await count(),[1,1]);
+ await save('Won');await save('Booked');await save('Lost');
+ assert.deepEqual(await count(),[1,1]);assert.deepEqual(stamp(),first);
+ await save('Duplicate');assert.deepEqual(await count(),[0,0]);
+ await save('Won');assert.deepEqual(await count(),[1,1]);
+ const {monthStart}=await read();
+ db.prepare("UPDATE leads SET created=? WHERE id=?").run(monthStart-40*86400,id);
+ db.prepare('UPDATE lead_milestones SET qualified_at=? WHERE ref=?').run(monthStart-1,id);
+ assert.deepEqual(await count(),[0,1]);
+ await save('Booked');assert.deepEqual(await count(),[0,1]);
+ await post('events',{...item,event:'phone_click',placement:'header'});
+ const tap=(await read()).taps.find(x=>x.channel===channel);
+ const call=stage=>save(stage,tap.id,'call');
+ await call('Confirmed');assert.deepEqual(await count(),[0,1]);
+ await call('Won');assert.deepEqual(await count(),[1,1]);
+ await call('Booked');await call('Won');assert.deepEqual(await count(),[1,2]);
+ await call('Spam');assert.deepEqual(await count(),[0,1]);
+ await save('Spam');assert.deepEqual(await count(),[0,0]);
+ assert.equal((await save('Booked','ffffffffffffffff')).status,404);
+ assert.equal((await save('Booked','b'.repeat(32),'call')).status,404);
+ const n=db.prepare("SELECT count(*) AS n FROM lead_milestones WHERE ref IN (?,?)").get('ffffffffffffffff','b'.repeat(32));
+ assert.equal(n.n,0);
 });

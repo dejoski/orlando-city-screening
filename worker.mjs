@@ -30,7 +30,7 @@ const routes=[
 const channels=['ChatGPT','Claude','Perplexity','Gemini','Copilot','Grok','Google organic','Other search','Direct','Paid','Referral','Social','Tagged','Unknown',
  'Florida Home Network','Trusoro','BestYell','TechTools','CityLocal Orlando','Near Me Orlando','Orlando Mom','This Is Florida',
  'The Florida Guide','SiteCity','NoSignupTools','FreeNoSignup','IgnLab','Zearches','SchemaFinder',
- 'Central Florida Local','Morning Orlando','Wave Locals','Florida Does It','PITHE','CityCrown'];
+ 'Central Florida Local','CityDesk Orlando','Morning Orlando','Wave Locals','Florida Does It','PITHE','CityCrown'];
 const json=(data,status=200,extra={})=>Response.json(data,{status,headers:{'cache-control':'private, no-store','x-robots-tag':'noindex','X-Content-Type-Options':'nosniff',...extra}});
 const fail=(status=400)=>json({ok:false},status);
 const token=()=>crypto.randomUUID().replaceAll('-','');
@@ -87,6 +87,48 @@ async function submit(env,d,ip,attr,ctx){
  return json({ok:true,id:receipt,duplicate:!created},created?201:200);
 }
 const sessionCookie=(value,age)=>({'Set-Cookie':'__Host-ocs='+value+'; Path=/; Max-Age='+age+'; HttpOnly; Secure; SameSite=Strict'});
+// Compute the first instant of the current Eastern month, using the offset at
+// its start. A DST transition later in March or November must not move it.
+export function easternMonthStart(seconds){
+ const fmt=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',hourCycle:'h23'});
+ const parts=ms=>Object.fromEntries(fmt.formatToParts(ms).filter(p=>p.type!=='literal').map(p=>[p.type,Number(p.value)]));
+ const local=parts(seconds*1000);
+ const utc=Date.UTC(local.year,local.month-1,1);
+ const a=parts(utc);
+ return (utc+utc-Date.UTC(a.year,a.month-1,a.day,a.hour))/1000;
+}
+// A status change and its first confirmation are always committed together.
+// Never manufacture a booking from a quote, tap, or even a direct win.
+async function saveOutcome(env,write,kind,id,stage,t){
+ const queries=[write];
+ if(['Qualified','Quoted','Booked','Won'].includes(stage)){
+  const source=kind==='form'?"SELECT id FROM leads WHERE id=? AND stage=? AND test=0":
+   "SELECT e.id FROM events e JOIN calls c ON c.event_id=e.id WHERE e.id=? AND c.stage=? AND e.event='phone_click' AND e.test=0";
+  queries.push(stmt(env,`INSERT INTO lead_milestones(kind,ref,qualified_at,booked_at)
+   SELECT ?,?,?,? WHERE EXISTS (${source})
+   ON CONFLICT(kind,ref) DO UPDATE SET booked_at=COALESCE(lead_milestones.booked_at,excluded.booked_at)`,
+   kind,id,t,stage==='Booked'?t:null,id,stage));
+ }
+ const [result]=await env.DB.batch(queries);
+ return result.meta.changes?json({ok:true}):fail(404);
+}
+function monthlyOutcomes(env,start,end){
+ return stmt(env,`WITH outcomes AS (
+   SELECT l.channel,l.landing,m.qualified_at,m.booked_at
+     FROM lead_milestones m JOIN leads l ON l.id=m.ref
+     WHERE m.kind='form' AND l.test=0 AND l.stage NOT IN ('Spam','Duplicate','New')
+   UNION ALL
+   SELECT e.channel,e.landing,m.qualified_at,m.booked_at
+     FROM lead_milestones m JOIN events e ON e.id=m.ref JOIN calls c ON c.event_id=m.ref
+     WHERE m.kind='call' AND e.event='phone_click' AND e.test=0 AND c.stage NOT IN ('Spam','Duplicate','Unverified')
+  )
+  SELECT channel,landing,
+    SUM(CASE WHEN qualified_at BETWEEN ? AND ? THEN 1 ELSE 0 END) qualified,
+    SUM(CASE WHEN booked_at BETWEEN ? AND ? THEN 1 ELSE 0 END) bookings
+  FROM outcomes WHERE (qualified_at BETWEEN ? AND ?) OR (booked_at BETWEEN ? AND ?)
+  GROUP BY channel,landing ORDER BY bookings DESC,qualified DESC,channel,landing`,
+   start,end,start,end,start,end,start,end);
+}
 async function admin(env,r,path,d,ip){
  const t=now();
  if(path==='/api/login'){
@@ -133,7 +175,8 @@ async function admin(env,r,path,d,ip){
   const offset=Number.isSafeInteger(d.offset)&&d.offset>=0?d.offset:0;
   const days=[7,28,90].includes(d.days)?d.days:28;
   const start=t-days*86400;
-  const [leads,stats,taps,summary,phone]=await env.DB.batch([
+  const monthStart=easternMonthStart(t);
+  const [leads,stats,taps,summary,phone,outcomes]=await env.DB.batch([
    stmt(env,'SELECT id,created,name,phone,service,city,message,channel,landing,page,campaign,stage,revenue_cents,notes,notification,h.recorded FROM leads LEFT JOIN handoffs h ON h.lead_id=leads.id WHERE test=0 ORDER BY created DESC,id LIMIT 51 OFFSET ?',offset),
    stmt(env,`WITH activity AS (
      SELECT e.channel,e.landing,e.event,COALESCE(NULLIF(e.session,''),e.id) sid,c.stage,c.revenue_cents,NULL AS recorded,
@@ -171,22 +214,25 @@ async function admin(env,r,path,d,ip){
      FROM events e LEFT JOIN calls c ON c.event_id=e.id WHERE e.event='phone_click' AND e.test=0 AND e.created>=? ORDER BY e.created DESC LIMIT 100`,start),
    stmt(env,"SELECT count(*) won,coalesce(sum(revenue_cents),0) cents FROM leads WHERE test=0 AND stage='Won' AND created>=?",start),
    stmt(env,`SELECT count(*) confirmed,coalesce(sum(stage='Won'),0) won,coalesce(sum(CASE WHEN stage='Won' THEN revenue_cents ELSE 0 END),0) cents
-     FROM calls JOIN events ON events.id=calls.event_id WHERE events.test=0 AND events.created>=? AND stage IN ('Confirmed','Qualified','Quoted','Booked','Lost','Won')`,start)
+     FROM calls JOIN events ON events.id=calls.event_id WHERE events.test=0 AND events.created>=? AND stage IN ('Confirmed','Qualified','Quoted','Booked','Lost','Won')`,start),
+   monthlyOutcomes(env,monthStart,t)
   ]);
-  return json({start,end:t,leads:leads.results,stats:stats.results,taps:taps.results,summary:summary.results[0],phone:phone.results[0]});
+  return json({start,end:t,monthStart,outcomes:outcomes.results,leads:leads.results,stats:stats.results,taps:taps.results,summary:summary.results[0],phone:phone.results[0]});
  }
  if(path==='/api/call'){
   if(!['Unverified','Confirmed','Qualified','Quoted','Booked','Won','Lost','Duplicate','Spam'].includes(d.stage)||!Number.isSafeInteger(d.cents)||d.cents<0||d.cents>1e10||typeof d.notes!=='string'||d.notes.length>900)return fail();
-  const change=await stmt(env,`INSERT INTO calls(event_id,stage,revenue_cents,notes,updated)
+  const id=str(d.id,32);
+  const change=stmt(env,`INSERT INTO calls(event_id,stage,revenue_cents,notes,updated)
    SELECT id,?,?,?,? FROM events WHERE id=? AND test=0 AND event='phone_click'
    ON CONFLICT(event_id) DO UPDATE SET stage=excluded.stage,revenue_cents=excluded.revenue_cents,notes=excluded.notes,updated=excluded.updated`,
-   d.stage,d.cents,d.notes,now(),str(d.id,32)).run();
-  return change.meta.changes?json({ok:true}):fail(404);
+   d.stage,d.cents,d.notes,t,id);
+  return saveOutcome(env,change,'call',id,d.stage,t);
  }
  if(path==='/api/update'){
   if(!['New','Contacted','Qualified','Quoted','Booked','Won','Lost','Duplicate','Spam'].includes(d.stage)||!Number.isSafeInteger(d.cents)||d.cents<0||d.cents>1e10||typeof d.notes!=='string'||d.notes.length>900)return fail();
-  const result=await stmt(env,'UPDATE leads SET stage=?,revenue_cents=?,notes=? WHERE id=? AND test=0',d.stage,d.cents,d.notes,str(d.id,16)).run();
-  return result.meta.changes?json({ok:true}):fail(404);
+  const id=str(d.id,16);
+  const change=stmt(env,'UPDATE leads SET stage=?,revenue_cents=?,notes=? WHERE id=? AND test=0',d.stage,d.cents,d.notes,id);
+  return saveOutcome(env,change,'form',id,d.stage,t);
  }
  return fail(404);
 }

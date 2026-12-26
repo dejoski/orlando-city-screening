@@ -1,17 +1,25 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lead inbox | Orlando City Screening</title><meta name="robots" content="noindex,nofollow">
-<link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/inbox.css"><script defer src="/assets/inbox.js?v=3"></script></head>
+<link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/inbox.css?v=2"><script defer src="/assets/inbox.js?v=4"></script></head>
 <body><main class="wrap pad"><div class="kicker">Orlando City Screening</div>
 <div class="sectiontitle"><h1>Lead inbox</h1><button id="logout" hidden>Sign out</button></div>
 <div id="auth"><p>Private access for the site manager.</p>
 <form id="login"><label>Account email<input required type="email" name="email" autocomplete="email"></label><button class="btn primary">Email a code</button></form>
 <form id="verify"><label>One-time code<input required name="code" autocomplete="one-time-code" maxlength="12" pattern="[a-fA-F0-9]{12}"></label><button class="btn primary">Sign in</button></form></div>
 <p id="notice" role="status"></p>
-<section id="report" hidden><div class="tools"><label>Activity in the last <select id="days"><option>7</option><option selected>28</option><option>90</option></select> days</label><button id="refresh">Refresh</button><button id="export" disabled>Download results CSV</button></div>
+<section id="report" hidden>
+<section class="month" aria-labelledby="month-title" id="month" hidden>
+<div class="kicker" id="month-title">This month · Eastern time</div>
+<div id="progress"></div>
+<details><summary>First confirmations by source and landing page</summary>
+<p>Each inquiry counts once when it first reaches Qualified, Quoted, Booked or Won. Only a saved Booked status records a booking. Later sales and losses preserve that history. Spam and duplicates are excluded. The date is when you recorded the outcome, even if the inquiry came in earlier. Match calls to the phone log first.</p>
+<div id="outcome-rows"></div><button id="export-month" type="button" class="textlink">Download monthly outcomes CSV</button></details>
+</section>
+<div class="tools"><label>Activity in the last <select id="days"><option>7</option><option selected>28</option><option>90</option></select> days</label><button id="refresh">Refresh</button><button id="export" disabled>Download results CSV</button></div>
 <div id="metrics"></div><p id="organic"></p><p id="local-summary"></p>
 <details><summary>How to read these counts</summary>
 <p>Area matches use the network location at the first visit. They cover the ten Florida places listed on this site. Mobile networks and VPNs can put a visitor elsewhere. Unknown includes older visits and missing data. Local interest counts matching sessions with an estimate click, a form start, a saved request or a phone tap. A project location still needs confirmation.</p>
-<p>Use Qualified after confirming a real project in the service area with a reachable customer. Use Booked only for an agreed date for paid work. The qualified total includes records currently Qualified, Quoted, Booked or Won. Booked counts only the current status. Moving a job to Won moves it out of Booked. These totals reflect current outcomes for inquiries that started in the selected period.</p>
+<p>Use Qualified after confirming a real project in the service area with a reachable customer. Use Booked only for an agreed date for paid work. The rolling qualified total includes records currently Qualified, Quoted, Booked or Won. Booked counts only the current status. Moving a job to Won moves it out of Booked. These totals reflect current outcomes for inquiries that started in the selected period.</p>
 <p>Activity by initial landing page. Visits, calculator use, estimate clicks, worksheet copies, print opens and form starts each count once per recorded browser session. The same session may appear at several steps. Copies and print opens do not establish referrals or completed prints. Phone taps show intent only. Handoffs count forms you marked as sent to Orlando City Screening. Confirm calls against the phone log. Mark repeats as Duplicate. Wins and revenue follow the original inquiry date. The CSV includes aggregate results only.</p></details>
 <details open><summary>Sources and landing pages</summary><div id="sources"></div></details>
 <details><summary>Latest phone taps (up to 100)</summary><p>Match taps to the phone log before marking a call confirmed. Count each inquiry once. Use Duplicate when a form or previous tap already represents the same lead.</p><div id="taps"></div></details>

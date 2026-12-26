@@ -13,7 +13,7 @@ metadata = {
  'orlando-pool-screen-companies':('Compare Orlando Pool Screen Repair Companies & Quotes','See which Central Florida screen companies publish rates, compare the cost of a second panel and check two written quotes for visit minimums and extras.'),
  'pool-screen-price-tracker':('Pool Screen Repair Prices in Orlando | Panel Price Tracker','Compare three Central Florida price lists by panel type and visit minimum. Build a repair list, check price history or download the data free.'),
  'projects':('Orlando City Screening | Project Photos & Reviews','Explore 42 photos across two linked albums showing a full pool cage rescreen, fastener replacement and a covered porch rebuild. Read customer feedback.'),
- 'pool-enclosures':('New Pool Enclosures Orlando, FL | Design & Estimates','Plan a screened pool enclosure in Orlando. Compare deck layouts, door placement and permit questions before requesting a free estimate.'),
+ 'pool-enclosures':('New Pool Enclosure Cost in Orlando | 20 × 30 ft Example','Compare a new 20 × 30 ft pool cage with rescreening an existing frame in Orlando. See local price examples, check permit steps and request a free estimate.'),
  '':('Pool Screens & Patio Enclosures | Orlando City Screening','Compare Orlando pool screen repair prices with visit minimums included. See completed rescreening and porch projects or call (407) 766-0202 for a free estimate.'),
  'screen-repair':('Pool Screen Repair Orlando, FL | Roof & Side Panels','See what one torn roof or side panel costs in Orlando, how much a second panel adds on the same visit, and request a free pool screen repair estimate.'),
  'rescreening':('Pool Cage Rescreening Orlando, FL | Full Enclosures','How much does it cost to rescreen a pool cage in Orlando? See worked estimates by enclosure size, compare mesh options and request a free estimate.'),
@@ -63,6 +63,18 @@ def rescreen_sizes():
         f'<p>A 30 × 15 ft cage attached to the house along one long side has about 930 sq ft of screen. That includes 450 sq ft of flat roof and 60 feet of walls at 8 feet high. A pitched roof adds surface area.</p><p>These single-story examples use <a href="{RATE_A}">FullScreenFix’s published $1.25–$1.85 per sq ft</a> checked December 25, 2026. The rate varies by mesh. Orlando City Screening quotes separately. Ask about removal, door hardware and frame work.</p>',
         f'<table class="prices"><caption>Three 8 ft walls and a flat roof · Select a cost to edit the size</caption><thead><tr><th scope="col">Cage</th><th scope="col">Screen sq ft</th><th scope="col">Example cost</th></tr></thead><tbody>{rows}</tbody></table><p><a href="@/pool-screen-cost/">Calculate your screen area</a> or <a href="#estimate">request a full rescreen estimate</a>.</p>','by-size')
 
+def enclosure_cost():
+    from rescreen import money, RATES, SOURCE
+    area=30*20+(30+20+20)*8
+    low,high=(money(area*rate) for rate in RATES[1])
+    return block('Orlando · 20 × 30 ft deck','How much does a new pool enclosure cost?',
+        '<p><strong>$6,000–$9,000</strong> is the range <a href="https://poolscreensorlando.com/services/screen-enclosure-installation/">Pool Screens Orlando</a> publishes for a new 20 × 30 ft cage with a flat roof. That works out to $10–$15 per square foot of covered deck for this design.</p>'
+        '<p>Ask whether the bid covers the frame, mesh, doors, drawings and permits. Have the installer price any slab extension separately.</p>'
+        '<p>Both examples use other companies’ prices checked December 25, 2026. <a href="#estimate">Ask Orlando City Screening for your own estimate</a>.</p>',
+        f'<h3>Keeping the existing frame?</h3><p>For the same deck, replacing worn mesh would cost <strong>{low}–{high}</strong> using <a href="{SOURCE}">FullScreenFix’s one-story rates</a>. This assumes the frame is reusable and the house closes one 30 ft side.</p>'
+        f'<p>The flat roof needs 600 sq ft of screen. Three 8 ft walls add 560 sq ft. The rescreen rate applies to all {area:,} sq ft of mesh, even though the deck covers only 600 sq ft.</p>'
+        '<p><a href="@/pool-screen-cost/#size-30-20-8-30-0-1">Change the dimensions in the rescreen calculator</a></p>', 'new-cage-cost')
+
 def extra(k):
     if not k:
         return block('Orlando, Florida','Who handles your estimate?',
@@ -88,7 +100,7 @@ def extra(k):
     if k=='repair-or-rescreen':
         return block('A second visit','What if two more panels fail?',
         '<p>Using the sample numbers, two side panels and one roof panel cost $210. If two other side panels fail later, their $120 subtotal would trigger another $150 minimum. Two visits would cost $360. Including all five at once would cost $330 at those same rates.</p>',
-        '<h3>When does that change the decision?</h3><p>Compare the cost of repairing the panels you know about with your full rescreen quote. If the difference is less than a return visit, inspect the adjoining mesh before choosing. Treat future damage as a possibility, never a certainty.</p><p><a href="@/screen-repair/#panel-list">Count the damaged panels</a> or <a href="@/rescreening/">review a full rescreen scope</a>.</p>')
+        '<h3>When does that change the decision?</h3><p>Compare the cost of repairing the panels you know about with your full rescreen quote. If the difference is less than a return visit, inspect the adjoining mesh before choosing. Treat future damage as a possibility, never a certainty.</p><p><a href="@/screen-repair/#panel-list">Count the damaged panels</a> or <a href="@/rescreening/">review a full rescreen scope</a>. If the frame also needs replacing, <a href="@/pool-enclosures/#new-cage-cost">compare a new cage with a rescreen</a>.</p>')
     items={
     'patio-porch-screening':('How many openings are on your porch?', 'A 16-foot covered porch with a center post has two front bays. If the left bay needs a door, mark its swing on a sketch and measure the widest object that needs to pass through it. List the side returns separately.','What about a recessed entry?', 'Look at the depth between the front door and the outside edge of the porch. Show how a second door would open past the handle and any step. For existing panels, <a href="@/lanai-screening/">check the edges and sweep</a> before ordering a new layout.'),
     'lanai-screening':('Why are bugs getting through my lanai?', 'At dusk, note whether insects gather at the door, along the wall or across the screen. A strip of daylight below the door points to a sweep or fit problem. A gap beside an intact panel may instead be loose spline.','Check the lower bays first','A dog can push mesh out along a rail without tearing it. Count the loose edges separately from holes. If the openings are intact but tiny insects still pass through, <a href="@/screen-mesh/">compare 20 × 20 mesh with standard screen</a>.'),

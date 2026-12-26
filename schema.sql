@@ -32,3 +32,10 @@ CREATE TABLE IF NOT EXISTS handoffs (
  lead_id TEXT PRIMARY KEY REFERENCES leads(id) ON DELETE CASCADE,
  recorded INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS lead_milestones (
+ kind TEXT NOT NULL CHECK(kind IN ('form','call')),
+ ref TEXT NOT NULL,
+ qualified_at INTEGER NOT NULL,
+ booked_at INTEGER,
+ PRIMARY KEY (kind,ref)
+);

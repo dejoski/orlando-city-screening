@@ -30,3 +30,13 @@ button:disabled{opacity:.4}
 @media(max-width:550px){#metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}#metrics>div{padding:14px}#metrics strong{overflow-wrap:anywhere;font-size:1.3rem}}
 input,select,textarea{color:#f3fbff;color-scheme:dark}
 select{appearance:auto}
+
+.month{padding:22px;background:#12252e;border:1px solid #2b515c;border-radius:16px;margin:20px 0 32px}
+.month summary{padding:14px 0}
+#progress{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 38px;margin-block:20px}
+#progress strong{display:block;font-size:clamp(1.6rem,3vw,2.3rem)}
+#progress small{display:block}
+#progress progress{display:block;width:100%;height:10px;accent-color:var(--water);margin:4px 0 12px}
+#export-month{margin:10px 0 18px;background:none}
+#export-month:disabled{display:none}
+@media(max-width:520px){#progress{grid-template-columns:1fr}.month{padding:16px}}

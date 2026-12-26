@@ -15,6 +15,39 @@ function table(target,labels,rows){
  labels.forEach(s=>add(head,'th',s));
  for(const row of rows){const tr=add(t,'tr','');row.forEach(v=>add(tr,'td',v))}
 }
+function configureExport(id,start,end,labels,rows,name){
+ const button=el(id);
+ button.disabled=!rows.length;
+ button.onclick=()=>{
+  const period=[start,end].map(t=>new Date(t*1000).toISOString());
+  const csv=[['From UTC','As of UTC',...labels],...rows.map(r=>[...period,...r])]
+   .map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  a.download=name+'-'+period[0].slice(0,10)+'-to-'+period[1].slice(0,10)+'.csv';
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+ };
+}
+function monthly(d){
+ el('month').hidden=!Array.isArray(d.outcomes);
+ if(el('month').hidden)return;
+ const display=new Date(d.monthStart*1000).toLocaleDateString('en-US',{month:'long',year:'numeric',timeZone:'America/New_York'});
+ el('month-title').textContent=display+' · Eastern time';
+ const host=el('progress');host.replaceChildren();
+ for(const [key,title,goal] of [['qualified','Newly qualified',5],['bookings','Bookings recorded',2]]){
+  const total=d.outcomes.reduce((n,r)=>n+r[key],0);
+  const organic=d.outcomes.filter(r=>r.channel==='Google organic').reduce((n,r)=>n+r[key],0);
+  const item=add(host,'div',title);
+  add(item,'strong',total+' / '+goal);
+  const bar=add(item,'progress','');
+  bar.max=goal;bar.value=Math.min(goal,total);bar.setAttribute('aria-label',title+' toward monthly goal');
+  add(item,'small',organic+' from Google organic');
+ }
+ const labels=['Source','First landing','First qualifications','First bookings'];
+ const rows=d.outcomes.map(r=>[r.channel,r.landing,r.qualified,r.bookings]);
+ table('outcome-rows',labels,rows);
+ configureExport('export-month',d.monthStart,d.end,labels,rows,'orlando-first-confirmations');
+}
 function card(l,phone=false){
  const item=el('card').content.cloneNode(true),q=s=>item.querySelector(s);
  const f=q('form'),b=q('form button'),msg=q('span');
@@ -78,17 +111,8 @@ async function refresh(metricsOnly=false){
  const total=k=>d.stats.reduce((n,r)=>n+(r[k]??0),0);
  const matched=total('area_visits'),other=total('other_visits');
  el('local-summary').textContent='Approximate area · '+matched+' matches · '+other+' outside listed places · '+(total('visits')-matched-other)+' unknown. Of the matching sessions, '+total('area_intent')+' showed interest by phone or form.';
- const exportBtn=el('export');
- exportBtn.disabled=!rows.length;
- exportBtn.onclick=()=>{
-  const period=[d.start,d.end].map(t=>new Date(t*1000).toISOString());
-  const csv=[['From UTC','As of UTC',...labels],...rows.map(r=>[...period,...r])]
-   .map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n');
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
-  a.download='orlando-screening-'+period[0].slice(0,10)+'-to-'+period[1].slice(0,10)+'.csv';
-  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
- };
+ configureExport('export',d.start,d.end,labels,rows,'orlando-screening');
+ monthly(d);
  if(!metricsOnly){
   el('taps').replaceChildren();if(!d.taps.length)el('taps').textContent='No phone taps during this period.';
   d.taps.forEach(t=>card(t,true));

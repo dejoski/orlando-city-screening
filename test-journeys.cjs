@@ -145,3 +145,27 @@ test('One vs two visits shows six accurate pairs, a private print view and an ed
   assert.deepEqual(errors,[]);
  }finally{await context.close();await browser.close()}
 });
+
+test('Private monthly view and CSV stay separate from landing-date counts on mobile',{skip:!active,timeout:30000},async()=>{
+ const {chromium}=require('playwright');
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM||undefined,headless:true});
+ const {page,context,posts,errors}=await fixture(browser,375);
+ try{
+  const report={start:1797724800,monthStart:1796101200,end:1798243200,leads:[],taps:[],
+    summary:{won:0,cents:0},phone:{won:0,cents:0,confirmed:0},stats:[],
+    outcomes:[{channel:'Google organic',landing:'/screen-repair/',qualified:2,bookings:1},
+              {channel:'CityDesk Orlando',landing:'/pool-screen-price-tracker/',qualified:1,bookings:0}]};
+  await page.route(host+'/api/inbox',route=>route.fulfill({json:report}));
+  await page.goto(url('/inbox/'));
+  await page.locator('#month').waitFor();
+  assert.match(await page.locator('#month-title').innerText(),/December 2026/i);
+  assert.deepEqual(await page.locator('#progress strong').allTextContents(),['3 / 5','1 / 2']);
+  assert.equal(await page.locator('#export').isDisabled(),true);
+  await page.locator('#month summary').click();await fits(page,'Private report');
+  const [d]=await Promise.all([page.waitForEvent('download'),page.locator('#export-month').click()]);
+  const rows=readFileSync(await d.path(),'utf8').split('\r\n');
+  assert.equal(rows.length,3);assert.match(rows[2],/"CityDesk Orlando","\/pool-screen-price-tracker\/","1","0"/);
+  assert.ok(!rows[0].includes('phone')&&!rows[0].includes('notes'));
+  assert.deepEqual(errors,[]);assert.deepEqual(posts,[]);
+ }finally{await context.close();await browser.close()}
+});

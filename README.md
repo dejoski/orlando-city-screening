@@ -89,7 +89,7 @@ The private report and CSV count each recorded session once per activity per sou
 
 The first visit carries one coarse placement derived by the Worker from Cloudflare's approximate network location. It compares Florida place names with the ten location guides. The event stores only area_match, area_other or page for unknown. No raw network city, coordinates or IP address is stored in visit events. Existing visits stay unknown. The location a customer supplies for an estimate is separate. A mobile gateway, VPN or visitor researching a second home can give a misleading area. Do not filter or refuse inquiries using this estimate.
 
-The report counts a matched session with a phone tap, estimate click, form start or saved request once as local interest. It remains separate from qualified and booked work. Confirm a reachable customer and a suitable local project before marking Qualified. Use Booked after a date for paid work is agreed. Confirm phone activity against the call log and mark overlapping records Duplicate. The qualified total counts the current Qualified, Quoted, Booked and Won stages. Booked is a current count, so it falls when a job moves to Won or Lost. Check the underlying records before reporting lifetime bookings.
+The report counts a matched session with a phone tap, estimate click, form start or saved request once as local interest. It remains separate from qualified and booked work. Confirm a reachable customer and a suitable local project before marking Qualified. Use Booked after a date for paid work is agreed. Confirm phone activity against the call log and mark overlapping records Duplicate. In rolling reports, the qualified total counts the current Qualified, Quoted, Booked and Won stages. Booked is a current count, so it falls when a job moves to Won or Lost. Check the underlying records before reporting lifetime bookings.
 
 ## Checking the local estimate flow
 
@@ -106,3 +106,13 @@ The test verifies every contextual link at phone and desktop widths, city select
 ## One visit or two
 
 The comparison at /orlando-pool-screen-companies/#two-visits and /assets/orlando-repair-visits.csv are generated from prices.json. For each company and date the comparison uses the same panel rates on one visit and on two separate visits. Apply any minimum once per eligible trip. Compare published examples within a company, since mesh and included work can vary. A difference between starting prices is only an illustration. The print button excludes private bid inputs and lead information.
+
+## First qualifications and bookings
+
+Before deploying the updated Worker, apply the additive lead_milestones CREATE TABLE from schema.sql to orlando-screening-leads. This records the kind and internal reference with two timestamps. It copies no contact information. The table starts empty. Never backdate outcomes from a current status.
+
+The manager inbox shows the Eastern calendar month alongside the rolling reports. Each record qualifies once when first saved as Qualified, Quoted, Booked or Won. Only an explicit Booked selection records a booking. A later Won or Lost retains the earlier milestone. Reports exclude tests, spam, duplicates and records reset to New or Unverified. Review overlapping forms and calls and mark repeats Duplicate. The export groups by first landing and source. Goals are five qualified inquiries and two confirmed bookings per month across all channels, with Google organic shown separately. Check the 100-click target in Search Console.
+
+CityDesk Orlando is an attribution option for a recognized referral. Verify publication, destination and link attributes separately before counting a referring domain.
+
+When updating the 20 × 30 ft comparison in local.py, recheck both source pages, date, dimensions and included work together. The new installation range uses deck area. The separate one-story benchmark uses total screen area from rescreen.py.

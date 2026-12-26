@@ -43,7 +43,7 @@ services={
 'Is there already a frame?',
 'On an open covered patio, the spacing between columns affects the panel layout. Think about which side should open to the yard and how furniture will fit through the door. If the porch already has screens, a damaged panel may be all you need to replace.',
 'Count the open bays and give a rough width and height for each. Include the number of doors and any steps, railings or unusual openings that affect access.','lanai-screening'),
-'pool-enclosures':('New pool enclosures','cage','Plan a screened space around your pool, deck and seating area.',
+'pool-enclosures':('New pool enclosures','cage','See what a new 20 × 30 ft pool cage costs and what to include in your estimate.',
 'Where should the enclosure end?',
 'Start with the walking paths you use around the water. Leave room to pull out chairs and choose a door location that makes it easy to reach the yard. Consider how the roof will meet the house and which views matter most from inside.',
 'Share approximate deck dimensions, whether the pool is already built and any design requirements you have from your HOA. Ask what the estimate includes for site preparation and approvals.','patio-porch-screening'),
@@ -205,13 +205,16 @@ def render(key=''):
             album='rescreen-project' if key=='rescreening' else 'porch-project'
             label='Full rescreen and fastener replacement' if key=='rescreening' else 'Covered porch and enclosure rebuild'
             body+=f'<p class="wrap worklink">Related project · <a class="textlink" href="@/projects/#{album}">{label}</a></p>'
+    if key=='pool-enclosures':
+        from local import enclosure_cost
+        body=enclosure_cost()+body
     if key=='repair-or-rescreen':
         from local import repair_choice
         body=repair_choice()+body
     if not key: body+=areas()
     body+=related_examples(key)
     body+=links(key)
-    script_version=8
+    script_version=9
     addon='<script defer src="@/assets/prices.js?v=1"></script>' if key==SLUG else ''
     if key=='pool-screen-cost':
         addon='<link rel="stylesheet" href="@/assets/rescreen.css?v=1"><script defer src="@/assets/rescreen.js?v=1"></script>'
@@ -275,7 +278,7 @@ def render_city(city):
 <title>{esc(title)}</title><meta name="description" content="{esc(intro)}">{canonical}
 <link rel="icon" type="image/svg+xml" href="@/assets/mark.svg">
 <link rel="preload" href="@/assets/700.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="@/assets/site.css?v=8"><script defer src="@/assets/site.js?v=8"></script>
+<link rel="stylesheet" href="@/assets/site.css?v=8"><script defer src="@/assets/site.js?v=9"></script>
 <meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(intro)}"><meta property="og:type" content="website">
 <meta property="og:url" content="{BASE_URL}{path}"><meta property="og:image" content="{BASE_URL}/assets/{img}.webp">
 <script type="application/ld+json">{json.dumps(business)}</script></head>
