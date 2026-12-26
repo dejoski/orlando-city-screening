@@ -332,3 +332,6 @@ footer>small:last-child{text-align:right}
 .guide a.use-panels{display:inline-block;padding:13px 19px;background:#006975;color:#fff;border-radius:9px;text-decoration:none;line-height:1.4}
 .guide a.use-panels:hover,.guide a.use-panels:focus-visible{background:#00535e;text-decoration:underline}
 @media(max-width:780px){.local-cases{display:block}.local-cases .kicker{margin-bottom:12px}.local-cases ul{margin:0}.local-cases a{padding-block:11px}}
+
+.mobile-estimate{display:none}
+@media(max-width:680px){nav>a.mobile-estimate{display:flex;color:#76d7e1}}
