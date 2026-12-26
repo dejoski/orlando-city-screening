@@ -174,7 +174,7 @@ def render(key=''):
         if key in guides:
             business={'@context':'https://schema.org','@type':'CollectionPage' if key=='projects' else 'WebPage','name':subject,'url':BASE_URL+path,'publisher':business}
             if key==SLUG:
-                business['mainEntity']={'@type':'Dataset','name':'Orlando pool screen repair panel prices','description':metadata[key][1],'url':BASE_URL+path,'datePublished':history[0]['date'],'variableMeasured':['Lower panel rate (USD)','Side panel rate (USD)','Roof panel rate (USD)','Visit minimum (USD)'],'measurementTechnique':'Public price schedules checked by date. Apply each provider’s eligible minimum once per visit.','dateModified':latest['date'],'temporalCoverage':history[0]['date']+'/'+latest['date'],'spatialCoverage':'Central Florida','creator':{'@type':'Organization','name':'Orlando City Screening website'},'license':'https://creativecommons.org/licenses/by/4.0/','citation':[r['url'] for r in latest['rates']],'distribution':{'@type':'DataDownload','encodingFormat':'text/csv','contentUrl':BASE_URL+'/assets/orlando-panel-prices.csv'}}
+                business['mainEntity']={'@type':'Dataset','name':'Orlando pool screen repair panel prices','description':metadata[key][1],'url':BASE_URL+path,'datePublished':history[0]['date'],'variableMeasured':['Lower panel rate (USD)','Side panel rate (USD)','Roof panel rate (USD)','Visit minimum (USD)','Quote-only threshold (total panels)'],'measurementTechnique':'Public price schedules checked by date. Apply each provider’s eligible minimum once per visit and exclude quote-only scopes from numerical ranges.','dateModified':latest['date'],'temporalCoverage':history[0]['date']+'/'+latest['date'],'spatialCoverage':'Central Florida','creator':{'@type':'Organization','name':'Orlando City Screening website'},'license':'https://creativecommons.org/licenses/by/4.0/','citation':[r['url'] for r in latest['rates']],'distribution':{'@type':'DataDownload','encodingFormat':'text/csv','contentUrl':BASE_URL+'/assets/orlando-panel-prices.csv'}}
             if key=='repair-or-rescreen':
                 from repair import dataset
                 business['mainEntity']=dataset(BASE_URL)
@@ -219,7 +219,7 @@ def render(key=''):
     body+=related_examples(key)
     body+=links(key)
     script_version=11 if key=='repair-or-rescreen' else 9
-    addon='<script defer src="@/assets/prices.js?v=1"></script>' if key==SLUG else ''
+    addon='<script defer src="@/assets/prices.js?v=2"></script>' if key==SLUG else ''
     if key=='pool-screen-cost':
         addon='<link rel="stylesheet" href="@/assets/rescreen.css?v=1"><script defer src="@/assets/rescreen.js?v=1"></script>'
     if key==COMPARE:
@@ -274,7 +274,7 @@ def render_city(city):
     <h2>{esc(scenario)}</h2><p>{esc(case)}</p><p><a href="@/{related}/">{esc(detail)}</a></p></div>
     <div class="advice"><small>One visit · {mix}</small><h3>{range_for(counts)}</h3>
     <p>Example based on {len(latest['rates'])} Central Florida providers’ published panel rates on {day(latest)}, including applicable minimums. Some are starting prices. Orlando City Screening quotes separately.</p>
-    <p><a href="@/pool-screen-price-tracker/#compare-{latest['date']}-{sample}">See the three calculations or change the counts</a></p>
+    <p><a href="@/pool-screen-price-tracker/#compare-{latest['date']}-{sample}">See the calculations or change the counts</a></p>
     <a class="use-panels" id="use-panels" href="#estimate" data-scope="{esc(scope)}">Use these panel counts in my estimate</a></div></section>
     <section class="wrap pad pair guide insight"><div><div class="kicker">Local records</div><h2>{esc(topic)}</h2>
     <p>{esc(planning)}</p><p>{resources}</p></div><div><h3>Request a site-specific estimate</h3>

@@ -1,6 +1,7 @@
 'use strict';
 function panelCost(rate, counts) {
   const sum=counts.reduce((s,n)=>s+n,0);
+  if(rate.quoteOnlyAt!=null&&sum>=rate.quoteOnlyAt)return {base:null,total:null,floor:null};
   const base=counts[0]*rate.lower+counts[1]*rate.side+counts[2]*rate.roof;
   const floor=(!rate.minimumThrough||sum<=rate.minimumThrough)&&sum?rate.minimum:0;
   return {base,total:Math.max(base,floor),floor};
@@ -27,23 +28,26 @@ if(typeof document!=='undefined')(()=>{
     msg.textContent='';
     const snapshot=data[Number(pick.value)];
     const numbers=snapshot.rates.map(r=>panelCost(r,counts));
-    const totals=numbers.map(p=>p.total),max=Math.max(...totals);
+    const totals=numbers.map(p=>p.total).filter(Number.isFinite),max=totals.length?Math.max(...totals):0;
+    const hasPanels=counts.some(n=>n>0),excluded=numbers.length-totals.length;
     allCounts.forEach((row,i)=>{
       row.querySelector('strong').textContent=counts[i];
       const buttons=row.querySelectorAll('button');
       buttons[0].disabled=!counts[i];buttons[1].disabled=counts[i]>=99;
     });
-    one('#scope').disabled=!max;
-    one('#share').disabled=!max;
-    band.textContent=max?money(Math.min(...totals))+'–'+money(max):'Select panels';
+    one('#scope').disabled=!hasPanels;
+    one('#share').disabled=!hasPanels;
+    band.textContent=!hasPanels?'Select panels':totals.length?money(Math.min(...totals))+'–'+money(max):'Quote required';
     one('#quick-price').textContent=band.textContent;
     one('#mix').textContent=mix()||'Add at least one damaged panel.';
+    one('#eligible-count').textContent=hasPanels?totals.length+' of '+numbers.length+' price lists provide modeled totals.'+(excluded?' Quote required for excluded providers; request a written quote for extensive damage.':''):'';
     bars.replaceChildren();
     snapshot.rates.forEach((r,i)=>{
       const {base,total,floor}=numbers[i];
       const row=append(bars,'div');row.className='rate';
       const heading=append(row,'div');
-      append(heading,'span',r.name);append(heading,'strong',max?(r.from?'From ':'')+money(total):'—');
+      append(heading,'span',r.name);append(heading,'strong',total===null?'Quote required':hasPanels?(r.from?'From ':'')+money(total):'—');
+      if(total===null){append(row,'small',r.quoteOnlyAt+'+ total panels require an on-site quote; excluded from the range.');return;}
       const rail=append(row,'div');rail.className='rail';
       append(rail,'i').style.width=(max?total/max*100:0)+'%';
       const line=counts.map((n,j)=>n?n+' × '+money(r[parts[j]]):'').filter(Boolean).join(' + ');

@@ -126,6 +126,7 @@ for s in history:
         row=next(x for x in data if x['observed']==s['date'] and x['provider']==r['name'])
         assert int(row['side_plus_roof_usd'])==price(r,[0,1,1])
         assert row['source']==r['url']
+        assert row['quote_only_at_total_panels']==str(r.get('quoteOnlyAt') or '')
 assert all(f'/{k}/' in (DOCS.parent/'worker.mjs').read_text() for k in [*services,*guides])
 assert json.loads(re.search('<script type="application/json" id="observations">(.*?)</script>',(DOCS/SLUG/'index.html').read_text())[1])==history
 print('PASS · every price observation matches the published CSV and the calculator')
