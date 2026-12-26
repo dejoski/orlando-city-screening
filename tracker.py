@@ -23,11 +23,14 @@ def validate(data):
             assert all(type(r[k])==int and 0<r[k]<10000 for k in parts)
             assert type(r['minimum'])==int and 0<=r['minimum']<10000 and type(r['from'])==bool
             assert r['minimumThrough'] is None or type(r['minimumThrough'])==int and r['minimumThrough']>0
+            assert r.get('quoteOnlyAt') is None or type(r['quoteOnlyAt'])==int and r['quoteOnlyAt']>2
 validate(history)
 latest=history[-1]
 def day(s):
     return date.fromisoformat(s['date']).strftime('%b %d, %Y')
 def price(r,counts):
+    if r.get('quoteOnlyAt') is not None and sum(counts)>=r['quoteOnlyAt']:
+        return None
     subtotal=sum(r[k]*n for k,n in zip(parts,counts))
     minimum=r['minimum'] if not r['minimumThrough'] or sum(counts)<=r['minimumThrough'] else 0
     return max(subtotal,minimum) if sum(counts) else 0
@@ -36,22 +39,23 @@ def dollars(n):
 def csv_text():
     buf=io.StringIO()
     w=csv.writer(buf,lineterminator='\n')
-    w.writerow(['observed','provider','lower_usd','side_usd','roof_usd','minimum_usd','minimum_through_panels_blank_if_uncapped','starting_prices','side_plus_roof_usd','source'])
+    w.writerow(['observed','provider','lower_usd','side_usd','roof_usd','minimum_usd','minimum_through_panels_blank_if_uncapped','starting_prices','side_plus_roof_usd','source','quote_only_at_total_panels'])
     for s in history:
         for r in s['rates']:
-            w.writerow([s['date'],r['name'],*[r[k] for k in parts],r['minimum'],r['minimumThrough'],r['from'],price(r,[0,1,1]),r['url']])
+            w.writerow([s['date'],r['name'],*[r[k] for k in parts],r['minimum'],r['minimumThrough'],r['from'],price(r,[0,1,1]),r['url'],r.get('quoteOnlyAt')])
     return buf.getvalue()
 
 def range_for(counts,s=latest):
-    vals=[price(r,counts) for r in s['rates']]
-    return dollars(min(vals))+'–'+dollars(max(vals))
+    vals=[v for r in s['rates'] if (v:=price(r,counts)) is not None]
+    return dollars(min(vals))+'–'+dollars(max(vals)) if vals else 'Quote required'
 def rate_table():
     rows=''
     for r in latest['rates']:
         floor=dollars(r['minimum']) if r['minimum'] else 'None'
         if r['minimumThrough']:floor+=f' (1–{r["minimumThrough"]})'
-        rows+=f'<tr><th scope="row"><a href="{e(r["url"])}">{e(r["name"])}</a></th>'+''.join(f'<td data-col="{label}">{"From " if r["from"] else ""}{dollars(r[key])}</td>' for label,key in zip(['Lower','Side','Roof'],parts))+f'<td data-col="Minimum">{floor}</td></tr>'
-    return '<table class="tariff"><caption>Published US dollars per panel and minimum per visit</caption><thead><tr><th scope="col">Provider</th><th scope="col">Lower</th><th scope="col">Side</th><th scope="col">Roof</th><th scope="col">Minimum</th></tr></thead><tbody>'+rows+'</tbody></table>'
+        scope=f'{r["quoteOnlyAt"]}+ panels: quote only' if r.get('quoteOnlyAt') is not None else 'Not specified'
+        rows+=f'<tr><th scope="row"><a href="{e(r["url"])}">{e(r["name"])}</a></th>'+''.join(f'<td data-col="{label}">{"From " if r["from"] else ""}{dollars(r[key])}</td>' for label,key in zip(['Lower','Side','Roof'],parts))+f'<td data-col="Minimum">{floor}</td><td data-col="Quote-only scope">{scope}</td></tr>'
+    return '<table class="tariff"><caption>Published US dollars per panel and minimum per visit</caption><thead><tr><th scope="col">Provider</th><th scope="col">Lower</th><th scope="col">Side</th><th scope="col">Roof</th><th scope="col">Minimum</th><th scope="col">Quote-only scope</th></tr></thead><tbody>'+rows+'</tbody></table>'
 def repair_summary():
     return f"""<section class="wrap pad guide insight" id="panel-cost"><div class="kicker">Orlando repair costs</div>
     <h2>How much does one pool screen panel cost?</h2><div class="pair rates"><div>
@@ -77,7 +81,7 @@ def tracker():
     <p>Count each opening once. Lower panels sit below the horizontal rail.</p>
     {controls}<div class="samples"><button data-set="0,1,0">One side</button><button data-set="0,0,2">Two roof</button><button data-set="0,1,1">Side + roof</button></div></div>
     <div class="compare"><div class="barhead"><h2>One visit</h2><label>Checked <select aria-label="Observation date" id="snapshot" {'disabled' if len(history)==1 else ''}>{dates}</select></label></div>
-    <div aria-live="polite" aria-atomic="true"><output id="band">{range_for(init)}</output><span id="mix">1 side + 1 roof</span></div>
+    <div aria-live="polite" aria-atomic="true"><output id="band">{range_for(init)}</output><span id="mix">1 side + 1 roof</span><p id="eligible-count">{len(rows)} of {len(rows)} price lists provide modeled totals.</p></div>
     <div id="bars">{bars}</div><div class="tracker-actions"><button class="btn primary" id="scope">Request my estimate</button><button id="share" class="textlink">Copy comparison link</button></div><div id="copy-state" role="status"></div></div></div>
     <noscript>One side and one roof are shown. Enable JavaScript to change counts or use the table below.</noscript>
     <div class="more"><a href="#sources">Published rates</a><a href="@/orlando-pool-screen-companies/#two-visits">One visit or two?</a><a href="@/orlando-pool-screen-companies/#compare-quotes">Check two quotes</a><a href="#history">Price history</a><a download href="@/assets/orlando-panel-prices.csv">Download CSV</a><a href="@/pool-screen-cost/">Full rescreen calculator</a></div></section>
@@ -91,7 +95,7 @@ def tracker():
     <section class="wrap pad pair guide insight" id="history"><div><div class="kicker">Price history</div><h2>One side and one roof</h2>
     <p>{'This is the first observation. A price trend needs at least two dates.' if len(history)==1 else 'Select a date above to compare individual providers. Changes in the sample can also move the range.'}</p>
     <table class="prices"><thead><tr><th scope="col">Checked</th><th scope="col">Lists</th><th scope="col">Range</th></tr></thead><tbody>{log}</tbody></table></div>
-    <div><h3>How we track prices</h3><p>We use public price sheets that distinguish lower, side and roof panels and disclose a visit minimum or state that none applies. We multiply each count by that company’s rate, add the subtotals and apply its minimum once. The bars compare the resulting totals.</p>
+    <div><h3>How we track prices</h3><p>We use public price sheets that distinguish lower, side and roof panels and disclose a visit minimum or state that none applies. We multiply each count by that company’s rate, add the subtotals and apply its minimum once. When a source requires an individual quote, its row is excluded from the numerical band and shown separately. A missing published cap is not a promise that the rate applies to large jobs. The bars compare the modeled totals.</p>
     <p>The endpoints are the lowest and highest examples in this sample. They do not represent local averages or completed invoices. Panel size, upper walls, roof access, hardware, taxes and material upgrades can change the bill. For widespread wear, <a href="@/repair-or-rescreen/">compare repair with a full rescreen</a>.</p></div></section>
     <script type="application/json" id="observations">{data}</script>"""
 

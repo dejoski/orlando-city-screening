@@ -11,7 +11,7 @@ RATE_A = 'https://fullscreenfix.com/pool-screen-repair-orlando-guide'
 
 metadata = {
  'orlando-pool-screen-companies':('Compare Orlando Pool Screen Repair Companies & Quotes','See which Central Florida screen companies publish rates, compare the cost of a second panel and check two written quotes for visit minimums and extras.'),
- 'pool-screen-price-tracker':('Pool Screen Repair Prices in Orlando | Panel Price Tracker','Compare three Central Florida price lists by panel type and visit minimum. Build a repair list, check price history or download the data free.'),
+ 'pool-screen-price-tracker':('Pool Screen Repair Prices in Orlando | Panel Price Tracker',f'Compare {len(latest["rates"])} Central Florida price lists by panel type and visit minimum. Build a repair list, check price history or download the data free.'),
  'projects':('Orlando City Screening | Project Photos & Reviews','Explore 42 photos across two linked albums showing a full pool cage rescreen, fastener replacement and a covered porch rebuild. Read customer feedback.'),
  'pool-enclosures':('New Pool Enclosure Cost in Orlando | 20 × 30 ft Example','Compare a new 20 × 30 ft pool cage with rescreening an existing frame in Orlando. See local price examples, check permit steps and request a free estimate.'),
  '':('Pool Screens & Patio Enclosures | Orlando City Screening','Compare Orlando pool screen repair prices with visit minimums included. See completed rescreening and porch projects or call (407) 766-0202 for a free estimate.'),

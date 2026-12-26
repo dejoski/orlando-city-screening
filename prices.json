@@ -74,5 +74,55 @@
         "note": "Includes Phifer 18 × 14 mesh. No panel repair minimum."
       }
     ]
+  },
+  {
+    "date": "2026-12-26",
+    "rates": [
+      {
+        "name": "Affordable Screen Guy",
+        "url": "https://affordablescreenguy.com/",
+        "lower": 40,
+        "side": 50,
+        "roof": 80,
+        "minimum": 95,
+        "minimumThrough": null,
+        "from": false,
+        "note": "The price list does not specify mesh grade or separate tax terms."
+      },
+      {
+        "name": "FullScreenFix",
+        "url": "https://fullscreenfix.com/pool-screen-repair-orlando-guide",
+        "lower": 50,
+        "side": 65,
+        "roof": 85,
+        "minimum": 160,
+        "minimumThrough": 2,
+        "from": true,
+        "note": "Starting rates. The published minimum covers one or two panels. Upper side panels are a separate category. Labor, materials, taxes and cleanup included; oversized/access/special materials may vary."
+      },
+      {
+        "name": "Southern Construction",
+        "url": "https://www.southernconstructionpools.com/guides/pool-cage-rescreen-cost/",
+        "lower": 145,
+        "side": 165,
+        "roof": 195,
+        "minimum": 0,
+        "minimumThrough": null,
+        "from": false,
+        "note": "Includes installed Phifer 18 × 14 mesh. No panel repair minimum or trip fee; separate upgrades possible."
+      },
+      {
+        "name": "Poolside Screen Repair",
+        "url": "https://poolsidescreenrepair.com/estimate/",
+        "lower": 50,
+        "side": 85,
+        "roof": 110,
+        "minimum": 100,
+        "minimumThrough": null,
+        "from": false,
+        "quoteOnlyAt": 20,
+        "note": "Standard one-story 18 × 14 fiberglass with normal access/sound frame. $100 job floor; spline, fasteners and cleanup included. Riser and two-story are separate rates. Twenty or more total panels require an on-site quote; tax treatment unspecified."
+      }
+    ]
   }
 ]
