@@ -64,17 +64,17 @@ async function refresh(metricsOnly=false){
  const d=await post('inbox',{offset,days:Number(el('days').value)});
  el('auth').hidden=true;el('report').hidden=el('logout').hidden=false;notice('');
  const metrics=el('metrics');metrics.replaceChildren();
- for(const [name,value] of Object.entries({Visits:'visits','Phone taps':'taps','Form starts':'starts','Valid forms':'forms','Forms sent':'handoffs','Verified calls':d.phone.confirmed,Won:d.summary.won+d.phone.won,Revenue:(d.summary.cents+d.phone.cents)/100})){
-  const count=typeof value==='string'?d.stats.reduce((n,r)=>n+r[value],0):value;
+ for(const [name,value] of Object.entries({Visits:'visits','Used a calculator':'tools','Estimate clicks':'estimate_clicks','Phone taps':'taps','Form starts':'starts','Valid forms':'forms','Forms sent':'handoffs','Verified calls':d.phone.confirmed,Won:d.summary.won+d.phone.won,Revenue:(d.summary.cents+d.phone.cents)/100})){
+  const count=typeof value==='string'?d.stats.reduce((n,r)=>n+(r[value]??0),0):value;
   add(add(metrics,'div',name),'strong',(name==='Revenue'?'$':'')+count.toLocaleString('en-US',name==='Revenue'?{minimumFractionDigits:2}:undefined));
  }
- const labels=['Source','Landing page','Visits','Taps','Starts','Valid forms','Forms sent','Verified calls','Quoted or won','Won','Revenue USD'];
- const rows=d.stats.map(r=>[r.channel,r.landing,r.visits,r.taps,r.starts,r.forms,r.handoffs,r.verified,r.quoted_or_won,r.won,(r.cents/100).toFixed(2)]);
+ const labels=['Source','Landing page','Visits','Calculator sessions','Estimate clicks','Size links copied','Print opens','Taps','Starts','Valid forms','Forms sent','Verified calls','Quoted or won','Won','Revenue USD'];
+ const rows=d.stats.map(r=>[r.channel,r.landing,r.visits,r.tools??0,r.estimate_clicks??0,r.size_copies??0,r.print_opens??0,r.taps,r.starts,r.forms,r.handoffs,r.verified,r.quoted_or_won,r.won,(r.cents/100).toFixed(2)]);
  table('sources',labels,rows);
  const google=d.stats.filter(r=>r.channel==='Google organic');
- const sum=k=>google.reduce((n,r)=>n+r[k],0);
+ const sum=k=>google.reduce((n,r)=>n+(r[k]??0),0);
  const tally=(k,unit)=>sum(k)+' '+unit+(sum(k)===1?'':'s');
- el('organic').textContent=['Google organic',tally('visits','visit'),tally('forms','valid form'),tally('handoffs','form')+' sent',tally('verified','verified call'),sum('won')+' won','$'+(sum('cents')/100).toFixed(2)].join(' · ');
+ el('organic').textContent=['Google organic',tally('visits','visit'),tally('tools','calculator session'),tally('forms','valid form'),tally('handoffs','form')+' sent',tally('verified','verified call'),sum('won')+' won','$'+(sum('cents')/100).toFixed(2)].join(' · ');
  const exportBtn=el('export');
  exportBtn.disabled=!rows.length;
  exportBtn.onclick=()=>{

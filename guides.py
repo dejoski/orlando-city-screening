@@ -44,7 +44,7 @@ guides={
 'orlando-pool-screen-companies':('Compare Orlando pool screen repair companies','panel','Check two panel repair bids and compare published minimums.','screen-repair'),
 'pool-screen-price-tracker':('Orlando pool screen repair price tracker','panel','Compare Orlando pool screen repair prices for lower, wall and roof panels with visit minimums included.','screen-repair'),
 'projects':('Orlando City Screening projects and reviews','cage','Browse two documented Orlando City Screening projects, from a full rescreen to a covered porch and new enclosure.',''),
-'pool-screen-cost':('Pool cage rescreening cost calculator','pool','Estimate screen area and compare a planning range with the rates on a written quote.','rescreening'),
+'pool-screen-cost':('Orlando pool cage rescreening costs','pool','Measure the walls and roof, compare a written quote and save a worksheet. No contact details needed.','rescreening'),
 'repair-or-rescreen':('Pool cage repair or rescreening in Orlando?','panel','See what one visit costs, then compare it with replacing every panel on your cage.','screen-repair'),
 'screen-mesh':('Pool screen mesh comparison','patio','Compare standard 18 × 14, fine 20 × 20 and reinforced screen for a pool cage or lanai.','rescreening'),
 'enclosure-planning':('Orlando pool enclosure costs and permits','cage','Find the right local office and prepare a deck plan before requesting a new enclosure.','pool-enclosures'),
@@ -55,17 +55,13 @@ def fields(items):
     return ''.join(f'<label>{label}<input type="number" min="{low}" max="{high}" step="{step}" value="{v}" required name="{key}"></label>' for key,label,low,high,step,v in items)
 def tool(key):
     if key=='pool-screen-cost':
-        inputs=fields([('length','Length (ft)',1,300,0.1,30),('width','Width (ft)',1,300,0.1,20),('height','Wall height (ft)',1,50,0.1,8),('open','Unscreened wall length (ft)',0,1200,0.1,30),('low','Low rate ($/sq ft)',0.01,100,0.01,0.75),('high','High rate ($/sq ft)',0.01,100,0.01,1.50)])
-        heading='How much screen do you need?'
-        note='Use the enclosure dimensions, including the deck. Enter the total length of walls against the house. Use zero for a freestanding cage.'
-        explain='This model adds the flat roof footprint to the screened perimeter times wall height. A 30 × 20 ft enclosure with 8 ft walls and one unscreened 30 ft side has about 1,160 sq ft of screen. Pitched roofs, cutouts, waste, access and hardware can change a quote.'
-        source='Starting rates are general <a href="https://homeguide.com/costs/pool-screen-enclosure-repair-cost">HomeGuide benchmarks</a>. They are independent estimates, not Orlando City Screening prices. Replace them with local rates when available.'
-    else:
-        inputs=fields([('walls','Side panels',0,250,1,2),('side','Price per side panel ($)',0,10000,0.01,60),('roofs','Roof panels',0,250,1,1),('roof','Price per roof panel ($)',0,10000,0.01,90),('minimum','Minimum visit charge ($)',0,50000,0.01,150),('whole','Full rescreen quote ($)',1,1000000,0.01,1800)])
-        heading='Compare two quotes'
-        note='Replace the example prices with your own estimates. Enter zero for an unused panel type or if there is no minimum.'
-        explain='The repair total is the larger of the minimum visit charge and the combined panel costs. The full rescreen price should cover the same mesh type. Ask about any extras that appear on only one quote.'
-        source='The sample inputs are hypothetical. If multiple undamaged panels are brittle, ask what another visit would cost. A bent frame needs its own assessment.'
+        from rescreen import worksheet
+        return worksheet()
+    inputs=fields([('walls','Side panels',0,250,1,2),('side','Price per side panel ($)',0,10000,0.01,60),('roofs','Roof panels',0,250,1,1),('roof','Price per roof panel ($)',0,10000,0.01,90),('minimum','Minimum visit charge ($)',0,50000,0.01,150),('whole','Full rescreen quote ($)',1,1000000,0.01,1800)])
+    heading='Compare two quotes'
+    note='Replace the example prices with your own estimates. Enter zero for an unused panel type or if there is no minimum.'
+    explain='The repair total is the larger of the minimum visit charge and the combined panel costs. The full rescreen price should cover the same mesh type. Ask about any extras that appear on only one quote.'
+    source='The sample inputs are hypothetical. If multiple undamaged panels are brittle, ask what another visit would cost. A bent frame needs its own assessment.'
     return f"""<section class="wrap pad pair guide"><div><div class="kicker">Planning calculator</div><h2>{heading}</h2><p>{note}</p><p>{explain}</p><p>{source}</p></div>
     <form class="advice calc" id="calc" data-calc="{key}"><div class="row">{inputs}</div><output aria-live="polite"></output><button class="btn primary">Add details to my request</button>
     <noscript>Enable JavaScript for the calculator or call for a quote.</noscript></form></section>"""

@@ -17,7 +17,7 @@ metadata = {
  '':('Pool Screens & Patio Enclosures | Orlando City Screening','Compare Orlando pool screen repair prices with visit minimums included. See completed rescreening and porch projects or call (407) 766-0202 for a free estimate.'),
  'screen-repair':('Pool Screen Repair Orlando, FL | Roof & Side Panels','See what one torn roof or side panel costs in Orlando, how much a second panel adds on the same visit, and request a free pool screen repair estimate.'),
  'rescreening':('Pool Cage Rescreening Orlando, FL | Full Enclosures','How much does it cost to rescreen a pool cage in Orlando? See worked estimates by enclosure size, compare mesh options and request a free estimate.'),
- 'pool-screen-cost':('Orlando Pool Cage Rescreening Cost Calculator','Calculate screen area from your deck, walls and roof. See a worked Orlando cost comparison and check the rate on your own estimate.'),
+ 'pool-screen-cost':('Pool Cage Rescreening Cost in Orlando | Free Calculator','Calculate one or two stories, try different cage sizes and check your bid per square foot. Compare screen-only costs with a local example.'),
  'repair-or-rescreen':('Pool Cage Rescreening vs. Repair Costs in Orlando','Compare one visit for damaged panels with a full rescreen on a 30 × 15 ft cage. Check panel rates, minimum charges and your own quotes.'),
  'screen-door-repair':('Pool Cage Screen Door Repair: Closers, Latches & Sweeps | Orlando','Pool cage or lanai screen door won’t close, drags, has torn mesh or a bottom gap? Use a safe symptom and photo checklist before asking about repair.'),
  'screen-mesh':('18×14 vs. 20×20 Pool Screen Mesh | Orlando Guide','Compare standard, no-see-um and reinforced mesh for your pool, lanai or patio. Check airflow, visibility and pet wear before ordering a rescreen.'),
@@ -58,10 +58,10 @@ def rescreen_sizes():
     for length,width in [(24,12),(30,15),(30,20),(40,20)]:
         area=length*width+8*(length+2*width)
         low,high=(f'${(area*rate+50)//100:,}' for rate in (125,185))
-        rows+=f'<tr><th scope="row">{length} × {width} ft</th><td>{area:,}</td><td>{low}–{high}</td></tr>'
+        rows+=f'<tr><th scope="row">{length} × {width} ft</th><td>{area:,}</td><td><a href="@/pool-screen-cost/#size-{length}-{width}-8-{length}-0-1">{low}–{high}</a></td></tr>'
     return block('Orlando cost examples','How much does it cost to rescreen a pool cage?',
-        f'<p>A 30 × 15 ft cage attached to the house along one long side has about 930 sq ft of screen. That includes 450 sq ft of flat roof and 60 feet of walls at 8 feet high. A pitched roof adds surface area.</p><p>These single-story examples use <a href="{RATE_A}">FullScreenFix’s published $1.25–$1.85 per sq ft</a> checked December 20, 2026. The rate varies by mesh. Orlando City Screening quotes separately. Ask about removal, door hardware and frame work.</p>',
-        f'<table class="prices"><caption>Three 8 ft walls and a flat roof</caption><thead><tr><th scope="col">Cage</th><th scope="col">Screen sq ft</th><th scope="col">Example cost</th></tr></thead><tbody>{rows}</tbody></table><p><a href="@/pool-screen-cost/">Calculate your screen area</a> or <a href="#estimate">request a full rescreen estimate</a>.</p>','by-size')
+        f'<p>A 30 × 15 ft cage attached to the house along one long side has about 930 sq ft of screen. That includes 450 sq ft of flat roof and 60 feet of walls at 8 feet high. A pitched roof adds surface area.</p><p>These single-story examples use <a href="{RATE_A}">FullScreenFix’s published $1.25–$1.85 per sq ft</a> checked December 25, 2026. The rate varies by mesh. Orlando City Screening quotes separately. Ask about removal, door hardware and frame work.</p>',
+        f'<table class="prices"><caption>Three 8 ft walls and a flat roof · Select a cost to edit the size</caption><thead><tr><th scope="col">Cage</th><th scope="col">Screen sq ft</th><th scope="col">Example cost</th></tr></thead><tbody>{rows}</tbody></table><p><a href="@/pool-screen-cost/">Calculate your screen area</a> or <a href="#estimate">request a full rescreen estimate</a>.</p>','by-size')
 
 def extra(k):
     if not k:
@@ -71,9 +71,8 @@ def extra(k):
     if k=='screen-repair':
         return repair_summary()+counter()+combined_visit()
     if k=='pool-screen-cost':
-        return block('Orlando price check','Why two quotes for the same cage can differ',
-        f'<p>Take the 1,160 sq ft example above. At the national starting inputs, the result is $870–$1,740. One Orlando provider lists $1.25–$1.85 per sq ft for a single story. On the same surface that gives $1,450–$2,146.</p><p>These calculations use published benchmarks checked December 20, 2026. The <a href="{RATE_A}">local rate example</a> spans different mesh grades. Neither range is an Orlando City Screening offer.</p>',
-        '<h3>Compare the area before the rate</h3><p>A $1,740 bid for 1,160 sq ft equals $1.50 per sq ft. Divide by the 600 sq ft deck instead and it looks like $2.90. Ask each bidder for the measured screen surface, then separate any door hardware or fasteners before comparing rates.</p><p>Only a few tears? Check <a href="@/screen-repair/#panel-cost">wall and roof panel prices</a>.</p>')
+        from rescreen import rate_examples
+        return rate_examples()
     if k=='rescreening':
         return rescreen_sizes()+block('Compare the scope','What changes on a two-story cage?',
         '<p>A second row of wall panels changes both surface area and access. On a cage with 70 feet of exposed walls, raising the wall height from 8 to 16 feet adds 560 square feet before the roof changes at all. Note any high section over water separately.</p><p><a href="@/pool-screen-cost/">Calculate the surface area and compare rates</a>.</p>',
@@ -115,7 +114,7 @@ guide_faq = {
  ('Which photos should I take before calling?', 'From the ground, get one wide view of the enclosure and one close view of any accessible damaged area. Keep them handy for follow-up. No photos are required for the form.')],
 'pool-screen-cost':[
  ('Can I estimate mesh from the length of the pool?', 'Use the outside dimensions of the enclosure. The pool water leaves out the deck, seating and walkways under the roof. If one side meets the house, subtract just that unscreened length from the perimeter.'),
- ('How should I handle a pitched roof?', 'Use the flat footprint for a first comparison. Ask the estimator for the actual roof surface from the plans or a site measurement. You can then compare both bids on the same area without guessing a slope allowance.')],
+ ('How should I handle a pitched roof?', 'Ask for the measured screen area of the roof and any triangular end panels above the walls. Enter their combined area in the roof field. Leave it blank for a flat approximation. Use ground-level measurements or plans.')],
 'repair-or-rescreen':[
  ('Does a visit minimum get added to the panel total?', 'A minimum sets a floor. If the work totals $120 and the minimum is $150, the bill starts at $150. A separate trip charge is different. Ask which applies before you use the calculator.'),
  ('What if my two estimates use different mesh?', 'Request a matching product and scope on both quotes. A full upgrade to fine mesh can make a single standard panel look cheaper than a like-for-like comparison would.')],
@@ -135,7 +134,7 @@ def repair_choice():
     return block('Orlando · Repair or replace','What does it cost to rescreen a pool cage?',
         f'<p>For a 30 × 15 ft cage with a flat screen roof and three 8 ft walls, a full rescreen works out to <strong>$1,163–$1,721</strong>. That’s 930 sq ft of mesh at <a href="{RATE_A}">FullScreenFix’s one-story rate</a> of $1.25–$1.85 per sq ft, checked December 25, 2026.</p>'
         '<p>Still have tight mesh around a single tear? Price the damaged panels first. If the other panels are brittle, compare the cost of a second visit with a <a href="@/rescreening/#by-size">full rescreen by size</a>.</p>'
-        '<p><a href="@/pool-screen-cost/">Calculate your cage area</a> or <a href="#calc">enter your own quotes</a>.</p>',
+        '<p><a href="@/pool-screen-cost/#size-30-15-8-30-0-1">Edit this 30 × 15 ft example</a> or <a href="#calc">enter your own quotes</a>.</p>',
         f'<table class="prices"><caption>One repair visit · {day(latest)}</caption><thead><tr><th scope="col">Damaged mesh</th><th scope="col">Example total</th></tr></thead><tbody>{rows}</tbody></table>'
         f'<p>Select a total to see how each provider prices the same repair. These ranges include applicable minimums from <a href="@/pool-screen-price-tracker/#sources">{len(latest["rates"])} published schedules</a>. Some are starting prices. They exclude frame repairs.</p>'
         '<p>Orlando City Screening prices your project separately. <a href="#estimate">Request a free estimate</a>.</p>', 'repair-costs')

@@ -162,3 +162,24 @@ test('Door guide serves its actual generated page and preserves landing attribut
  assert.deepEqual([row.landing,row.page,row.test],[route,route,1]);
  await Promise.all(tasks);
 });
+
+test('In-app engagement and export counts are distinct per session and exclude QA without inventing leads',async()=>{
+ const attrs={channel:'Central Florida Local',landing:'/pool-screen-cost/',page:'/pool-screen-cost/',placement:'tool'};
+ for(const session of [crypto.randomUUID(),crypto.randomUUID()]){
+  for(const event of ['visit','calculator','estimate_click','estimate_start','size_copy','print_open']){
+   for(const campaign of ['','','deployment-qa']){
+    const response=await post('events',{...attrs,session:campaign?crypto.randomUUID():session,event,campaign});
+    assert.equal(response.status,200);
+   }
+  }
+ }
+ const cookie='__Host-ocs='+crypto.randomUUID().replaceAll('-','');
+ await post('login',{email:env.OWNER});
+ const code=calls.at(-1).text.match(/[a-f0-9]{12}/)[0];
+ const owner=(await post('verify',{code})).headers.get('set-cookie').split(';')[0];
+ const report=await (await post('inbox',{days:28},owner)).json();
+ const summary=report.stats.find(s=>s.channel===attrs.channel&&s.landing===attrs.landing);
+ for(const k of ['visits','tools','starts','estimate_clicks','size_copies','print_opens'])assert.equal(summary[k],2,k);
+ for(const k of ['forms','verified','handoffs','won','taps'])assert.equal(summary[k],0,k);
+ assert.ok(!('session' in summary));
+});

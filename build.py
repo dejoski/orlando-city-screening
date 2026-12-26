@@ -201,10 +201,15 @@ def render(key=''):
         body=repair_choice()+body
     if not key: body+=areas()
     body+=links(key)
+    script_version=7 if key=='pool-screen-cost' else 6
     addon='<script defer src="@/assets/prices.js?v=1"></script>' if key==SLUG else ''
+    if key=='pool-screen-cost':
+        addon='<link rel="stylesheet" href="@/assets/rescreen.css?v=1"><script defer src="@/assets/rescreen.js?v=1"></script>'
     if key==COMPARE:
         addon='<link rel="stylesheet" href="@/assets/bids.css"><script defer src="@/assets/bids.js?v=2"></script>'
     head_html,hero_html=header(),hero(key)
+    if key=='pool-screen-cost':
+        hero_html=hero_html.replace('href="#estimate">Get a free estimate','href="#calc">Calculate my cost')
     if key=='screen-door-repair':
         head_html=head_html.replace('href="#estimate"','href="@/screen-repair/#estimate"')
         hero_html=hero_html.replace('href="#estimate"','href="@/screen-repair/#estimate"')
@@ -213,7 +218,7 @@ def render(key=''):
 <title>{title}</title><meta name="description" content="{desc}">{canonical}
 <link rel="icon" type="image/svg+xml" href="@/assets/mark.svg">
 <link rel="preload" href="@/assets/700.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="@/assets/site.css?v=6"><script defer src="@/assets/site.js?v=6"></script>{addon}
+<link rel="stylesheet" href="@/assets/site.css?v=6"><script defer src="@/assets/site.js?v={script_version}"></script>{addon}
 <meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:type" content="website">
 <meta property="og:url" content="{BASE_URL}{path}"><meta property="og:image" content="{BASE_URL}/assets/{guides[key][1] if key in guides else services[key][1] if key else 'pool'}.webp">
 <script type="application/ld+json">{json.dumps(business)}</script></head>

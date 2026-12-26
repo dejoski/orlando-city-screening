@@ -123,16 +123,20 @@ async function admin(env,r,path,d,ip){
   const [leads,stats,taps,summary,phone]=await env.DB.batch([
    stmt(env,'SELECT id,created,name,phone,service,city,message,channel,landing,page,campaign,stage,revenue_cents,notes,notification,h.recorded FROM leads LEFT JOIN handoffs h ON h.lead_id=leads.id WHERE test=0 ORDER BY created DESC,id LIMIT 51 OFFSET ?',offset),
    stmt(env,`WITH activity AS (
-     SELECT e.channel,e.landing,e.event,c.stage,c.revenue_cents,NULL AS recorded
+     SELECT e.channel,e.landing,e.event,COALESCE(NULLIF(e.session,''),e.id) sid,c.stage,c.revenue_cents,NULL AS recorded
        FROM events e LEFT JOIN calls c ON e.id=c.event_id AND e.event='phone_click'
        WHERE e.test=0 AND e.created>=?
      UNION ALL
-     SELECT l.channel,l.landing,'saved',l.stage,l.revenue_cents,h.recorded
+     SELECT l.channel,l.landing,'saved',l.session,l.stage,l.revenue_cents,h.recorded
        FROM leads l LEFT JOIN handoffs h ON l.id=h.lead_id
        WHERE l.test=0 AND l.stage NOT IN ('Spam','Duplicate') AND l.created>=?
    )
-   SELECT channel,landing,sum(event='visit') visits,sum(event='phone_click') taps,
-     sum(event='estimate_start') starts,sum(event='saved') forms,
+   SELECT channel,landing,count(DISTINCT CASE WHEN event='visit' THEN sid END) visits,sum(event='phone_click') taps,
+     count(DISTINCT CASE WHEN event='calculator' THEN sid END) tools,
+     count(DISTINCT CASE WHEN event='estimate_click' THEN sid END) estimate_clicks,
+     count(DISTINCT CASE WHEN event='size_copy' THEN sid END) size_copies,
+     count(DISTINCT CASE WHEN event='print_open' THEN sid END) print_opens,
+     count(DISTINCT CASE WHEN event='estimate_start' THEN sid END) starts,sum(event='saved') forms,
      count(recorded) handoffs,
      count(CASE WHEN event='phone_click' AND stage IN ('Confirmed','Quoted','Lost','Won') THEN 1 END) verified,
      count(CASE WHEN stage IN ('Quoted','Won') THEN 1 END) quoted_or_won,
@@ -175,7 +179,7 @@ async function api(r,env,path,ctx){
  if(!['/api/leads','/api/events'].includes(path))return admin(env,r,path,d,ip);
  const attr=[channels.includes(d.channel)?d.channel:'Unknown',routes.includes(d.landing)?d.landing:'/',routes.includes(d.page)?d.page:'/',/^[\w-]{1,64}$/.test(d.campaign||'')?d.campaign:'',/^[a-f0-9-]{36}$/.test(d.session||'')?d.session:''];
  if(path==='/api/leads')return submit(env,d,ip,attr,ctx);
- if(!['visit','phone_click','estimate_click','estimate_start','calculator'].includes(d.event)||!['hero','header','estimate','footer','planner','form','page','tool'].includes(d.placement))return fail();
+ if(!['visit','phone_click','estimate_click','estimate_start','calculator','size_copy','print_open'].includes(d.event)||!['hero','header','estimate','footer','planner','form','page','tool'].includes(d.placement))return fail();
  if(!await limit(env,'event'+ip,180,60))return fail(429);
  await stmt(env,'INSERT INTO events VALUES (?,?,?,?,?,?,?,?,?,?)',token(),now(),d.event,d.placement,...attr,Number(attr[3]==='deployment-qa')).run();
  if(Math.random()<0.02)ctx.waitUntil(env.DB.batch([stmt(env,'DELETE FROM quota WHERE expires<?',now()),stmt(env,'DELETE FROM auth WHERE expires<?',now()),stmt(env,'DELETE FROM events WHERE created<? AND NOT EXISTS(SELECT 1 FROM calls WHERE calls.event_id=events.id)',now()-86400*400)]));

@@ -195,18 +195,9 @@ const calc=$('#calc');
 if(calc?.dataset.calc){
  const result=calc.querySelector('output');
  const usd=x=>x.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2});
- const isArea=calc.dataset.calc==='pool-screen-cost';
  function calculate(){
   const v=Object.fromEntries([...new FormData(calc)].map(([k,x])=>[k,Number(x)]));
   if(!calc.checkValidity()){result.textContent='Check each value to see your comparison.';return}
-  if(isArea){
-   const perimeter=2*(v.length+v.width);
-   if(v.open>perimeter){result.textContent='Unscreened length exceeds the perimeter.';return}
-   if(v.high<v.low){result.textContent='The high rate must be at least the low rate.';return}
-   const area=(perimeter-v.open)*v.height+v.width*v.length;
-   result.textContent='About '+Math.round(area).toLocaleString('en-US')+' sq ft of screen\n'+usd(area*v.low)+' – '+usd(area*v.high);
-   return 'Rescreen planning: '+v.length+' × '+v.width+' ft, '+v.height+' ft high, '+v.open+' ft unscreened. Please confirm dimensions and pricing.';
-  }
   if(!v.walls&&!v.roofs){result.textContent='Enter at least one damaged panel.';return}
   const repair=Math.max(v.minimum,v.side*v.walls+v.roof*v.roofs);
   const delta=Math.round((v.whole-repair)*100)/100;

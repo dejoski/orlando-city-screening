@@ -1,0 +1,43 @@
+#worksheet h2,#size-guide h2{font-size:clamp(2rem,3.5vw,3.8rem);letter-spacing:-.05em}
+#worksheet [hidden]{display:none!important}
+.intro-note{margin:12px 0 26px;color:#ccdee4}
+.sheet{display:grid;grid-template-columns:1.03fr 1fr;gap:0;border-radius:18px;background:#142730;border:1px solid #34525d;overflow:hidden}
+.sheet>div{min-width:0;padding:clamp(22px,3.5vw,55px);display:flex;flex-direction:column;gap:18px}
+.quicksize,.worksheet-actions{display:flex;gap:8px;flex-wrap:wrap}
+.sheet button{min-height:44px}
+.quicksize button{border-radius:24px;color:#bffbfa;font-weight:700;background:#1f3e49;border:1px solid #426574;padding:8px 13px;font-size:.92rem}
+.quicksize button:hover{background:#28576a}
+.dimensions label{font-size:.96rem}
+.dimensions input,.dimensions select{min-width:0;background-color:#f2f9fb}
+#worksheet .row{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.sheet p{margin:0;color:#c0d5df;font-size:.96rem;line-height:1.5}
+#worksheet details{padding:0;border:0}
+#worksheet summary{color:#93edef;font-size:1rem;padding:10px 0;cursor:pointer}
+#worksheet details label{display:block;margin:12px 0}
+#worksheet .totals{background:#091e2b;justify-content:center}
+#range{color:var(--water);font-size:clamp(2rem,3.85vw,3.8rem);font-weight:700;line-height:1.03;letter-spacing:-.05em;overflow-wrap:anywhere}
+#area-copy{font-size:1.08rem;color:white}
+.surface-bar{height:9px;background:#80a5da;border-radius:6px;overflow:hidden}
+#roof-share{display:block;background:#52dcd9;width:51.72%;height:100%}
+.split{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums;gap:14px;font-size:.93rem;color:#c2d6e2}
+.split div+div{text-align:right}
+.split strong{display:block;font-size:1.22rem;color:#72efeb}
+.split div+div strong{color:#a9caff}
+#quote-result{border-left:3px solid var(--water);padding-left:14px;color:white}
+.worksheet-actions{justify-content:space-between}
+.worksheet-actions button{font-size:.96rem;color:#88edec;text-decoration:underline;text-underline-offset:4px;font-weight:700}
+.sheet button:disabled{opacity:.62;cursor:default}
+#share-note{overflow-wrap:anywhere;font-size:.88rem}
+#print-size{display:none}
+#size-guide td a{display:inline;margin:0;white-space:nowrap}#size-guide small{display:block;font-weight:400;font-size:.91rem;margin-top:6px;color:#cadae2}
+#size-guide .pair{margin-top:36px}
+@media(max-width:910px){.sheet{grid-template-columns:1fr}.quicksize{gap:6px}.quicksize button{font-size:.85rem;padding:6px 10px}}
+@media(max-width:500px){#worksheet .row{gap:10px}.sheet>div{padding:19px 14px;gap:14px}#size-guide .prices{font-size:clamp(.75rem,3.45vw,1rem)}#size-guide small{font-size:.78rem}.sheet select{font-size:1rem;padding-left:8px}.dimensions label{display:flex;flex-direction:column;justify-content:space-between;font-size:.9rem}#range{font-size:clamp(1.85rem,7.7vw,2.55rem)}.split strong{font-size:1rem}.quicksize button{font-size:.8rem;padding-inline:8px}.worksheet-actions button{font-size:.9rem}}
+@media print{
+ body,body *{background:white!important;color:#142635!important;box-shadow:none!important}
+ header,footer,.skip,main>:not(#worksheet),#worksheet .intro-note,.sheet .dimensions,.worksheet-actions,#share-note,#worksheet button,#quote-result,.surface-bar{display:none!important}
+ #print-size{display:block;font-weight:bold}#worksheet{width:95%;padding:20px 0}
+ #worksheet::before{content:"Orlando City Screening   /   (407) 766-0202";display:block;font-weight:bold;margin-bottom:24px}
+ #worksheet::after{content:"orlandocityscreening.top/pool-screen-cost/     •     Planning worksheet only";display:block;margin-top:20px}
+ #worksheet h2{font-size:22pt}#range{font-size:26pt}.sheet{display:block;margin-top:20px}.sheet .totals{padding:24px}
+}

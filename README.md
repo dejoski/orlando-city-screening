@@ -77,3 +77,10 @@ Run the handoffs table definition in schema.sql before deploying. When upgrading
 In /inbox/, check for the same customer and job across calls and forms. Mark repeats Duplicate, keep the outcome on one record and remove spam from the count. Copy request copies customer details for private delivery only. Manually send the request to the authorized contractor before pressing Mark as sent. This records the time you confirmed the handoff. It does not prove delivery or trigger a message. Match taps with the contractor’s phone log before marking calls Confirmed. A manually dialed call without a tap may be missed.
 
 Export the results CSV for the rolling 28 days. Compare Google organic visits, forms marked sent, verified calls, quotes, jobs and revenue by first landing page. Outcomes are credited to the original inquiry period, so refresh earlier reports as jobs close. The CSV contains aggregate counts and revenue only. Check Search Console clicks separately. A click can be missing from browser attribution and a tagged visit can be mislabeled. The initial traffic benchmark is 34 clicks over 28 days on the separate sod site. Evaluate business value by unique qualified inquiries and jobs, not by traffic alone.
+
+
+## Orlando rescreen worksheet
+
+The worksheet in rescreen.py uses a dated local rate schedule, separate from the observed panel prices in prices.json. Verify the rate tiers at the source before updating them. Examples assume a rectangular footprint and three screened walls. Custom rates and privately entered bids are excluded from share links and callback text. Worksheet dimensions are copied to the request only when the visitor chooses that action.
+
+The private report and CSV count each recorded session once per activity per source and first landing. A copy, print dialog or estimate click is an interaction. A saved form needs a valid D1 record and a verified call needs a manual match. Older events missing a session identifier are counted individually. Test events are excluded. Run node --test test-*.cjs test-worker.mjs and python3 -B verify.py after building.

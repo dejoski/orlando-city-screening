@@ -51,6 +51,11 @@ for page in pages:
         if re.match(r'compare-[0-9]',loc.fragment):
             assert dest.parent.name=='pool-screen-price-tracker'
             comparisons.append(loc.fragment)
+        elif re.match(r'size-[0-9]',loc.fragment):
+            assert dest.parent.name=='pool-screen-cost'
+            assert re.fullmatch(r'size-[0-9]+-[0-9]+-(8|16)-[0-9]+-0-[12]',loc.fragment)
+            sample=loc.fragment[5:].replace('-',',')
+            assert f'data-example="{sample}"' in dest.read_text()
         elif loc.fragment: links.append((dest.resolve(),loc.fragment))
     title=re.search('<title>(.*?)</title>',text)[1]
     assert title not in titles
@@ -140,7 +145,7 @@ for rate in history[-1]['rates']:
     two=price(rate,[1,0,1])
     trips=price(rate,[1,0,0])+price(rate,[0,0,1])
     assert f'<td>{dollars(two)}</td><td>{dollars(trips)}</td>' in combined_visit()
-assert '930</td><td>$1,163–$1,721' in (DOCS/'rescreening/index.html').read_text()
+assert '930</td><td><a href="../pool-screen-cost/#size-30-15-8-30-0-1">$1,163–$1,721</a>' in (DOCS/'rescreening/index.html').read_text()
 
 # One distinct door diagnostic guide, not a city/service template or a second backend.
 from guides import DOOR_GUIDE_SOURCES
@@ -158,3 +163,9 @@ if ORIGIN:
     assert door_schema['@type']=='WebPage' and door_schema['citation']==[url for _,url in DOOR_GUIDE_SOURCES]
     assert BASE_URL+'/screen-door-repair/' in {entry[0].text for entry in sitemap}
 print('PASS · door guide CTA, safety, cited WebPage, contextual links and no city clones')
+
+worksheet=(DOCS/'pool-screen-cost/index.html').read_text()
+assert worksheet.count('data-example=')==11 and 'id="calc"' in worksheet
+assert 'name="bid"' not in worksheet and 'id="local-bid"' in worksheet
+assert 'rescreen.js?v=' in worksheet and 'rescreen.css?v=' in worksheet
+print('PASS · area calculator, eight sample totals and links from the rescreening table')
