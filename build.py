@@ -141,7 +141,7 @@ def estimate(key):
     <label>City<input name="city" autocomplete="address-level2" required maxlength="90"></label>
     <label>Project details <span>(optional)</span><textarea name="message" rows="3" maxlength="900" placeholder="For example, two torn roof panels above the pool"></textarea></label>
     <input type="text" hidden tabindex="-1" name="website" autocomplete="off">
-    <p class="fine">{'The site manager receives your details to follow up about an Orlando City Screening estimate. We count visits, form activity and phone taps to understand how people find us. By requesting a callback, you agree to be contacted about your project.' if LEADS else 'Preview only. Review your request here without sending any details.'}</p>
+    <p class="fine">{'The site manager receives your details to follow up about an Orlando City Screening estimate. We count visits by approximate service area, form activity and phone taps to understand how people find us. By requesting a callback, you agree to be contacted about your project.' if LEADS else 'Preview only. Review your request here without sending any details.'}</p>
     <button class="btn primary" type="submit" disabled>{'Request a callback' if LEADS else 'Review my request'}</button><p id="status" role="status" tabindex="-1"></p><noscript>Please call for an estimate.</noscript>
     </form></div></section>'''
 def footer(city=False):

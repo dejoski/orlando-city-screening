@@ -38,6 +38,19 @@ const now=()=>Math.floor(Date.now()/1000);
 const hash=async str=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str))),x=>x.toString(16).padStart(2,'0')).join('');
 const stmt=(env,sql,...args)=>env.DB.prepare(sql).bind(...args);
 const str=(s,n)=>typeof s==='string'&&s.length<=n?s.trim():'';
+// Reduce the edge hint to a service-area match. Never store the network city,
+// coordinates, postal code or address. A matched network isn't a job location.
+const listedPlaces=new Set(routes.filter(p=>p.startsWith('/locations/')).map(p=>p.split('/')[2]));
+function visitArea(cf){
+ const country=cf?.country,region=cf?.regionCode;
+ if(!country||['XX','T1'].includes(country))return 'page';
+ if(country!=='US')return 'area_other';
+ if(!region)return 'page';
+ if(region!=='FL')return 'area_other';
+ const place=(cf.city||'').toLowerCase().trim().replaceAll('.','').replace(/\s+/g,'-').replace(/^doctor-/,'dr-');
+ if(!place||['unknown','n/a','-'].includes(place))return 'page';
+ return listedPlaces.has(place)?'area_match':'area_other';
+}
 const email=(env,subject,text)=>env.MAIL.send({to:env.OWNER,from:'desk@alerts.orlandocityscreening.top',subject,text});
 async function limit(env,key,max,seconds){
  const time=now(),slot=Math.floor(time/seconds);
@@ -123,36 +136,47 @@ async function admin(env,r,path,d,ip){
   const [leads,stats,taps,summary,phone]=await env.DB.batch([
    stmt(env,'SELECT id,created,name,phone,service,city,message,channel,landing,page,campaign,stage,revenue_cents,notes,notification,h.recorded FROM leads LEFT JOIN handoffs h ON h.lead_id=leads.id WHERE test=0 ORDER BY created DESC,id LIMIT 51 OFFSET ?',offset),
    stmt(env,`WITH activity AS (
-     SELECT e.channel,e.landing,e.event,COALESCE(NULLIF(e.session,''),e.id) sid,c.stage,c.revenue_cents,NULL AS recorded
+     SELECT e.channel,e.landing,e.event,COALESCE(NULLIF(e.session,''),e.id) sid,c.stage,c.revenue_cents,NULL AS recorded,
+       e.created,e.id,e.placement
        FROM events e LEFT JOIN calls c ON e.id=c.event_id AND e.event='phone_click'
        WHERE e.test=0 AND e.created>=?
      UNION ALL
-     SELECT l.channel,l.landing,'saved',l.session,l.stage,l.revenue_cents,h.recorded
+     SELECT l.channel,l.landing,'saved',COALESCE(NULLIF(l.session,''),l.id),l.stage,l.revenue_cents,h.recorded,
+       l.created,l.id,NULL
        FROM leads l LEFT JOIN handoffs h ON l.id=h.lead_id
        WHERE l.test=0 AND l.stage NOT IN ('Spam','Duplicate') AND l.created>=?
+   ), sessions AS (
+     SELECT *,first_value(CASE WHEN event='visit' THEN placement END)
+       OVER(PARTITION BY channel,landing,sid ORDER BY (event='visit') DESC,created,id) area
+     FROM activity
    )
    SELECT channel,landing,count(DISTINCT CASE WHEN event='visit' THEN sid END) visits,sum(event='phone_click') taps,
+     count(DISTINCT CASE WHEN area='area_match' THEN sid END) area_visits,
+     count(DISTINCT CASE WHEN area='area_other' THEN sid END) other_visits,
+     count(DISTINCT CASE WHEN area='area_match' AND event IN ('phone_click','estimate_click','estimate_start','saved') THEN sid END) area_intent,
      count(DISTINCT CASE WHEN event='calculator' THEN sid END) tools,
      count(DISTINCT CASE WHEN event='estimate_click' THEN sid END) estimate_clicks,
      count(DISTINCT CASE WHEN event='size_copy' THEN sid END) size_copies,
      count(DISTINCT CASE WHEN event='print_open' THEN sid END) print_opens,
      count(DISTINCT CASE WHEN event='estimate_start' THEN sid END) starts,sum(event='saved') forms,
      count(recorded) handoffs,
-     count(CASE WHEN event='phone_click' AND stage IN ('Confirmed','Quoted','Lost','Won') THEN 1 END) verified,
+     count(CASE WHEN event='phone_click' AND stage IN ('Confirmed','Qualified','Quoted','Booked','Lost','Won') THEN 1 END) verified,
+     count(CASE WHEN stage IN ('Qualified','Quoted','Booked','Won') THEN 1 END) qualified_pipeline,
+     count(CASE WHEN stage='Booked' THEN 1 END) booked,
      count(CASE WHEN stage IN ('Quoted','Won') THEN 1 END) quoted_or_won,
      count(CASE WHEN stage='Won' THEN 1 END) won,
      sum(CASE WHEN stage='Won' THEN revenue_cents ELSE 0 END) cents
-   FROM activity GROUP BY channel,landing ORDER BY won DESC,handoffs DESC,verified DESC,forms DESC,visits DESC`,start,start),
+   FROM sessions GROUP BY channel,landing ORDER BY won DESC,handoffs DESC,verified DESC,forms DESC,visits DESC`,start,start),
    stmt(env,`SELECT e.id,e.created,e.page,e.placement,e.channel,e.campaign,c.stage,c.notes,c.revenue_cents
      FROM events e LEFT JOIN calls c ON c.event_id=e.id WHERE e.event='phone_click' AND e.test=0 AND e.created>=? ORDER BY e.created DESC LIMIT 100`,start),
    stmt(env,"SELECT count(*) won,coalesce(sum(revenue_cents),0) cents FROM leads WHERE test=0 AND stage='Won' AND created>=?",start),
    stmt(env,`SELECT count(*) confirmed,coalesce(sum(stage='Won'),0) won,coalesce(sum(CASE WHEN stage='Won' THEN revenue_cents ELSE 0 END),0) cents
-     FROM calls JOIN events ON events.id=calls.event_id WHERE events.test=0 AND events.created>=? AND stage IN ('Confirmed','Quoted','Lost','Won')`,start)
+     FROM calls JOIN events ON events.id=calls.event_id WHERE events.test=0 AND events.created>=? AND stage IN ('Confirmed','Qualified','Quoted','Booked','Lost','Won')`,start)
   ]);
   return json({start,end:t,leads:leads.results,stats:stats.results,taps:taps.results,summary:summary.results[0],phone:phone.results[0]});
  }
  if(path==='/api/call'){
-  if(!['Unverified','Confirmed','Quoted','Won','Lost','Duplicate','Spam'].includes(d.stage)||!Number.isSafeInteger(d.cents)||d.cents<0||d.cents>1e10||typeof d.notes!=='string'||d.notes.length>900)return fail();
+  if(!['Unverified','Confirmed','Qualified','Quoted','Booked','Won','Lost','Duplicate','Spam'].includes(d.stage)||!Number.isSafeInteger(d.cents)||d.cents<0||d.cents>1e10||typeof d.notes!=='string'||d.notes.length>900)return fail();
   const change=await stmt(env,`INSERT INTO calls(event_id,stage,revenue_cents,notes,updated)
    SELECT id,?,?,?,? FROM events WHERE id=? AND test=0 AND event='phone_click'
    ON CONFLICT(event_id) DO UPDATE SET stage=excluded.stage,revenue_cents=excluded.revenue_cents,notes=excluded.notes,updated=excluded.updated`,
@@ -160,7 +184,7 @@ async function admin(env,r,path,d,ip){
   return change.meta.changes?json({ok:true}):fail(404);
  }
  if(path==='/api/update'){
-  if(!['New','Contacted','Quoted','Won','Lost','Duplicate','Spam'].includes(d.stage)||!Number.isSafeInteger(d.cents)||d.cents<0||d.cents>1e10||typeof d.notes!=='string'||d.notes.length>900)return fail();
+  if(!['New','Contacted','Qualified','Quoted','Booked','Won','Lost','Duplicate','Spam'].includes(d.stage)||!Number.isSafeInteger(d.cents)||d.cents<0||d.cents>1e10||typeof d.notes!=='string'||d.notes.length>900)return fail();
   const result=await stmt(env,'UPDATE leads SET stage=?,revenue_cents=?,notes=? WHERE id=? AND test=0',d.stage,d.cents,d.notes,str(d.id,16)).run();
   return result.meta.changes?json({ok:true}):fail(404);
  }
@@ -181,7 +205,8 @@ async function api(r,env,path,ctx){
  if(path==='/api/leads')return submit(env,d,ip,attr,ctx);
  if(!['visit','phone_click','estimate_click','estimate_start','calculator','size_copy','print_open'].includes(d.event)||!['hero','header','estimate','footer','planner','form','page','tool'].includes(d.placement))return fail();
  if(!await limit(env,'event'+ip,180,60))return fail(429);
- await stmt(env,'INSERT INTO events VALUES (?,?,?,?,?,?,?,?,?,?)',token(),now(),d.event,d.placement,...attr,Number(attr[3]==='deployment-qa')).run();
+ const placement=d.event==='visit'?visitArea(r.cf):d.placement;
+ await stmt(env,'INSERT INTO events VALUES (?,?,?,?,?,?,?,?,?,?)',token(),now(),d.event,placement,...attr,Number(attr[3]==='deployment-qa')).run();
  if(Math.random()<0.02)ctx.waitUntil(env.DB.batch([stmt(env,'DELETE FROM quota WHERE expires<?',now()),stmt(env,'DELETE FROM auth WHERE expires<?',now()),stmt(env,'DELETE FROM events WHERE created<? AND NOT EXISTS(SELECT 1 FROM calls WHERE calls.event_id=events.id)',now()-86400*400)]));
  return json({ok:true});
 }

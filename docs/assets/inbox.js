@@ -24,7 +24,7 @@ function card(l,phone=false){
   q('p').textContent=l.channel+' '+l.campaign+' · '+l.page+' · '+l.placement;
   q('small').textContent='Tap '+l.id.slice(0,10);
   f.elements.stage.replaceChildren();
-  for(const v of ['Unverified','Confirmed','Quoted','Won','Lost','Duplicate','Spam'])add(f.elements.stage,'option',v);
+  for(const v of ['Unverified','Confirmed','Qualified','Quoted','Booked','Won','Lost','Duplicate','Spam'])add(f.elements.stage,'option',v);
  }else{
  const copy=q('.copy'),record=q('.record'),note=q('.handoff small');
  function draw(){
@@ -64,17 +64,20 @@ async function refresh(metricsOnly=false){
  const d=await post('inbox',{offset,days:Number(el('days').value)});
  el('auth').hidden=true;el('report').hidden=el('logout').hidden=false;notice('');
  const metrics=el('metrics');metrics.replaceChildren();
- for(const [name,value] of Object.entries({Visits:'visits','Used a calculator':'tools','Estimate clicks':'estimate_clicks','Phone taps':'taps','Form starts':'starts','Valid forms':'forms','Forms sent':'handoffs','Verified calls':d.phone.confirmed,Won:d.summary.won+d.phone.won,Revenue:(d.summary.cents+d.phone.cents)/100})){
+ for(const [name,value] of Object.entries({Visits:'visits','Area matches':'area_visits','Local interest':'area_intent','Used a calculator':'tools','Estimate clicks':'estimate_clicks','Phone taps':'taps','Form starts':'starts','Valid forms':'forms','Forms sent':'handoffs','Verified calls':d.phone.confirmed,'Qualified or further':'qualified_pipeline',Booked:'booked',Won:d.summary.won+d.phone.won,Revenue:(d.summary.cents+d.phone.cents)/100})){
   const count=typeof value==='string'?d.stats.reduce((n,r)=>n+(r[value]??0),0):value;
   add(add(metrics,'div',name),'strong',(name==='Revenue'?'$':'')+count.toLocaleString('en-US',name==='Revenue'?{minimumFractionDigits:2}:undefined));
  }
- const labels=['Source','Landing page','Visits','Calculator sessions','Estimate clicks','Size links copied','Print opens','Taps','Starts','Valid forms','Forms sent','Verified calls','Quoted or won','Won','Revenue USD'];
- const rows=d.stats.map(r=>[r.channel,r.landing,r.visits,r.tools??0,r.estimate_clicks??0,r.size_copies??0,r.print_opens??0,r.taps,r.starts,r.forms,r.handoffs,r.verified,r.quoted_or_won,r.won,(r.cents/100).toFixed(2)]);
+ const labels=['Source','Landing page','Visits','Area matches','Other areas','Area unknown','Local interest','Calculator sessions','Estimate clicks','Size links copied','Print opens','Taps','Starts','Valid forms','Forms sent','Verified calls','Qualified or further','Currently booked','Quoted or won','Won','Revenue USD'];
+ const rows=d.stats.map(r=>[r.channel,r.landing,r.visits,r.area_visits??0,r.other_visits??0,r.visits-(r.area_visits??0)-(r.other_visits??0),r.area_intent??0,r.tools??0,r.estimate_clicks??0,r.size_copies??0,r.print_opens??0,r.taps,r.starts,r.forms,r.handoffs,r.verified,r.qualified_pipeline??0,r.booked??0,r.quoted_or_won,r.won,(r.cents/100).toFixed(2)]);
  table('sources',labels,rows);
  const google=d.stats.filter(r=>r.channel==='Google organic');
  const sum=k=>google.reduce((n,r)=>n+(r[k]??0),0);
  const tally=(k,unit)=>sum(k)+' '+unit+(sum(k)===1?'':'s');
- el('organic').textContent=['Google organic',tally('visits','visit'),tally('tools','calculator session'),tally('forms','valid form'),tally('handoffs','form')+' sent',tally('verified','verified call'),sum('won')+' won','$'+(sum('cents')/100).toFixed(2)].join(' · ');
+ el('organic').textContent=['Google organic',tally('visits','visit'),sum('area_visits')+' area matches',tally('tools','calculator session'),tally('forms','valid form'),tally('handoffs','form')+' sent',tally('verified','verified call'),sum('qualified_pipeline')+' qualified or further',sum('booked')+' currently booked',sum('won')+' won','$'+(sum('cents')/100).toFixed(2)].join(' · ');
+ const total=k=>d.stats.reduce((n,r)=>n+(r[k]??0),0);
+ const matched=total('area_visits'),other=total('other_visits');
+ el('local-summary').textContent='Approximate area · '+matched+' matches · '+other+' outside listed places · '+(total('visits')-matched-other)+' unknown. Of the matching sessions, '+total('area_intent')+' showed interest by phone or form.';
  const exportBtn=el('export');
  exportBtn.disabled=!rows.length;
  exportBtn.onclick=()=>{

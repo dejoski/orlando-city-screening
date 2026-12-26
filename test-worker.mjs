@@ -173,13 +173,80 @@ test('In-app engagement and export counts are distinct per session and exclude Q
    }
   }
  }
- const cookie='__Host-ocs='+crypto.randomUUID().replaceAll('-','');
- await post('login',{email:env.OWNER});
- const code=calls.at(-1).text.match(/[a-f0-9]{12}/)[0];
- const owner=(await post('verify',{code})).headers.get('set-cookie').split(';')[0];
+ const owner=await managerSession();
  const report=await (await post('inbox',{days:28},owner)).json();
  const summary=report.stats.find(s=>s.channel===attrs.channel&&s.landing===attrs.landing);
  for(const k of ['visits','tools','starts','estimate_clicks','size_copies','print_opens'])assert.equal(summary[k],2,k);
  for(const k of ['forms','verified','handoffs','won','taps'])assert.equal(summary[k],0,k);
  assert.ok(!('session' in summary));
+});
+
+// Reuse one in-memory manager session across report tests, just as the inbox does.
+let ownerCookie;
+async function managerSession(){
+ if(ownerCookie)return ownerCookie;
+ await post('login',{email:env.OWNER});
+ const code=calls.at(-1).text.match(/[a-f0-9]{12}/)[0];
+ const response=await post('verify',{code});
+ assert.equal(response.status,200);
+ ownerCookie=response.headers.get('set-cookie').split(';')[0];
+ return ownerCookie;
+}
+test('Only coarse service area hints from the edge count, once per session, with unknowns and QA separate',async()=>{
+ const attrs={channel:'This Is Florida',landing:'/screen-repair/',page:'/screen-repair/'};
+ const place=(city,regionCode='FL')=>({country:'US',city,regionCode,postalCode:'99999',longitude:'1.23'});
+ const visit=async(session,cf,campaign='')=>{
+  const body={...attrs,session,event:'visit',placement:'page',campaign,city:'Orlando',area_match:true};
+  const req=new Request(host+'/api/events',{method:'POST',headers:{origin:host,'content-type':'application/json'},body:JSON.stringify(body)});
+  Object.defineProperty(req,'cf',{value:cf});
+  assert.equal((await worker.fetch(req,env,ctx)).status,200);
+ };
+ const guides=Object.keys(JSON.parse(readFileSync('docs/assets/public-pages.json'))).filter(p=>p.startsWith('/locations/'));
+ for(const p of guides){
+  const session=crypto.randomUUID();
+  const city=p.split('/')[2].replaceAll('-',' ').toUpperCase().replace('DR ','DR. ');
+  await visit(session,place(city));await visit(session,place(city));
+  const row=db.prepare("select * from events where session=?").get(session);
+  assert.equal(row.placement,'area_match',city);
+  assert.ok(!Object.values(row).includes("99999")&&!Object.values(row).includes("1.23")&&!Object.values(row).includes(city));
+  if(p.includes('/orlando/')){
+   for(const event of ['estimate_click','estimate_click','estimate_start','phone_click']){
+    await post('events',{...attrs,session,event,placement:'hero'});
+   }
+  }
+ }
+ for(const cf of [place('Miami'),place('Orlando','OK'),{country:'GB'}])await visit(crypto.randomUUID(),cf);
+ for(const cf of [undefined,{},place(null),{country:'US',city:'Orlando'},{country:'XX'}])await visit(crypto.randomUUID(),cf);
+ await visit(crypto.randomUUID(),place('Orlando'),'deployment-qa');
+ assert.equal((await post('events',{...attrs,event:'visit',placement:'area_match'})).status,400);
+ const owner=await managerSession();
+ const report=await (await post('inbox',{days:28},owner)).json();
+ const s=report.stats.find(s=>s.channel===attrs.channel);
+ assert.deepEqual([s.visits,s.area_visits,s.area_intent,s.other_visits,s.booked,s.qualified_pipeline,s.verified],[18,10,1,3,0,0,0]);
+ assert.equal(s.visits-s.area_visits-s.other_visits,5);
+ assert.ok(!JSON.stringify(s).includes('Orlando'));
+});
+test('Qualification and confirmed booking are explicit states, not triggered by a visit, saved inquiry or tap',async()=>{
+ const attrs={...data,channel:'PITHE',message:'Scheduling test'};
+ const {id}=await (await post('leads',attrs)).json();
+ await Promise.all(tasks);
+ await post('events',{...attrs,event:'phone_click',placement:'header'});
+ const owner=await managerSession();
+ const read=async()=> (await (await post('inbox',{},owner)).json());
+ const tap=(await read()).taps.find(t=>t.channel===attrs.channel);
+ const stages=async(a,b)=>{
+  for(const [method,key,stage] of [['update',id,a],['call',tap.id,b]]){
+   assert.equal((await post(method,{id:key,stage,cents:0,notes:''},owner)).status,200);
+  }
+  const report=await read(),s=report.stats.find(s=>s.channel===attrs.channel);
+  assert.equal(report.phone.confirmed,report.stats.reduce((sum,row)=>sum+row.verified,0));
+  return [s.qualified_pipeline,s.booked,s.verified,s.won,s.forms];
+ };
+ assert.deepEqual(await stages('New','Unverified'),[0,0,0,0,1]);
+ assert.deepEqual(await stages('Qualified','Confirmed'),[1,0,1,0,1]);
+ assert.deepEqual(await stages('Quoted','Qualified'),[2,0,1,0,1]);
+ assert.deepEqual(await stages('Booked','Duplicate'),[1,1,0,0,1]);
+ assert.deepEqual(await stages('Spam','Booked'),[1,1,1,0,0]);
+ assert.deepEqual(await stages('Duplicate','Won'),[1,0,1,1,0]);
+ assert.deepEqual(await stages('Lost','Lost'),[0,0,1,0,1]);
 });
