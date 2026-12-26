@@ -50,7 +50,13 @@ guides={
 'enclosure-planning':('Orlando pool enclosure costs and permits','cage','Find the right local office and prepare a deck plan before requesting a new enclosure.','pool-enclosures'),
 'screen-door-repair':('Pool cage screen door won’t close or has a gap? Orlando homeowner guide','panel','Identify the symptom, prepare a few safe photos and ask the right questions about your hinged pool cage or lanai screen door.','screen-repair')}
 def links(current):
-    return '<div class="wrap more resources">'+''.join(f'<a href="@/{k}/">{label}</a>' for k,label in zip(guides,('Compare repair companies','Panel price tracker','Projects & reviews','Rescreen cost calculator','Repair vs. rescreen','Compare mesh','Local planning guide')) if k!=current)+'</div>'
+    labels={'orlando-pool-screen-companies':'Compare repair companies',
+            'pool-screen-price-tracker':'Panel price tracker','projects':'Projects & reviews',
+            'pool-screen-cost':'Rescreen cost calculator','repair-or-rescreen':'Repair vs. rescreen',
+            'screen-mesh':'Compare mesh','enclosure-planning':'Local planning guide',
+            'screen-door-repair':'Screen door repairs'}
+    assert labels.keys()==guides.keys()
+    return '<div class="wrap more resources">'+''.join(f'<a href="@/{k}/">{label}</a>' for k,label in labels.items() if k!=current)+'</div>'
 def fields(items):
     return ''.join(f'<label>{label}<input type="number" min="{low}" max="{high}" step="{step}" value="{v}" required name="{key}"></label>' for key,label,low,high,step,v in items)
 def tool(key):

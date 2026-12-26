@@ -59,15 +59,28 @@ if ($('#explain') && $('#use')) {
     field('service').dispatchEvent(new Event('change',{bubbles:true}));
   };
 }
-const area=document.body.dataset.route.match(/^\/locations\/([a-z-]+)\/$/)?.[1] || new URLSearchParams(location.search).get('area');
+const localCity=document.body.dataset.route.match(/^\/locations\/([a-z-]+)\/$/)?.[1];
+const area=localCity || new URLSearchParams(location.search).get('area');
 if(area && /^(orlando|kissimmee|winter-park|windermere|lake-nona|dr-phillips|oviedo|sanford|winter-garden|clermont)$/.test(area))
   {
     field('city').value=area.split('-').map(s=>s[0].toUpperCase()+s.slice(1)).join(' ');
+    // Keep the service someone was reading about. Do not copy a referrer URL
+    // or accept an arbitrary string as a service.
+    if(localCity && document.referrer){
+      const previous=new URL(document.referrer);
+      const prefix=form.dataset.prefix||'';
+      if(previous.origin===location.origin && previous.pathname.startsWith(prefix+'/')){
+        const key=previous.pathname.slice(prefix.length).match(/^\/([a-z-]+)\/$/)?.[1];
+        if(key&&[...field('service').options].some(o=>o.value===key)){
+          field('service').value=key;
+        }
+      }
+    }
     // Carry an existing city hint to linked pages without copying visitor input.
     all('a[href]').forEach(link=>{
       const raw=link.getAttribute('href');
       if(!raw.startsWith('./')&&!raw.startsWith('../'))return;
-      if(raw.includes('locations/'))return;
+      if(raw.includes('locations/')||raw.includes('assets/'))return;
       const url=new URL(raw,location.href);
       url.searchParams.set('area',area);
       link.href=url.href;
@@ -187,9 +200,27 @@ form.onsubmit=async e=>{
 };
 submit.disabled=false;
 form.addEventListener('input',()=>metric('estimate_start','form'),{once:true});
-all('a[href="#estimate"], a[href$="/#estimate"]').forEach(a=>a.addEventListener('click',()=>{
-  metric('estimate_click',a.closest('header')?'header':a.closest('.hero')?'hero':'planner');
+all('a[href$="#estimate"]').forEach(a=>a.addEventListener('click',()=>{
+  metric('estimate_click',a.id==='use-panels'?'tool':a.closest('header')?'header':a.closest('.hero')?'hero':'planner');
 }));
+const usePanels=$('#use-panels');
+if(localCity&&usePanels?.dataset?.scope){
+  usePanels.addEventListener('click',e=>{
+    e.preventDefault();
+    const box=field('message');
+    const note='Please price these screen repairs: '+usePanels.dataset.scope+'. Please confirm the visit minimum.';
+    const value=box.value.split('\n').includes(note)?box.value:[note,box.value].filter(Boolean).join('\n');
+    location.hash='estimate';
+    if(value.length>box.maxLength){
+      status('Your notes are unchanged. Shorten them before adding the example.');
+      return;
+    }
+    field('service').value='screen-repair';
+    box.value=value;
+    statusBox.textContent='';
+    field('name').focus({preventScroll:true});
+  });
+}
 
 const calc=$('#calc');
 if(calc?.dataset.calc){

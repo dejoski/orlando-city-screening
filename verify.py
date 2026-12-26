@@ -169,3 +169,30 @@ assert worksheet.count('data-example=')==11 and 'id="calc"' in worksheet
 assert 'name="bid"' not in worksheet and 'id="local-bid"' in worksheet
 assert 'rescreen.js?v=' in worksheet and 'rescreen.css?v=' in worksheet
 print('PASS · area calculator, eight sample totals and links from the rescreening table')
+
+# A local guide needs a real topic connection as well as a homepage entry.
+# Use the final HTML, so changes in templates or relative paths cannot hide dead links.
+from cities import EXAMPLES, CITY
+assert set(CITIES)==set(CITY)
+incoming={name:set() for name in CITIES}
+for source,items in EXAMPLES.items():
+    assert source in services or source in guides
+    html=(DOCS/source/'index.html').read_text()
+    for city,caption in items:
+        target=f'../locations/{slug(city)}/'
+        assert f'href="{target}"' in html and caption in html
+        incoming[city].add(source)
+for name,edges in incoming.items():
+    assert len(edges)>=2, (name,edges)
+    assert edges.intersection(services),(name,'no service link')
+    page=(DOCS/'locations'/slug(name)/'index.html').read_text()
+    selected=re.search('data-scope="([^"]+)"',page)[1]
+    parts=zip(CITY[name][6],('lower','side','roof'))
+    assert selected==', '.join(f'{count} {part} panel{"s" if count!=1 else ""}' for count,part in parts if count)
+    assert 'id="use-panels" href="#estimate"' in page
+for key in ['',*guides,*services]:
+    html=(DOCS/key/'index.html').read_text()
+    resources=re.search('<div class="wrap more resources">(.*?)</div>',html)[1]
+    for other in guides:
+        assert ('/'+other+'/' in resources)==(other!=key)
+print(f'PASS · {sum(map(len,incoming.values()))} local example links, all guides reachable, estimate notes match examples')

@@ -9,7 +9,7 @@ Use Python 3.10+ and Node 24. No npm dependencies are required.
 ```sh
 python3 -B build.py
 python3 -B verify.py
-node --test test-form.cjs test-prices.cjs test-worker.mjs
+node --test test-*.cjs test-worker.mjs
 ```
 
 The HTML build defaults to the HTTPS production origin. For a local preview set OCS_PREVIEW=1 for both Python commands and serve docs locally. Rebuild for production before committing. Phone links use the real business number even in preview. Never publish a preview build or its noindex headers to the custom domain.
@@ -48,7 +48,7 @@ Google verified domain ownership and processed 11 URLs. All 11 were absent at in
 
 The public tracker is /pool-screen-price-tracker/. Append one dated object to prices.json per completed source review. Match the schema of the previous record. Verify the three public sheets and applicable minimums individually, including any panel-count cutoffs. Record only explicitly published figures. If a page is inaccessible or its rules are unclear, hold the update and report why. Do not silently carry an old rate into a new observation. The rendered date selector, CSV, panel examples, homepage FAQ and price history use this file. Share links contain the date and lower, side and roof counts only. The first snapshot has no trend.
 
-Run python3 -B build.py, python3 -B verify.py and node --test test-form.cjs test-prices.cjs test-worker.mjs before releasing. Keep docs/assets/orlando-panel-prices.csv in the deployed asset manifest. Deploy the worker with its existing restricted email binding, D1 database, owner and salt. Confirm /projects/, /pool-screen-price-tracker/, CSV, sitemap and public service pages. Never use the old numbered page total as an acceptance threshold.
+Run python3 -B build.py, python3 -B verify.py and node --test test-*.cjs test-worker.mjs before releasing. Keep docs/assets/orlando-panel-prices.csv in the deployed asset manifest. Deploy the worker with its existing restricted email binding, D1 database, owner and salt. Confirm /projects/, /pool-screen-price-tracker/, CSV, sitemap and public service pages. Never use the old numbered page total as an acceptance threshold.
 
 The two albums are on BuildZoom under Orlando City Screening LLC. Link to the original gallery until reproduction rights are established. The Google Maps place ID matches the number and company name. Directory review counts differ, so avoid hardcoding review totals. Home Services Partners and Winter Garden Top Rated point to a .com. Confirm ownership and preferred canonical site with the client before requesting listing changes.
 
@@ -90,3 +90,15 @@ The private report and CSV count each recorded session once per activity per sou
 The first visit carries one coarse placement derived by the Worker from Cloudflare's approximate network location. It compares Florida place names with the ten location guides. The event stores only area_match, area_other or page for unknown. No raw network city, coordinates or IP address is stored in visit events. Existing visits stay unknown. The location a customer supplies for an estimate is separate. A mobile gateway, VPN or visitor researching a second home can give a misleading area. Do not filter or refuse inquiries using this estimate.
 
 The report counts a matched session with a phone tap, estimate click, form start or saved request once as local interest. It remains separate from qualified and booked work. Confirm a reachable customer and a suitable local project before marking Qualified. Use Booked after a date for paid work is agreed. Confirm phone activity against the call log and mark overlapping records Duplicate. The qualified total counts the current Qualified, Quoted, Booked and Won stages. Booked is a current count, so it falls when a job moves to Won or Lost. Check the underlying records before reporting lifetime bookings.
+
+## Checking the local estimate flow
+
+Each city guide has a direct link from the home page and links from relevant services and guides in cities.py. Each example describes a possible repair. The panel counts enter project notes only when a visitor chooses that action. It selects panel repair even when the original service was different. An ordinary estimate retains the referring service when the same-site referrer is available. Changing the service does not change the first landing page.
+
+The local journey checks use Playwright with Chromium and an isolated .invalid origin. The test intercepts all requests, serves the built pages from docs and simulates the API responses. No live forms or email are used. Run after a production build with Playwright available. Set CHROMIUM to an executable path if Playwright has no bundled browser.
+
+```sh
+OCS_BROWSER_TEST=1 node --test test-journeys.cjs
+```
+
+The test verifies every contextual link at phone and desktop widths, city selection, estimate notes, source attribution, one visit per session and an intact request at the character limit. The standard Node suite skips this browser-only check unless enabled.

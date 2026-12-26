@@ -1,6 +1,44 @@
 """One resident guide per area. Building links are public resources, never permit determinations."""
 ORLANDO = ('Orlando address check', 'https://www.orlando.gov/Check-Your-Address')
 ORANGE = ('Orange County Fast Track', 'https://fasttrack.ocfl.net/OnlineServices/')
+# Help readers find a relevant example without changing the scope of their job.
+# Every destination stays a single canonical guide, regardless of the entry point.
+EXAMPLES = {
+ 'screen-repair': [
+   ('Orlando', 'Pricing one wall panel and one roof panel together'),
+   ('Kissimmee', 'Scheduling a repair between guest stays'),
+   ('Dr Phillips', 'Reaching a screen behind landscaping')],
+ 'pool-enclosures': [
+   ('Windermere', 'Comparing a picture window with two standard bays'),
+   ('Lake Nona', 'Joining a new enclosure to a covered lanai')],
+ 'patio-porch-screening': [
+   ('Winter Garden', 'Separating patio repairs from an extension'),
+   ('Winter Park', 'Matching porch screens in the same sightline')],
+ 'rescreening': [
+   ('Clermont', 'Checking the height from outside a raised deck'),
+   ('Windermere', 'Measuring a wide opening before comparing prices')],
+ 'lanai-screening': [
+   ('Lake Nona', 'Telling the screen roof from the solid patio cover'),
+   ('Oviedo', 'Checking for gaps around a pet door')],
+ 'storm-damage-screen-repair': [
+   ('Sanford', 'Documenting two missing roof panels'),
+   ('Orlando', 'Identifying a roof tear above the pool')],
+ 'screen-mesh': [
+   ('Winter Park', 'Comparing new mesh with older panels'),
+   ('Oviedo', 'Reinforcing a lower panel beside a door')],
+ 'screen-door-repair': [
+   ('Kissimmee', 'Checking the latch and the panels next to it')],
+ 'enclosure-planning': [
+   ('Winter Garden', 'Keeping bids on the same drawing'),
+   ('Lake Nona', 'Marking the roof line and checking city limits'),
+   ('Windermere', 'Checking town boundaries before changing the frame')],
+ 'pool-screen-cost': [
+   ('Clermont', 'When a sloping yard changes access costs'),
+   ('Dr Phillips', 'What to show in an access photo')],
+ 'pool-screen-price-tracker': [
+   ('Sanford', 'Two roof panels after a storm'),
+   ('Orlando', 'A roof and side panel in one visit')],
+}
 # Each example is a planning exercise, not an invoice or a claim of work done locally.
 CITY = {
 'Orlando': (

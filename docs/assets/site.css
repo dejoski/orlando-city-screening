@@ -321,3 +321,14 @@ footer>small:last-child{text-align:right}
 #repair-costs .prices{margin-top:0}
 #repair-costs>div,.guide>div{min-width:0}
 #calc{scroll-margin-top:110px}
+
+/* Small, topic-specific links to the examples in each local guide. */
+.local-cases{border-top:1px solid var(--line);padding:26px 0 36px;display:flex;align-items:baseline;gap:24px 54px}
+.local-cases .kicker{white-space:nowrap;margin:0}
+.local-cases ul{padding:0;list-style:none}
+.local-cases a{display:inline-block;padding:9px 0;line-height:1.5;color:var(--water);font-weight:700;text-underline-offset:4px}
+.local-cases a span{color:#d0dfe6;font-weight:400}
+.local-cases a:hover,.local-cases a:focus-visible{text-decoration:underline}
+.guide a.use-panels{display:inline-block;padding:13px 19px;background:#006975;color:#fff;border-radius:9px;text-decoration:none;line-height:1.4}
+.guide a.use-panels:hover,.guide a.use-panels:focus-visible{background:#00535e;text-decoration:underline}
+@media(max-width:780px){.local-cases{display:block}.local-cases .kicker{margin-bottom:12px}.local-cases ul{margin:0}.local-cases a{padding-block:11px}}

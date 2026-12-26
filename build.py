@@ -8,7 +8,7 @@ from compare import SLUG as COMPARE, comparison, THREAD
 from tracker import SLUG, MAPS, BZ, GALLERY, tracker, projects, csv_text, range_for, latest, history
 from local import SUNBIZ, PROFILE, extra, metadata, guide_faq
 from guides import topics, guides, links, article, DOOR_GUIDE_SOURCES
-from cities import CITY
+from cities import CITY, EXAMPLES
 
 DOCS = Path(__file__).parent/'docs'
 # Production targets the Cloudflare custom domain unless the deployment
@@ -152,6 +152,15 @@ def write(path,body):
     file.parent.mkdir(parents=True,exist_ok=True)
     root='../'*len(file.parent.relative_to(DOCS).parts) or './'
     file.write_text(body.replace('@/',root),encoding='utf8')
+def related_examples(key):
+    if key not in EXAMPLES: return ''
+    links=[]
+    for city,caption in EXAMPLES[key]:
+        assert city in CITY and city in CITIES
+        label=city.replace('Dr Phillips','Dr. Phillips')
+        links.append(f'<li><a href="@/locations/{slug(city)}/">{esc(label)} <span>· {esc(caption)}</span></a></li>')
+    return f'<aside class="wrap local-cases" aria-label="Local examples"><div class="kicker">Local examples</div><ul>{"".join(links)}</ul></aside>'
+
 def render(key=''):
     path=f'/{key}/' if key else '/'
     subject=guides[key][0] if key in guides else services[key][0] if key else 'Pool screen repair & enclosures'
@@ -200,8 +209,9 @@ def render(key=''):
         from local import repair_choice
         body=repair_choice()+body
     if not key: body+=areas()
+    body+=related_examples(key)
     body+=links(key)
-    script_version=7 if key=='pool-screen-cost' else 6
+    script_version=8
     addon='<script defer src="@/assets/prices.js?v=1"></script>' if key==SLUG else ''
     if key=='pool-screen-cost':
         addon='<link rel="stylesheet" href="@/assets/rescreen.css?v=1"><script defer src="@/assets/rescreen.js?v=1"></script>'
@@ -218,7 +228,7 @@ def render(key=''):
 <title>{title}</title><meta name="description" content="{desc}">{canonical}
 <link rel="icon" type="image/svg+xml" href="@/assets/mark.svg">
 <link rel="preload" href="@/assets/700.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="@/assets/site.css?v=6"><script defer src="@/assets/site.js?v={script_version}"></script>{addon}
+<link rel="stylesheet" href="@/assets/site.css?v=8"><script defer src="@/assets/site.js?v={script_version}"></script>{addon}
 <meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:type" content="website">
 <meta property="og:url" content="{BASE_URL}{path}"><meta property="og:image" content="{BASE_URL}/assets/{guides[key][1] if key in guides else services[key][1] if key else 'pool'}.webp">
 <script type="application/ld+json">{json.dumps(business)}</script></head>
@@ -247,23 +257,25 @@ def render_city(city):
     resources=' · '.join(f'<a href="{esc(href)}">{esc(name)}</a>' for name,href in sources)
     detail=services[related][0] if related in services else guides[related][0]
     mix=' + '.join(f'{n} {part}' for n,part in zip(counts,['lower','side','roof']) if n)
+    scope=', '.join(f'{n} {part} panel{"s" if n>1 else ""}' for n,part in zip(counts,['lower','side','roof']) if n)
     sample='-'.join(map(str,counts))
     body=f"""<section class="wrap pad pair guide"><div><div class="kicker">{display} · Project notes</div>
     <h2>{esc(scenario)}</h2><p>{esc(case)}</p><p><a href="@/{related}/">{esc(detail)}</a></p></div>
     <div class="advice"><small>One visit · {mix}</small><h3>{range_for(counts)}</h3>
     <p>Example based on {len(latest['rates'])} Central Florida providers’ published panel rates on {day(latest)}, including applicable minimums. Some are starting prices. Orlando City Screening quotes separately.</p>
-    <p><a href="@/pool-screen-price-tracker/#compare-{latest['date']}-{sample}">See the three calculations or change the counts</a></p></div></section>
+    <p><a href="@/pool-screen-price-tracker/#compare-{latest['date']}-{sample}">See the three calculations or change the counts</a></p>
+    <a class="use-panels" id="use-panels" href="#estimate" data-scope="{esc(scope)}">Use these panel counts in my estimate</a></div></section>
     <section class="wrap pad pair guide insight"><div><div class="kicker">Local records</div><h2>{esc(topic)}</h2>
     <p>{esc(planning)}</p><p>{resources}</p></div><div><h3>Request a site-specific estimate</h3>
     <p>Tell us the city and what needs work. Call to confirm availability for your address or <a href="#estimate">request a callback</a>. Check any proposed structural changes with the office that covers your property.</p>
     <div class="more">{links}</div></div></section>"""
-    form=estimate('').replace('name="city"',f'name="city" value="{esc(city)}"')
+    form=estimate('screen-repair').replace('name="city"',f'name="city" value="{esc(city)}"')
     write(path, f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111111"><meta name="color-scheme" content="dark"><meta name="darkreader-lock">
 <title>{esc(title)}</title><meta name="description" content="{esc(intro)}">{canonical}
 <link rel="icon" type="image/svg+xml" href="@/assets/mark.svg">
 <link rel="preload" href="@/assets/700.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="@/assets/site.css?v=6"><script defer src="@/assets/site.js?v=6"></script>
+<link rel="stylesheet" href="@/assets/site.css?v=8"><script defer src="@/assets/site.js?v=8"></script>
 <meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(intro)}"><meta property="og:type" content="website">
 <meta property="og:url" content="{BASE_URL}{path}"><meta property="og:image" content="{BASE_URL}/assets/{img}.webp">
 <script type="application/ld+json">{json.dumps(business)}</script></head>

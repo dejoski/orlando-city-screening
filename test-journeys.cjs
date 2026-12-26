@@ -1,0 +1,101 @@
+// Offline site regression. Chromium sees only local fixtures and simulated receipts.
+// Set OCS_BROWSER_TEST=1 with Playwright and Chromium available to exercise it.
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const {readFileSync,existsSync}=require('node:fs');
+const {resolve,extname,sep}=require('node:path');
+const root=resolve(__dirname,'docs');
+const host='https://screening.invalid';
+const url=path=>host+path;
+const pages=Object.keys(JSON.parse(readFileSync(root+'/assets/public-pages.json','utf8')));
+const active=process.env.OCS_BROWSER_TEST==='1';
+const type={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'application/javascript','.svg':'image/svg+xml','.woff':'font/woff','.webp':'image/webp'};
+async function fixture(browser,width){
+ const context=await browser.newContext({viewport:{width,height:850},reducedMotion:'reduce',serviceWorkers:'block'});
+ const posts=[],events=[],errors=[],page=await context.newPage();
+ page.setDefaultTimeout(4000);
+ page.on('pageerror',e=>errors.push(e.message));
+ await context.route('**/*',async route=>{
+  const req=route.request(),u=new URL(req.url());
+  if(u.origin!==host){errors.push('Unexpected external resource: '+u.hostname);return route.abort()}
+  if(req.method()==='POST'){
+   if(u.pathname==='/api/leads')posts.push(req.postDataJSON());
+   else if(u.pathname==='/api/events')events.push(req.postDataJSON());
+   else errors.push('Unexpected POST');
+   return route.fulfill({status:200,json:{ok:true,id:'fixture-only'}});
+  }
+  const path=resolve(root,'.'+u.pathname+(u.pathname.endsWith('/')?'index.html':''));
+  if(!path.startsWith(root+sep)||!existsSync(path)){errors.push('Missing asset '+u.pathname);return route.abort()}
+  const ext=extname(path);
+  const body=ext==='.html'?readFileSync(path,'utf8').replaceAll('https://orlandocityscreening.top',host):readFileSync(path);
+  return route.fulfill({body,contentType:type[ext]});
+ });
+ return {context,page,posts,events,errors};
+}
+async function fits(page,where){
+ const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
+ assert.ok(overflow<=1,where+' exceeds the viewport by '+overflow+'px');
+}
+for(const width of [375,1366])test('Local examples to estimates at '+width+'px without sending any mail',{skip:!active,timeout:160000},async()=>{
+ const {chromium}=require('playwright');
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM||undefined,headless:true});
+ const links=[];
+ for(const path of pages){
+  const html=readFileSync(root+path+'index.html','utf8');
+  const panel=html.match(/<aside class="wrap local-cases".*?<\/aside>/)?.[0]||'';
+  for(const m of panel.matchAll(/href="\.\.(\/locations\/[a-z-]+\/)"/g))links.push([path,m[1]]);
+ }
+ assert.equal(new Set(links.map(l=>l[1])).size,10);
+ const f=await fixture(browser,width);
+ const {page,context,posts,errors,events}=f;
+ try{
+  for(const [from,to] of links){
+   await page.goto(url(from+'?utm_medium=organic&utm_source=google&utm_campaign=deployment-qa'));
+   await fits(page,from);
+   const selector='aside.local-cases a[href="..'+to+'"]';
+   await page.locator(selector).click();
+   await page.waitForURL(url(to));
+   await fits(page,to);
+   const city=to.split('/')[2].split('-').map(s=>s[0].toUpperCase()+s.slice(1)).join(' ');
+   const input=k=>page.locator('#lead-form [name="'+k+'"]');
+   assert.equal(await input('city').inputValue(),city);
+   const service=from.split('/')[1];
+   const recognized=await page.locator('#lead-form option[value="'+service+'"]').count();
+   assert.equal(await input('service').inputValue(),recognized?service:'screen-repair');
+   assert.equal(await input('message').inputValue(),'');
+   await input('message').fill('Keep my note.');
+   const link=page.locator('#use-panels');
+   const counts=await link.getAttribute('data-scope');
+   const count=posts.length;
+   await link.click();await link.click();
+   assert.equal(posts.length,count);
+   const message=await input('message').inputValue();
+   assert.ok(message.includes(counts)&&message.endsWith('Keep my note.'));
+   assert.equal(message.split(counts).length,2);
+   assert.equal(await input('service').inputValue(),'screen-repair');
+   await input('name').fill('Site QA');await input('phone').fill('4075550132');
+   await page.locator('#lead-form button[type="submit"]').click();
+   await page.getByText(/Reference fixture-only/).waitFor();
+   assert.equal(posts.length,count+1);
+   const r=posts.at(-1);
+   assert.deepEqual([r.landing,r.page,r.channel,r.city,r.campaign,r.service,r.message],
+    [from,to,'Google organic',city,'deployment-qa','Pool screen repair',message]);
+   assert.equal(events.filter(e=>e.session===r.session&&e.event==='visit').length,1);
+   assert.ok(events.some(e=>e.session===r.session&&e.event==='estimate_click'&&e.placement==='tool'));
+   assert.ok(!events.some(e=>'message' in e||'phone' in e||'name' in e||'city' in e));
+  }
+  await page.goto(url('/locations/kissimmee/?utm_campaign=deployment-qa'));
+  const notes=page.locator('#lead-form textarea');
+  await notes.fill('x'.repeat(900));await page.locator('#use-panels').click();
+  assert.equal(await notes.inputValue(),'x'.repeat(900));
+  assert.match(await page.locator('#status').textContent(),/unchanged/);
+  await page.locator('main a[href*="screen-door-repair/"]').first().click();
+  await page.waitForURL(url('/screen-door-repair/?area=kissimmee'));
+  await page.locator('.hero a[href$="#estimate"]').click();
+  await page.waitForURL(url('/screen-repair/?area=kissimmee#estimate'));
+  assert.equal(await page.locator('#lead-form [name="city"]').inputValue(),'Kissimmee');
+  assert.ok(events.some(e=>e.page==='/screen-door-repair/'&&e.event==='estimate_click'));
+  assert.deepEqual(errors,[]);
+  console.log(links.length+' paths verified at '+width+'px');
+ }finally{await context.close();await browser.close()}
+});
