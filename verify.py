@@ -229,3 +229,15 @@ for sample in history:
             assert row['source']==r['url'] and row['starting_rates']==str(r['from'])
 assert compare.count('data-pair=')==6 and 'id="two-visits"' in compare
 print('PASS · all',len(observed),'two-panel price observations and sources')
+
+repair=(DOCS/'repair-or-rescreen/index.html').read_text()
+assert repair.count('id="repair-plan"')==1 and 'id="repair-rates"' in repair
+assert 'id="wall-layouts"' in repair and 'orlando-rescreen-layouts.csv' in repair
+assert 'id="use-comparison"' in repair and 'id="add-size"' in repair
+assert 'href="#calc">Compare my costs' in repair and 'data-calc=' not in repair
+assert repair.index('site.js?v=') < repair.index('assets/repair.js?v=')
+if ORIGIN:
+    data=json.loads(re.search('<script type="application/ld[+]json">(.*?)</script>',repair)[1])[0]['mainEntity']
+    assert data['@type']=='Dataset' and data['distribution']['contentUrl']==BASE_URL+'/assets/orlando-rescreen-layouts.csv'
+    assert data['citation'] in repair
+print('PASS · repair comparison inputs, request controls, source and CSV markup')

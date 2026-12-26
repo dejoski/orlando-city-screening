@@ -116,3 +116,9 @@ The manager inbox shows the Eastern calendar month alongside the rolling reports
 CityDesk Orlando is an attribution option for a recognized referral. Verify publication, destination and link attributes separately before counting a referring domain.
 
 When updating the 20 × 30 ft comparison in local.py, recheck both source pages, date, dimensions and included work together. The new installation range uses deck area. The separate one-story benchmark uses total screen area from rescreen.py.
+
+## One-story wall layout study
+
+The repair-or-rescreen guide compares one trip from the dated price sheets with an independent full rescreen benchmark. The layout table and orlando-rescreen-layouts.csv use rescreen.py for the rate check date, source and sizes. Keep them separate from prices.json, which contains price observations. The 16 examples are computed scenarios. Cost uses the screened perimeter times 8 feet plus a flat roof. Keep cents in the download and round display totals only once. For ten or more panels, the guide stops giving a list price comparison because volume terms can vary.
+
+On the repair guide, open Compare my costs. A tool click prepares the form for review. Only the explicit callback button sends it. Bid amounts never enter analytics or the prepared message. Dimensions require the visitor to select Include. The test covers 320, 375 and 1366 px. A prepared request has an estimate_click event with placement tool and page /repair-or-rescreen/. For conversion checks, group by first landing and channel. Join on nonempty session to count unique sessions using the tool, preparing a request and saving an estimate, in sequence. Keep missing sessions and phone taps separate. A Google query cannot identify a lead.

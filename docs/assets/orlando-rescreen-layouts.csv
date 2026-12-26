@@ -1,0 +1,17 @@
+rate_checked,length_ft,width_ft,house_contact_along,house_contact_ft,screened_wall_run_ft,wall_height_ft,wall_sqft,flat_roof_sqft,mesh_sqft,usd_low_per_sqft,usd_high_per_sqft,modeled_low_usd,modeled_high_usd,rate_source
+2026-12-25,24,12,both,36,36,8,288,288,576,1.25,1.85,720.00,1065.60,https://fullscreenfix.com/rescreening
+2026-12-25,24,12,long,24,48,8,384,288,672,1.25,1.85,840.00,1243.20,https://fullscreenfix.com/rescreening
+2026-12-25,24,12,short,12,60,8,480,288,768,1.25,1.85,960.00,1420.80,https://fullscreenfix.com/rescreening
+2026-12-25,24,12,none,0,72,8,576,288,864,1.25,1.85,1080.00,1598.40,https://fullscreenfix.com/rescreening
+2026-12-25,30,15,both,45,45,8,360,450,810,1.25,1.85,1012.50,1498.50,https://fullscreenfix.com/rescreening
+2026-12-25,30,15,long,30,60,8,480,450,930,1.25,1.85,1162.50,1720.50,https://fullscreenfix.com/rescreening
+2026-12-25,30,15,short,15,75,8,600,450,1050,1.25,1.85,1312.50,1942.50,https://fullscreenfix.com/rescreening
+2026-12-25,30,15,none,0,90,8,720,450,1170,1.25,1.85,1462.50,2164.50,https://fullscreenfix.com/rescreening
+2026-12-25,30,20,both,50,50,8,400,600,1000,1.25,1.85,1250.00,1850.00,https://fullscreenfix.com/rescreening
+2026-12-25,30,20,long,30,70,8,560,600,1160,1.25,1.85,1450.00,2146.00,https://fullscreenfix.com/rescreening
+2026-12-25,30,20,short,20,80,8,640,600,1240,1.25,1.85,1550.00,2294.00,https://fullscreenfix.com/rescreening
+2026-12-25,30,20,none,0,100,8,800,600,1400,1.25,1.85,1750.00,2590.00,https://fullscreenfix.com/rescreening
+2026-12-25,40,20,both,60,60,8,480,800,1280,1.25,1.85,1600.00,2368.00,https://fullscreenfix.com/rescreening
+2026-12-25,40,20,long,40,80,8,640,800,1440,1.25,1.85,1800.00,2664.00,https://fullscreenfix.com/rescreening
+2026-12-25,40,20,short,20,100,8,800,800,1600,1.25,1.85,2000.00,2960.00,https://fullscreenfix.com/rescreening
+2026-12-25,40,20,none,0,120,8,960,800,1760,1.25,1.85,2200.00,3256.00,https://fullscreenfix.com/rescreening

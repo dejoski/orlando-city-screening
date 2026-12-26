@@ -45,7 +45,7 @@ guides={
 'pool-screen-price-tracker':('Orlando pool screen repair price tracker','panel','Compare Orlando pool screen repair prices for lower, wall and roof panels with visit minimums included.','screen-repair'),
 'projects':('Orlando City Screening projects and reviews','cage','Browse two documented Orlando City Screening projects, from a full rescreen to a covered porch and new enclosure.',''),
 'pool-screen-cost':('Orlando pool cage rescreening costs','pool','Measure the walls and roof, compare a written quote and save a worksheet. No contact details needed.','rescreening'),
-'repair-or-rescreen':('Pool cage repair or rescreening in Orlando?','panel','See what one visit costs, then compare it with replacing every panel on your cage.','screen-repair'),
+'repair-or-rescreen':('Pool cage rescreening or repair in Orlando?','panel','Compare the cost of fixing torn panels with rescreening your whole cage. Start with your deck size and panel count.','screen-repair'),
 'screen-mesh':('Pool screen mesh comparison','patio','Compare standard 18 × 14, fine 20 × 20 and reinforced screen for a pool cage or lanai.','rescreening'),
 'enclosure-planning':('Orlando pool enclosure costs and permits','cage','Find the right local office and prepare a deck plan before requesting a new enclosure.','pool-enclosures'),
 'screen-door-repair':('Pool cage screen door won’t close or has a gap? Orlando homeowner guide','panel','Identify the symptom, prepare a few safe photos and ask the right questions about your hinged pool cage or lanai screen door.','screen-repair')}
@@ -57,20 +57,13 @@ def links(current):
             'screen-door-repair':'Screen door repairs'}
     assert labels.keys()==guides.keys()
     return '<div class="wrap more resources">'+''.join(f'<a href="@/{k}/">{label}</a>' for k,label in labels.items() if k!=current)+'</div>'
-def fields(items):
-    return ''.join(f'<label>{label}<input type="number" min="{low}" max="{high}" step="{step}" value="{v}" required name="{key}"></label>' for key,label,low,high,step,v in items)
 def tool(key):
     if key=='pool-screen-cost':
         from rescreen import worksheet
         return worksheet()
-    inputs=fields([('walls','Side panels',0,250,1,2),('side','Price per side panel ($)',0,10000,0.01,60),('roofs','Roof panels',0,250,1,1),('roof','Price per roof panel ($)',0,10000,0.01,90),('minimum','Minimum visit charge ($)',0,50000,0.01,150),('whole','Full rescreen quote ($)',1,1000000,0.01,1800)])
-    heading='Compare two quotes'
-    note='Replace the example prices with your own estimates. Enter zero for an unused panel type or if there is no minimum.'
-    explain='The repair total is the larger of the minimum visit charge and the combined panel costs. The full rescreen price should cover the same mesh type. Ask about any extras that appear on only one quote.'
-    source='The sample inputs are hypothetical. If multiple undamaged panels are brittle, ask what another visit would cost. A bent frame needs its own assessment.'
-    return f"""<section class="wrap pad pair guide"><div><div class="kicker">Planning calculator</div><h2>{heading}</h2><p>{note}</p><p>{explain}</p><p>{source}</p></div>
-    <form class="advice calc" id="calc" data-calc="{key}"><div class="row">{inputs}</div><output aria-live="polite"></output><button class="btn primary">Add details to my request</button>
-    <noscript>Enable JavaScript for the calculator or call for a quote.</noscript></form></section>"""
+    from repair import comparison_tool
+    return comparison_tool()
+
 def door_guide():
     rows=[
         ('Torn mesh in the door insert', 'Ask whether the existing frame and spline groove are suitable for a new insert. Spline is the strip that retains screen mesh in its groove.'),

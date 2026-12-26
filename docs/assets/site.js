@@ -223,38 +223,6 @@ if(localCity&&usePanels?.dataset?.scope){
   });
 }
 
-const calc=$('#calc');
-if(calc?.dataset.calc){
- const result=calc.querySelector('output');
- const usd=x=>x.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2});
- function calculate(){
-  const v=Object.fromEntries([...new FormData(calc)].map(([k,x])=>[k,Number(x)]));
-  if(!calc.checkValidity()){result.textContent='Check each value to see your comparison.';return}
-  if(!v.walls&&!v.roofs){result.textContent='Enter at least one damaged panel.';return}
-  const repair=Math.max(v.minimum,v.side*v.walls+v.roof*v.roofs);
-  const delta=Math.round((v.whole-repair)*100)/100;
-  result.textContent='Panel repair '+usd(repair)+'\nFull rescreen '+usd(v.whole)+'\n'+(delta===0?'Both totals match.':(delta>0?'Repair':'Rescreening')+' costs '+usd(Math.abs(delta))+' less upfront.');
-  return 'Compare repair and full rescreen: '+v.walls+' side and '+v.roofs+' roof panels damaged.';
- }
- calculate();
- let interacted=false;
- calc.oninput=()=>{
-  if(!interacted){metric('calculator','tool');interacted=true}
-  calculate();
- };
- calc.onsubmit=e=>{
-  e.preventDefault();const note=calculate();if(!note)return;
-  const box=field('message');
-  if(!box.value.includes(note)){
-   const combined=[note,box.value].filter(Boolean).join('\n');
-   if(combined.length>box.maxLength){result.textContent='Your project notes are almost full. Shorten them first.';return}
-   box.value=combined;
-  }
-  if(!interacted){metric('calculator','tool');interacted=true}
-  metric('estimate_click','tool');location.hash='estimate';field('name').focus({preventScroll:true});
- };
-}
-
 // Local-only counters. The list enters the callback form only on explicit request.
 const panelTool=$('#panel-tool');
 if(panelTool?.id==='panel-tool'){

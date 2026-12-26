@@ -169,3 +169,63 @@ test('Private monthly view and CSV stay separate from landing-date counts on mob
   assert.deepEqual(errors,[]);assert.deepEqual(posts,[]);
  }finally{await context.close();await browser.close()}
 });
+
+test('Compare damage and size, edit without stale counts, keep bids private and attribute the actual request',{skip:!active,timeout:60000},async()=>{
+ const {chromium}=require('playwright');
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM||undefined,headless:true});
+ try{
+  for(const width of [320,375,1366]){
+   const {page,context,posts,errors,events}=await fixture(browser,width);
+   const route='/repair-or-rescreen/';
+   await page.goto(url(route+'?utm_medium=organic&utm_source=google&utm_campaign=deployment-qa'));
+   const input=k=>page.locator('#lead-form [name="'+k+'"]');
+   const plan=k=>page.locator('#repair-plan [name="'+k+'"]');
+   const use=page.locator('#use-comparison'),msg=input('message');
+   await page.getByRole('link',{name:'Compare my costs'}).click();
+   await fits(page,'initial comparison '+width);
+   assert.equal(await page.locator('#whole-total').innerText(),'$1,163–$1,721');
+   await plan('sides').fill('1');await plan('roofs').fill('1');
+   assert.equal(await page.locator('#panel-total').innerText(),'$130–$360');
+   await plan('layout').selectOption('short');
+   assert.equal(await page.locator('#whole-total').innerText(),'$1,313–$1,943');
+   await page.locator('#add-size').check();
+   await use.click();
+   assert.equal(posts.length,0);
+   assert.match(await msg.inputValue(),/30 × 15 ft, house along width/);
+   await msg.fill((await msg.inputValue())+'\nKeep my existing notes.');
+   await plan('sides').fill('3');
+   await page.locator('#own-prices summary').click();
+   await page.locator('#side-price').fill('43.21');
+   assert.equal(await use.isDisabled(),true);
+   await page.locator('#roof-price').fill('62.10');
+   await page.locator('#whole-price').fill('1826.50');
+   assert.equal(await page.locator('#panel-total').innerText(),'$191.73');
+   assert.match(await page.locator('#gap-copy').innerText(),/1,634\.77/);
+   await fits(page,'written bids '+width);
+   await use.click();await use.click();
+   const text=await msg.inputValue();
+   assert.equal(text.split('Torn panels:').length,2);
+   assert.match(text,/3 side, 1 roof/);
+   assert.doesNotMatch(text,/1 side, 1 roof|43\.21|62\.10|1826/);
+   assert.ok(text.endsWith('Keep my existing notes.'));
+   assert.equal(await input('service').inputValue(),'screen-repair');
+   await input('name').fill('Site QA');await input('city').fill('Orlando');await input('phone').fill('4075550132');
+   await page.locator('#lead-form button[type="submit"]').click();
+   await page.getByText(/Reference fixture-only/).waitFor();
+   assert.equal(posts.length,1);
+   assert.deepEqual([posts[0].channel,posts[0].landing,posts[0].message],['Google organic',route,text]);
+   assert.equal(events.filter(e=>e.event==='calculator').length,1);
+   assert.doesNotMatch(JSON.stringify([...posts,...events]),/43\.21|62\.10|1826\.50/);
+   assert.ok(events.some(e=>e.event==='estimate_click'&&e.placement==='tool'));
+   await page.locator('#clear-prices').click();
+   await plan('sides').fill('0');await plan('roofs').fill('0');await page.locator('#add-size').uncheck();
+   await msg.fill('x'.repeat(900));await use.click();
+   assert.equal(await msg.inputValue(),'x'.repeat(900));assert.match(await page.locator('#scope-state').innerText(),/Shorten/);
+   await msg.fill('');await use.click();
+   assert.equal(await input('service').inputValue(),'rescreening');
+   assert.doesNotMatch(await msg.inputValue(),/30 × 15|Torn panels/);
+   assert.deepEqual(errors,[]);
+   await context.close();
+  }
+ }finally{await browser.close()}
+});
