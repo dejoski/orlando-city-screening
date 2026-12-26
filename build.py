@@ -219,7 +219,7 @@ def render(key=''):
     body+=related_examples(key)
     body+=links(key)
     script_version=11 if key=='repair-or-rescreen' else 9
-    addon='<script defer src="@/assets/prices.js?v=2"></script>' if key==SLUG else ''
+    addon='<script defer src="@/assets/prices.js?v=3"></script>' if key==SLUG else ''
     if key=='pool-screen-cost':
         addon='<link rel="stylesheet" href="@/assets/rescreen.css?v=1"><script defer src="@/assets/rescreen.js?v=1"></script>'
     if key==COMPARE:

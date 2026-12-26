@@ -6,7 +6,13 @@ function panelCost(rate, counts) {
   const floor=(!rate.minimumThrough||sum<=rate.minimumThrough)&&sum?rate.minimum:0;
   return {base,total:Math.max(base,floor),floor};
 }
-if(typeof module!=='undefined')module.exports={panelCost};
+function parseComparisonHash(hash, data) {
+  const match=hash.match(/^#compare-(\d{4}-\d\d-\d\d)-(\d{1,2})-(\d{1,2})-(\d{1,2})$/);
+  if(!match)return null;
+  const index=data.findIndex(s=>s.date===match[1]);
+  return index<0?null:{index,counts:match.slice(2).map(Number)};
+}
+if(typeof module!=='undefined')module.exports={panelCost,parseComparisonHash};
 if(typeof document!=='undefined')(()=>{
   const one=s=>document.querySelector(s);
   const data=JSON.parse(one('#observations').textContent);
@@ -15,11 +21,14 @@ if(typeof document!=='undefined')(()=>{
   const parts=['lower','side','roof'];
   const money=n=>'$'+n.toLocaleString('en-US');
   let counts=[0,1,1],previous='',used=false;
-  const hash=location.hash.match(/^#compare-(\d{4}-\d\d-\d\d)-(\d{1,2})-(\d{1,2})-(\d{1,2})$/);
-  if(hash&&data.some(s=>s.date===hash[1])){
-    pick.value=String(data.findIndex(s=>s.date===hash[1]));
-    counts=hash.slice(2).map(Number);
+  function restoreComparison(){
+    const saved=parseComparisonHash(location.hash,data);
+    if(!saved)return false;
+    pick.value=String(saved.index);
+    counts=saved.counts;
+    return true;
   }
+  restoreComparison();
   function append(parent,tag,txt=''){
     const node=document.createElement(tag);node.textContent=txt;parent.append(node);return node;
   }
@@ -76,5 +85,10 @@ if(typeof document!=='undefined')(()=>{
     metric('estimate_click','tool');
     location.hash='estimate';field('name').focus({preventScroll:true});
   };
+  // Same-document links and browser history must restore the displayed example
+  // without counting a calculator interaction or disturbing non-comparison anchors.
+  globalThis.addEventListener?.('hashchange',()=>{
+    if(restoreComparison())show(false);
+  });
   show(false);
 })();
