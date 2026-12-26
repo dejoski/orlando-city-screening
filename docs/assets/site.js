@@ -183,6 +183,8 @@ form.onsubmit=async e=>{
     status(['Your request preview · Nothing sent', data.service+' in '+data.city, data.name+' · '+data.phone,data.message].filter(Boolean).join('\n'));
     return;
   }
+  const draftFields=['service','name','phone','city','message'];
+  const submittedDraft=draftFields.map(key=>field(key).value);
   submit.disabled=true;
   statusBox.textContent='Saving your request…';
   const controller=new AbortController();
@@ -193,8 +195,9 @@ form.onsubmit=async e=>{
     if(!response.ok) throw new Error('request failed');
     const receipt=await response.json();
     if(receipt.ok!==true || !receipt.id) throw new Error('missing receipt');
-    status('Your request was saved. Reference '+String(receipt.id)+'. Your details are in the site manager’s inbox for follow-up.');
-    form.reset();
+    const changed=draftFields.some((key,i)=>field(key).value!==submittedDraft[i]);
+    if(!changed)form.reset();
+    status('Your request was saved. Reference '+String(receipt.id)+'. Your details are in the site manager’s inbox for follow-up.'+(changed?' Your newer edits are still here and have not been sent.':''));
     if(!receipt.duplicate)metric('estimate_saved','estimate');
   }catch{
     status('We couldn’t confirm your request. Please call (407) 766-0202.');

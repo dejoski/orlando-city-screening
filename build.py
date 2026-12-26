@@ -218,7 +218,7 @@ def render(key=''):
     if not key: body+=areas()
     body+=related_examples(key)
     body+=links(key)
-    script_version=11 if key=='repair-or-rescreen' else 9
+    script_version=12 if key=='repair-or-rescreen' else 10
     addon='<script defer src="@/assets/prices.js?v=3"></script>' if key==SLUG else ''
     if key=='pool-screen-cost':
         addon='<link rel="stylesheet" href="@/assets/rescreen.css?v=1"><script defer src="@/assets/rescreen.js?v=1"></script>'
@@ -286,7 +286,7 @@ def render_city(city):
 <title>{esc(title)}</title><meta name="description" content="{esc(intro)}">{canonical}
 <link rel="icon" type="image/svg+xml" href="@/assets/mark.svg">
 <link rel="preload" href="@/assets/700.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="@/assets/site.css?v=9"><script defer src="@/assets/site.js?v=9"></script>
+<link rel="stylesheet" href="@/assets/site.css?v=9"><script defer src="@/assets/site.js?v=10"></script>
 <meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(intro)}"><meta property="og:type" content="website">
 <meta property="og:url" content="{BASE_URL}{path}"><meta property="og:image" content="{BASE_URL}/assets/{img}.webp">
 <script type="application/ld+json">{json.dumps(business)}</script></head>

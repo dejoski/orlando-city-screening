@@ -24,7 +24,7 @@ function fixture(live, response, prefix='', pathname='/', origin='https://exampl
   const context={
     document:{referrer,querySelector:key=>route.startsWith('/locations/')&&['#use','#explain','#recommend'].includes(key)?null:(nodes[key]??=node()),querySelectorAll:s=>s==='a.call'?[phone]:[],addEventListener(){},body:{dataset:{route}}},
     location:{origin,pathname,search,hostname:new URL(origin).hostname},window:{},URLSearchParams,URL,crypto:require('node:crypto').webcrypto,AbortController,setTimeout,clearTimeout,
-    fetch:async (url,options)=>{posts.push(JSON.parse(options.body));return {ok:true,json:async()=>response}}
+    fetch:async (url,options)=>{posts.push(JSON.parse(options.body));return typeof response==='function'?response(url,options):{ok:true,json:async()=>response}}
   };
   if(track)context.window.navigator={};
   runInNewContext(script,context);
@@ -162,4 +162,46 @@ test('Local pages enable the form even without the generic planner and preserve 
  assert.equal(flow.posts[0].channel,'Central Florida Local');
  assert.equal(flow.posts[0].city,'Winter Park');
  assert.equal(flow.events().filter(x=>x.event==='visit').length,1);
+});
+
+test('confirmed receipt never erases edits made while the request is pending',async()=>{
+ for (const duplicate of [false,true]) {
+  let resolve;
+  const flow=fixture(true,()=>new Promise(r=>{resolve=r}));
+  const pending=flow.send();assert.equal(flow.submit.disabled,true);
+  await flow.send();assert.equal(flow.posts.length,1);
+  flow.fields.message.value='Changed while saving';
+  flow.fields.service.value='rescreening';
+  resolve(Response.json({ok:true,id:'synthetic-only',duplicate}));
+  await pending;
+  assert.equal(flow.form.cleared,undefined);
+  assert.equal(flow.fields.message.value,'Changed while saving');
+  assert.equal(flow.fields.service.value,'rescreening');
+  assert.equal(flow.posts[0].message,'Two roof panels');
+  assert.equal(flow.submit.disabled,false);
+  assert.match(flow.status.textContent,/newer edits are still here and have not been sent/);
+  assert.equal(Array.from(flow.events(),x=>x.event).filter(e=>e==='estimate_saved').length,duplicate?0:1);
+ }
+});
+test('actual Worker and synthetic form retain input on lost receipt and deduplicate retry',async()=>{
+ const {DatabaseSync}=await import('node:sqlite');
+ const {default:worker}=await import('./worker.mjs');
+ const db=new DatabaseSync(':memory:');db.exec(readFileSync('schema.sql','utf8'));
+ const tasks=[],mail=[];
+ const env={DB:{prepare(sql){const s=db.prepare(sql);return {bind(...a){return {first:()=>s.get(...a),run:()=>({meta:s.run(...a)}),batch:()=>s.columns().length?{results:s.all(...a)}:{meta:s.run(...a)}}}}},batch:async q=>q.map(s=>s.batch())},MAIL:{send:async msg=>mail.push(msg)},SALT:'synthetic-local-only',OWNER:'qa@example.invalid'};
+ let attempt=0,firstId;
+ const flow=fixture(true,async(url,opts)=>{
+  const r=await worker.fetch(new Request('https://orlandocityscreening.top/api/leads',{method:'POST',headers:{origin:'https://orlandocityscreening.top','content-type':'application/json'},body:opts.body}),env,{waitUntil:p=>tasks.push(p)});
+  const json=await r.clone().json();
+  if(++attempt===1){assert.equal(r.status,201);firstId=json.id;throw new Error('mock transport lost response after server accepted')}
+  assert.equal(r.status,200);assert.equal(json.duplicate,true);assert.equal(json.id,firstId);return r;
+ });
+ flow.fields.name.value='Site QA';
+ await flow.send();assert.match(flow.status.textContent,/couldn’t confirm/);assert.equal(flow.form.cleared,undefined);assert.equal(flow.fields.message.value,'Two roof panels');
+ await flow.send();assert.match(flow.status.textContent,new RegExp(firstId));assert.equal(flow.form.cleared,true);
+ await Promise.all(tasks);
+ assert.equal(db.prepare('SELECT COUNT(*) n FROM leads').get().n,1);
+ assert.equal(mail.length,1);assert.equal(db.prepare('SELECT test FROM leads').get().test,1);
+ assert.equal(Array.from(flow.events(),x=>x.event).filter(e=>e==='estimate_saved').length,0);
+ db.close();
 });
