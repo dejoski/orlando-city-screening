@@ -37,7 +37,7 @@ function fixture(hash='',data=history){
  return {nodes,counts,samples,location,copied,metrics,fields,rows:()=>nodes['#bars'].children.map(r=>({name:r.children[0].children[0].textContent,value:r.children[0].children[1].textContent,detail:r.children.at(-1).textContent,rail:r.children.find(x=>x.className==='rail')}))};
 }
 test('actual tracker renders 19 / 20 quote-only, excludes null from band, historical switch and CTA/share unchanged',async()=>{
- assert.match(html,/<script defer src="\.\.\/assets\/prices\.js\?v=2">/);
+ assert.match(html,/<script defer src="\.\.\/assets\/prices\.js\?v=3">/);
  assert.match(html,/4 of 4 price lists provide modeled totals/);
  let f=fixture('#compare-2026-12-26-19-0-0');
  assert.equal(f.rows().at(-1).value,'$950');assert.match(f.nodes['#eligible-count'].textContent,/4 of 4/);
