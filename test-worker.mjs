@@ -303,3 +303,15 @@ test('Dated qualifications and bookings survive wins and repeat saves. Never inf
  const n=db.prepare("SELECT count(*) AS n FROM lead_milestones WHERE ref IN (?,?)").get('ffffffffffffffff','b'.repeat(32));
  assert.equal(n.n,0);
 });
+
+test('Two editorial referrals retain separate landing and estimate credit',async()=>{
+ for(const channel of ['WFTV','Orlando Family Magazine']){
+  const sample={...data,channel,landing:'/repair-or-rescreen/',page:'/repair-or-rescreen/',message:'Estimate source test '+channel};
+  for(const event of ['visit','phone_click'])assert.ok((await post('events',{...sample,event,placement:'hero'})).ok);
+  assert.ok((await post('leads',sample)).ok);
+  const rows=db.prepare('SELECT * FROM daily WHERE channel=?').all(channel);
+  assert.equal(rows.length,1);
+  assert.deepEqual([rows[0].landing,rows[0].visits,rows[0].phone_taps,rows[0].saved_forms],[sample.landing,1,1,1]);
+ }
+ await Promise.all(tasks);
+});

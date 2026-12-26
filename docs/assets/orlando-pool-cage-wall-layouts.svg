@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="804" viewBox="0 0 1200 804" role="img" aria-labelledby="t d">
+    <title id="t">One 30 × 15 ft deck, four pool screen layouts in Orlando</title>
+    <desc id="d">Each example includes a 450 sq ft roof. The closer the deck fits against existing house walls, the less vertical mesh it needs.</desc>
+    <rect width="1200" height="804" fill="#081b26"/>
+    <g font-family="Arial, Helvetica, sans-serif" fill="white">
+    <text x="52" y="52" letter-spacing="3" font-size="18" font-weight="bold" fill="#66e3e0">ORLANDO  /  RESCREEN COSTS</text>
+    <text x="52" y="112" font-size="48" font-weight="bold">Same 30 × 15 ft deck. Four different layouts.</text>
+    <path d="M54 162h44" stroke="#fecd78" stroke-width="12"/><text x="114" y="169" font-size="21">House wall</text>
+    <path d="M285 162h46" stroke="#0996a5" stroke-dasharray="9 5" stroke-width="5"/><text x="346" y="169" font-size="21">Screened wall</text>
+    <text x="1147" y="169" text-anchor="end" fill="#b9d3dc" font-size="20">450 sq ft flat roof + 8 ft high walls</text>
+    <g transform="translate(52 208)">
+        <rect width="536" height="196" rx="16" fill="#132e39"/>
+        <g transform="translate(4 22) scale(.90)"><rect x="28" y="24.0" width="224" height="112.0" fill="#e5f4f1"/><rect x="52" y="46.400000000000006" width="176" height="67.2" rx="13" fill="#5edadf" stroke="#078493" stroke-width="2"/><g fill="none" stroke="#deffff" stroke-width="2"><path d="M68 46.400000000000006v67.2M76 46.400000000000006v67.2"/></g><path d="M28 24.0h224" stroke="#fecd78" stroke-width="13"/><path d="M28 24.0v112.0" stroke="#fecd78" stroke-width="13"/><path d="M28 136.0h224" stroke="#0996a5" stroke-width="5" stroke-dasharray="8 4"/><path d="M252 24.0v112.0" stroke="#0996a5" stroke-width="5" stroke-dasharray="8 4"/></g>
+        <text x="268" y="47" fill="#fff" font-size="22" font-weight="bold">Corner of house</text>
+        <text x="268" y="82" font-size="18" fill="#cce0e6">45 ft of screened walls</text>
+        <text x="268" y="119" font-size="25" font-weight="bold" fill="#fff">810 sq ft of mesh</text>
+        <text x="268" y="157" font-size="25" fill="#6be8e7" font-weight="bold">$1,013–$1,499</text></g><g transform="translate(612 208)">
+        <rect width="536" height="196" rx="16" fill="#132e39"/>
+        <g transform="translate(4 22) scale(.90)"><rect x="28" y="24.0" width="224" height="112.0" fill="#e5f4f1"/><rect x="52" y="46.400000000000006" width="176" height="67.2" rx="13" fill="#5edadf" stroke="#078493" stroke-width="2"/><g fill="none" stroke="#deffff" stroke-width="2"><path d="M68 46.400000000000006v67.2M76 46.400000000000006v67.2"/></g><path d="M28 24.0h224" stroke="#fecd78" stroke-width="13"/><path d="M28 24.0v112.0" stroke="#0996a5" stroke-width="5" stroke-dasharray="8 4"/><path d="M28 136.0h224" stroke="#0996a5" stroke-width="5" stroke-dasharray="8 4"/><path d="M252 24.0v112.0" stroke="#0996a5" stroke-width="5" stroke-dasharray="8 4"/></g>
+        <text x="268" y="47" fill="#fff" font-size="22" font-weight="bold">Long side attached</text>
+        <text x="268" y="82" font-size="18" fill="#cce0e6">60 ft of screened walls</text>
+        <text x="268" y="119" font-size="25" font-weight="bold" fill="#fff">930 sq ft of mesh</text>
+        <text x="268" y="157" font-size="25" fill="#6be8e7" font-weight="bold">$1,163–$1,721</text></g><g transform="translate(52 428)">
+        <rect width="536" height="196" rx="16" fill="#132e39"/>
+        <g transform="translate(4 22) scale(.90)"><rect x="28" y="24.0" width="224" height="112.0" fill="#e5f4f1"/><rect x="52" y="46.400000000000006" width="176" height="67.2" rx="13" fill="#5edadf" stroke="#078493" stroke-width="2"/><g fill="none" stroke="#deffff" stroke-width="2"><path d="M68 46.400000000000006v67.2M76 46.400000000000006v67.2"/></g><path d="M28 24.0h224" stroke="#0996a5" stroke-width="5" stroke-dasharray="8 4"/><path d="M28 24.0v112.0" stroke="#fecd78" stroke-width="13"/><path d="M28 136.0h224" stroke="#0996a5" stroke-width="5" stroke-dasharray="8 4"/><path d="M252 24.0v112.0" stroke="#0996a5" stroke-width="5" stroke-dasharray="8 4"/></g>
+        <text x="268" y="47" fill="#fff" font-size="22" font-weight="bold">Short side attached</text>
+        <text x="268" y="82" font-size="18" fill="#cce0e6">75 ft of screened walls</text>
+        <text x="268" y="119" font-size="25" font-weight="bold" fill="#fff">1,050 sq ft of mesh</text>
+        <text x="268" y="157" font-size="25" fill="#6be8e7" font-weight="bold">$1,313–$1,943</text></g><g transform="translate(612 428)">
+        <rect width="536" height="196" rx="16" fill="#132e39"/>
+        <g transform="translate(4 22) scale(.90)"><rect x="28" y="24.0" width="224" height="112.0" fill="#e5f4f1"/><rect x="52" y="46.400000000000006" width="176" height="67.2" rx="13" fill="#5edadf" stroke="#078493" stroke-width="2"/><g fill="none" stroke="#deffff" stroke-width="2"><path d="M68 46.400000000000006v67.2M76 46.400000000000006v67.2"/></g><path d="M28 24.0h224" stroke="#0996a5" stroke-width="5" stroke-dasharray="8 4"/><path d="M28 24.0v112.0" stroke="#0996a5" stroke-width="5" stroke-dasharray="8 4"/><path d="M28 136.0h224" stroke="#0996a5" stroke-width="5" stroke-dasharray="8 4"/><path d="M252 24.0v112.0" stroke="#0996a5" stroke-width="5" stroke-dasharray="8 4"/></g>
+        <text x="268" y="47" fill="#fff" font-size="22" font-weight="bold">Freestanding</text>
+        <text x="268" y="82" font-size="18" fill="#cce0e6">90 ft of screened walls</text>
+        <text x="268" y="119" font-size="25" font-weight="bold" fill="#fff">1,170 sq ft of mesh</text>
+        <text x="268" y="157" font-size="25" fill="#6be8e7" font-weight="bold">$1,463–$2,165</text></g>
+    <text x="52" y="690" font-size="21" font-weight="bold">Modeled costs at $1.25–$1.85 per sq ft. Actual quotes depend on mesh, access and condition.</text>
+    <text x="52" y="730" fill="#c1d9df" font-size="18">Rate source  ·  fullscreenfix.com/rescreening  ·  December 25, 2026  ·  Rounded to the nearest dollar</text>
+    <text x="52" y="770" fill="#67e4e4" font-size="20">orlandocityscreening.top/repair-or-rescreen/</text></g></svg>

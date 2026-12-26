@@ -218,14 +218,14 @@ def render(key=''):
     if not key: body+=areas()
     body+=related_examples(key)
     body+=links(key)
-    script_version=10 if key=='repair-or-rescreen' else 9
+    script_version=11 if key=='repair-or-rescreen' else 9
     addon='<script defer src="@/assets/prices.js?v=1"></script>' if key==SLUG else ''
     if key=='pool-screen-cost':
         addon='<link rel="stylesheet" href="@/assets/rescreen.css?v=1"><script defer src="@/assets/rescreen.js?v=1"></script>'
     if key==COMPARE:
         addon='<link rel="stylesheet" href="@/assets/bids.css?v=3"><script defer src="@/assets/bids.js?v=3"></script>'
     if key=='repair-or-rescreen':
-        addon='<link rel="stylesheet" href="@/assets/repair.css?v=1"><script defer src="@/assets/repair.js?v=1"></script>'
+        addon='<link rel="stylesheet" href="@/assets/repair.css?v=2"><script defer src="@/assets/repair.js?v=2"></script>'
     head_html,hero_html=header(),hero(key)
     if key=='repair-or-rescreen':
         hero_html=hero_html.replace('href="#estimate">Get a free estimate','href="#calc">Compare my costs')
@@ -303,7 +303,8 @@ def areas():
 if __name__=='__main__':
     (DOCS/'assets').mkdir(parents=True,exist_ok=True)
     (DOCS/'assets/mark.svg').write_text(mark.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" color="#0a2c42" '))
-    from repair import layouts_csv
+    from repair import layouts_csv, comparison_graphic
+    (DOCS/'assets/orlando-pool-cage-wall-layouts.svg').write_text(comparison_graphic())
     (DOCS/'assets/orlando-rescreen-layouts.csv').write_text(layouts_csv())
     (DOCS/"assets/orlando-panel-prices.csv").write_text(csv_text())
     (DOCS/'assets/orlando-repair-visits.csv').write_text(pairs_csv())

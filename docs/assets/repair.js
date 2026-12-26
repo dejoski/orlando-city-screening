@@ -89,5 +89,34 @@
    field('service').value=v.sides+v.roofs>0?'screen-repair':'rescreening';
    track();metric('estimate_click','tool');location.hash='estimate';field('name').focus({preventScroll:true});
  };
+ const chooser=el('deck-size');
+ const showLayout=()=>{
+   el('layout-status').textContent='';
+   for(const list of document.querySelectorAll('#deck-plans [data-deck]'))list.hidden=list.dataset.deck!==chooser.value;
+ };
+ for(const choice of document.querySelectorAll('[data-load-layout]')){
+   choice.hidden=false;
+   choice.onclick=()=>{
+     const [l,w]=choice.closest('[data-deck]').dataset.deck.split('x');
+     const kind=choice.dataset.loadLayout;
+     // An amount quoted for one enclosure should never follow a different plan.
+     if(el('whole-price').value!==''||el('whole-price').validity.badInput){
+       el('layout-status').textContent='Your full rescreen quote is still in the calculator. Remove that amount before loading another layout. Your entries are unchanged.';
+       el('own-prices').open=true;
+       return;
+     }
+     el('layout-status').textContent='';
+     plan.elements.namedItem('lengthFt').value=l;
+     plan.elements.namedItem('widthFt').value=w;
+     plan.elements.namedItem('layout').value=kind;
+     el('add-size').checked=false;
+     track();render();
+     location.hash='calc';
+     plan.elements.namedItem('lengthFt').focus({preventScroll:true});
+   };
+ }
+ chooser.onchange=showLayout;
+ el('pick-deck').hidden=false;
+ showLayout();
  render();
 })();

@@ -130,7 +130,8 @@ function attribution(){
      ['IgnLab','launch.ignlab.net'],['Zearches','zearches.com'],['SchemaFinder','schemafinder.com'],
      ['Central Florida Local','centralfloridalocal.com'],['Morning Orlando','morningorlando.com'],['Wave Locals','wavelocals.com'],['Wave Locals','centralfloridawave.com'],['Wave Locals','homelifewave.com'],
      ['Florida Does It','floridadoesit.com'],['PITHE','pithegroup.com'],['CityCrown','citycrown.ai'],
-     ['CityDesk Orlando','citydeskorlando.com']
+     ['CityDesk Orlando','citydeskorlando.com'],['Orlando Family Magazine','orlandofamilymagazine.com'],
+     ['WFTV','wftv.com']
    ].find(([,host])=>viaHost===host||viaHost.endsWith('.'+host)||(tag==='floridahomenetwork'&&host==='floridahomenetwork.com'));
    info.channel=paid?'Paid':ai?ai[0]:directory?directory[0]:tag==='google'&&params.get('utm_medium')?.toLowerCase()==='organic'?'Google organic':params.has('utm_source')||params.has('utm_medium')?'Tagged':!ref||ref===location.hostname?'Direct':
      google?'Google organic':

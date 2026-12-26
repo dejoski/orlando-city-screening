@@ -41,6 +41,11 @@ test('directory visits, phone taps and estimates agree without storing referring
   ['https://bestyell.com.example.com/private','','Referral'],
   ['https://notbestyell.com/private','','Referral'],
   ['https://sitecity.org/private','?utm_source=mail','Tagged'],
+  ['https://www.wftv.com/private','','WFTV'],
+  ['https://www.orlandofamilymagazine.com/private','','Orlando Family Magazine'],
+  ['https://wftv.com.invalid/private','','Referral'],
+  ['https://fakeorlandofamilymagazine.com/private','','Referral'],
+  ['https://www.wftv.com/private','?gclid=private','Paid'],
   ['https://bestyell.com/private','?gclid=private','Paid']
  ]){
   const f=fixture(true,{ok:true,id:'qa'},'','/','https://example.invalid',ref,qs,true);

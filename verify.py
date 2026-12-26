@@ -241,3 +241,19 @@ if ORIGIN:
     assert data['@type']=='Dataset' and data['distribution']['contentUrl']==BASE_URL+'/assets/orlando-rescreen-layouts.csv'
     assert data['citation'] in repair
 print('PASS · repair comparison inputs, request controls, source and CSV markup')
+
+from repair import examples
+from rescreen import money
+diagram=(DOCS/'assets/orlando-pool-cage-wall-layouts.svg').read_text()
+ElementTree.fromstring(diagram)
+assert 'orlando-pool-cage-wall-layouts.svg' in repair
+assert repair.count('data-deck=')==4 and repair.count('data-shape=')==16
+for l,w,layout,contact,run,area,low,high in examples():
+    group=repair.split(f'data-deck="{l}x{w}"',1)[1].split('</ul>',1)[0]
+    card=group.split(f'data-shape="{layout}"',1)[1].split('</li>',1)[0]
+    assert f'{run} ft of screened walls' in card and f'{area:,} sq ft of mesh' in card
+    assert f'{money(low)}–{money(high)}' in card
+    assert card.count('stroke="#fecd78"')==dict(both=2,long=1,short=1,none=0)[layout]
+    if (l,w)==(30,15):
+        assert f'{money(low)}–{money(high)}' in diagram and f'{area:,} sq ft of mesh' in diagram
+print('PASS · all 16 drawn plans and standalone vector match price and surface data')

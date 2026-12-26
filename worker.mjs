@@ -30,7 +30,7 @@ const routes=[
 const channels=['ChatGPT','Claude','Perplexity','Gemini','Copilot','Grok','Google organic','Other search','Direct','Paid','Referral','Social','Tagged','Unknown',
  'Florida Home Network','Trusoro','BestYell','TechTools','CityLocal Orlando','Near Me Orlando','Orlando Mom','This Is Florida',
  'The Florida Guide','SiteCity','NoSignupTools','FreeNoSignup','IgnLab','Zearches','SchemaFinder',
- 'Central Florida Local','CityDesk Orlando','Morning Orlando','Wave Locals','Florida Does It','PITHE','CityCrown'];
+ 'Central Florida Local','CityDesk Orlando','Orlando Family Magazine','WFTV','Morning Orlando','Wave Locals','Florida Does It','PITHE','CityCrown'];
 const json=(data,status=200,extra={})=>Response.json(data,{status,headers:{'cache-control':'private, no-store','x-robots-tag':'noindex','X-Content-Type-Options':'nosniff',...extra}});
 const fail=(status=400)=>json({ok:false},status);
 const token=()=>crypto.randomUUID().replaceAll('-','');

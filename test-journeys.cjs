@@ -182,6 +182,26 @@ test('Compare damage and size, edit without stale counts, keep bids private and 
    const plan=k=>page.locator('#repair-plan [name="'+k+'"]');
    const use=page.locator('#use-comparison'),msg=input('message');
    await page.getByRole('link',{name:'Compare my costs'}).click();
+   const selector=page.locator('#deck-size');
+   for(const choice of await selector.locator('option').all()){
+    const code=await choice.getAttribute('value');
+    await selector.selectOption(code);
+    const plans=page.locator('#deck-plans ul:visible');
+    assert.equal(await plans.count(),1);
+    assert.equal(await plans.getAttribute('data-deck'),code);
+    assert.equal(await plans.locator('li').count(),4);
+    await fits(page,'wall layouts '+code+' at '+width);
+   }
+   assert.equal(await plan('lengthFt').inputValue(),'30');
+   assert.equal(await plan('widthFt').inputValue(),'15');
+   await page.locator('#deck-plans ul:visible [data-load-layout="none"]').click();
+   assert.equal(await plan('lengthFt').inputValue(),'40');
+   assert.equal(await plan('widthFt').inputValue(),'20');
+   assert.equal(await plan('layout').inputValue(),'none');
+   await selector.selectOption('30x15');
+   await page.locator('#deck-plans ul:visible [data-load-layout="long"]').click();
+   assert.equal(await page.locator('#add-size').isChecked(),false);
+   assert.equal(posts.length,0);
    await fits(page,'initial comparison '+width);
    assert.equal(await page.locator('#whole-total').innerText(),'$1,163–$1,721');
    await plan('sides').fill('1');await plan('roofs').fill('1');
@@ -201,6 +221,11 @@ test('Compare damage and size, edit without stale counts, keep bids private and 
    await page.locator('#whole-price').fill('1826.50');
    assert.equal(await page.locator('#panel-total').innerText(),'$191.73');
    assert.match(await page.locator('#gap-copy').innerText(),/1,634\.77/);
+   await page.locator('#deck-plans ul:visible [data-load-layout="none"]').click();
+   assert.match(await page.locator('#layout-status').innerText(),/unchanged/);
+   assert.equal(await page.locator('#whole-price').inputValue(),'1826.50');
+   assert.equal(await plan('layout').inputValue(),'short');
+   assert.equal(await page.locator('#add-size').isChecked(),true);
    await fits(page,'written bids '+width);
    await use.click();await use.click();
    const text=await msg.inputValue();
