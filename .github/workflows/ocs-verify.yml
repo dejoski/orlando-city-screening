@@ -1,0 +1,71 @@
+name: OCS verification
+
+"on":
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, ready_for_review]
+
+permissions:
+  contents: read
+
+env:
+  OCS_PREVIEW: "0"
+  OCS_ORIGIN: "https://orlandocityscreening.top"
+  OCS_LEADS_URL: "https://orlandocityscreening.top/api/leads"
+  OCS_BROWSER_TEST: "0"
+
+jobs:
+  verify:
+    name: OCS verify (offline)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout PR merge candidate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12.16"
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24.24.0"
+          package-manager-cache: false
+      - name: Rebuild generated website
+        run: python3 -B build.py
+      - name: Validate site
+        run: python3 -B verify.py
+      - name: Ensure generated assets are committed
+        run: |
+          git diff --exit-code -- docs/
+          test -z "$(git status --porcelain --untracked-files=all -- docs/)"
+      - name: Run offline Node tests (browser tests explicitly skipped)
+        shell: bash
+        run: |
+          export QA_NETWORK_LOG="$RUNNER_TEMP/ocs-network-attempts.txt"
+          : > "$QA_NETWORK_LOG"
+          cat > "$RUNNER_TEMP/ocs-offline-guard.cjs" <<'JS'
+          const fs=require('node:fs');
+          const guard=(label)=>function(){
+            fs.appendFileSync(process.env.QA_NETWORK_LOG,label+'\n');
+            throw Error('Unexpected network call during offline verification: '+label);
+          };
+          globalThis.fetch=guard('fetch');
+          for(const id of ['node:http','node:https']){
+            const m=require(id);m.request=guard(id+'.request');m.get=guard(id+'.get');
+          }
+          const net=require('node:net'),saved=net.Socket.prototype.connect;
+          net.Socket.prototype.connect=function(...args){
+            const o=args[0];
+            if(typeof o==='string'&&!/^\d+$/.test(o))return saved.apply(this,args);
+            if(o&&typeof o==='object'&&typeof o.path==='string'&&!o.port)return saved.apply(this,args);
+            return guard('net.Socket.connect').apply(this,args);
+          };
+          require('node:tls').connect=guard('tls.connect');
+          require('node:module').syncBuiltinESMExports();
+          JS
+          export NODE_OPTIONS="--require=$RUNNER_TEMP/ocs-offline-guard.cjs"
+          node --test test-*.cjs test-worker.mjs
+          test ! -s "$QA_NETWORK_LOG"
