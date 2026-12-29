@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One visit or two? Orlando pool screen repair calculator</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:transparent;color:#123448;font:15px/1.4 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{background:white;max-width:590px;margin:auto;border:1px solid #cbdedc;border-radius:18px;overflow:hidden}
+header{padding:19px 20px;background:#0c3347;color:white;display:flex;align-items:center;justify-content:space-between;gap:6px}
+h1{font-size:clamp(21px,5vw,29px);letter-spacing:-.04em;line-height:1.16;margin:5px 0}
+small{font-size:11px;font-weight:750;letter-spacing:.11em;text-transform:uppercase;color:#76e5ce}
+svg{width:25%;max-width:108px;flex:none}
+section{padding:17px 20px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{font-size:13px;font-weight:650}
+select{background:#fff;color:#123448;border:1px solid #95acae;border-radius:8px;padding:9px 5px;margin-top:5px;width:100%;font-size:16px}
+a{color:#056864;text-underline-offset:3px}
+:focus-visible{outline:3px solid #d58f13;outline-offset:2px}
+p{margin:9px 0;font-size:13px;color:#455d69}
+#summary{background:#e2f8ef;padding:12px 14px;border-radius:9px;color:#075747;font-weight:650;font-size:15px;margin:14px 0 8px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{text-align:right;border-bottom:1px solid #dfe9e7;padding:8px 0 8px 6px}
+th:first-child{text-align:left;padding-left:0;font-weight:550}
+td:last-child{color:#006651;font-weight:700}
+thead th{font-size:12px;color:#506571}
+#more{display:block;text-align:center;background:#00665d;border-radius:9px;color:white;padding:11px 4px;font-weight:650;text-decoration:none;margin:14px 0 8px}
+footer{text-align:center;font-size:12px;color:#45616d}
+@media(max-width:420px){section,header{padding:14px 12px}table{font-size:13px}thead th{line-height:1.15}th:first-child{width:37%}td,th{padding:6px 0 6px 3px}p{font-size:12px}small{font-size:10px}.fields{gap:8px}}
+</style>
+<main>
+<header><div><small>Orlando · Pool screens</small><h1>One visit or two?</h1>Compare two torn panels</div>
+<svg viewBox="0 0 116 80" aria-hidden="true" fill="none" stroke="#9adbd7" stroke-width="1.6" stroke-linejoin="round">
+<path fill="#174963" d="M5 30 24 10 84 10 109 21 109 61 82 75 5 70Z"/>
+<path id="roof" d="M5 30 24 10 84 10 82 33Z"/>
+<path id="side" d="M5 30 82 33 82 59 5 55Z"/>
+<path id="lower" d="M5 55 82 59 82 75 5 70Z"/>
+<path d="M5 30 82 33 109 21M82 75V33L84 10M30 71V31L44 10M56 73V32L64 10M5 55 82 59 109 46M96 68V27L84 10"/>
+</svg></header>
+<section>
+<div class="fields"><label>First panel<select id="a"><option>Lower</option><option selected>Side</option><option>Roof</option></select></label>
+<label>Second panel<select id="b"><option>Lower</option><option>Side</option><option selected>Roof</option></select></label></div>
+<p>Lower = below the rail. Side = standard wall.</p>
+<div id="summary" role="status"></div>
+<table aria-label="Modeled repair totals by provider"><thead><tr><th scope="col">Provider</th><th scope="col">One visit</th><th scope="col">Two trips</th><th scope="col">Saved</th></tr></thead><tbody></tbody></table>
+<p id="note"></p>
+<p>*Starting rates. Totals include visit minimums. Mesh, access and location affect prices. Orlando City Screening quotes separately.</p>
+<a target="_blank" rel="noopener nofollow" id="more" href="https://orlandocityscreening.top/pool-screen-price-tracker/">See rates &amp; adjust counts ↗︎</a>
+<footer>By Orlando City Screening · <span id="date"></span></footer>
+<noscript>Use the link above to see the published prices.</noscript>
+</section></main>
+<script>
+const snapshot=__SNAPSHOT__;
+const $=id=>document.getElementById(id);
+const fields=[$('a'),$('b')], keys=['lower','side','roof'];
+$('date').textContent=new Date(snapshot.date+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+function update(){
+  const pair=fields.map(el=>el.value.toLowerCase());
+  const counts=keys.map(k=>pair.filter(p=>p===k).length);
+  keys.forEach((k,i)=>$(k).setAttribute('fill',counts[i]?'#19a997':'none'));
+  const body=document.querySelector('tbody');
+  body.replaceChildren();
+  const savings=[];
+  for(const r of snapshot.rates){
+    const total=panels=>Math.max(r.minimumThrough&&panels.length>r.minimumThrough?0:r.minimum,panels.reduce((sum,k)=>sum+r[k],0));
+    const one=total(pair),two=total([pair[0]])+total([pair[1]]);
+    savings.push(two-one);
+    const row=body.insertRow(),head=document.createElement('th');
+    head.scope='row';head.textContent=r.name+(r.from?'*':'');row.append(head);
+    for(const x of [one,two,two-one]) row.insertCell().textContent='$'+x;
+  }
+  const cheaper=savings.filter(x=>x>0).length;
+  $('summary').textContent='One trip could save $'+Math.min(...savings)+'–$'+Math.max(...savings)+'';
+  $('note').textContent=cheaper+' of '+savings.length+' providers cost less in one trip.';
+  $('more').href='https://orlandocityscreening.top/pool-screen-price-tracker/?utm_source=widget&utm_medium=referral&utm_campaign=panel_pair#compare-'+snapshot.date+'-'+counts.join('-');
+}
+fields.forEach(el=>el.addEventListener('change',update));update();
+</script></html>

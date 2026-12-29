@@ -1,0 +1,9 @@
+{
+  "name": "ocs-panel-planner",
+  "main": "dist/worker.mjs",
+  "compatibility_date": "2026-05-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{"pattern":"orlandocityscreening.top/pool-screen-widget/*","zone_name":"orlandocityscreening.top"}],
+  "build": {"command": "python3 -B build.py"}
+}

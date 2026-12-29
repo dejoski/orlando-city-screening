@@ -223,6 +223,8 @@ def render(key=''):
     if key=='repair-or-rescreen':
         from local import repair_choice
         body=repair_choice()+body
+    from evidence import enhance
+    body=enhance(key,body)
     if not key: body+=areas()
     body+=related_examples(key)
     body+=links(key)

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Orlando pool screen calculator for neighborhood websites</title>
+<meta name="description" content="Give Orlando homeowners a free way to compare two pool screen repairs in one trip or two. Preview the calculator and copy the embed code.">
+<link rel="canonical" href="https://orlandocityscreening.top/pool-screen-widget/">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.55 system-ui,sans-serif;color:#10354a;background:#f3f8f7}
+main,nav{max-width:1110px;padding:26px;margin:auto}
+nav{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #cbdedc;font-size:15px}
+nav a:first-child{font-weight:750;text-decoration:none;color:#10354a}
+main{display:grid;grid-template-columns:1fr 1fr;gap:5%;padding-top:42px}
+h1{font-size:clamp(34px,4.1vw,54px);line-height:1.07;letter-spacing:-.045em;margin:15px 0 20px}
+h2{font-size:21px;letter-spacing:-.02em;margin:28px 0 8px}
+small{font-size:12px;color:#066459;font-weight:750;letter-spacing:.12em;text-transform:uppercase}
+p{color:#435f6c;margin:10px 0 18px}
+a{color:#046859;text-underline-offset:3px}
+textarea{width:100%;height:117px;font:13px/1.4 monospace;border:1px solid #a3bebf;border-radius:9px;color:#244965;padding:12px;resize:vertical}
+button{margin:6px 7px 6px 0;background:#00665d;color:white;padding:13px 17px;border-radius:9px;border:none;font-weight:bold;font-size:15px;cursor:pointer}
+button+button{background:#d8ece7;color:#005d56}
+#feedback{font-size:14px;color:#00665d;min-height:24px}
+aside{min-width:0}
+iframe{display:block;margin-top:10px;border-radius:18px}
+.fine{font-size:14px}
+@media(max-width:780px){main{display:flex;flex-direction:column;gap:14px;padding-top:20px}nav,main{padding:16px}nav{font-size:13px}aside{order:2}h1{font-size:36px}article{display:contents}.setup{order:3}}
+</style>
+<nav><a href="/">Orlando City Screening</a><a href="/pool-screen-price-tracker/">Price tracker ↗︎</a></nav>
+<main><article><div><small>Free neighborhood tool</small>
+<h1>Two torn screens.<br>One service call?</h1>
+<p>Let homeowners see how a visit minimum changes the cost of pool screen repairs. Pick two panels to compare four Central Florida providers, side by side.</p>
+</div><div class="setup">
+<h2>Put it on your website</h2>
+<p>Paste this code into a custom HTML block on your HOA or pool care site. For newsletters, copy the link instead.</p>
+<textarea aria-label="Calculator embed code" readonly></textarea>
+<button id="html">Copy embed code</button><button id="link">Copy link</button><div id="feedback" role="status"></div>
+<p class="fine">The calculator runs in the browser without cookies, lead forms or third-party scripts. It links to Orlando City Screening’s price tracker, where visitors can also request an estimate.</p>
+<a class="fine" href="/orlando-pool-screen-companies/#two-visits">See all six comparisons and download the data ↗︎</a></div></article>
+<aside><small>Live preview</small>__FRAME__</aside></main>
+<script>
+const box=document.querySelector('textarea'),frame=document.querySelector('iframe'),feedback=document.querySelector('#feedback');
+box.value=frame.outerHTML;
+async function copy(value,label){
+  box.value=value;
+  try{await navigator.clipboard.writeText(value);feedback.textContent=label+' copied.'}
+  catch{box.focus();box.select();feedback.textContent='Selected. Use your device’s Copy command.'}
+}
+document.getElementById('html').onclick=()=>copy(frame.outerHTML,'Embed code');
+document.getElementById('link').onclick=()=>copy(frame.src,'Link');
+</script></html>
