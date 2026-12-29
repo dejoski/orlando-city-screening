@@ -1,3 +1,4 @@
+import re
 """Build the production site or an offline preview with Python 3.10+."""
 from pathlib import Path
 from html import escape as esc
@@ -100,15 +101,15 @@ def hero(key):
         summary='One torn roof panel or a few loose screens? Check the cost by panel, then request a free estimate.'
     if key=='rescreening':
         summary='Compare full rescreen costs by cage size and see what changes when the frame or fasteners need work.'
-    controls=''.join(f'<button aria-pressed="{str(i==0).lower()}" aria-label="Show {esc(photos[p])}" data-image="@/assets/{p}.webp"><img src="@/assets/{p}-small.webp" alt=""></button>' for i,p in enumerate(order))
-    return f'''<section class="hero {'sub' if key else ''}"><img id="scene" fetchpriority="high" src="@/assets/{current}.webp" alt="{photos[current]}"><div class="wrap stage">
+    controls=''.join(f'<button aria-pressed="{str(i==0).lower()}" aria-label="Show {esc(photos[p])}" data-image="@/assets/{p}.webp"><img src="@/assets/{p}-small.webp" alt="" width="160" height="107"></button>' for i,p in enumerate(order))
+    return f'''<section class="hero {'sub' if key else ''}"><img id="scene" fetchpriority="high" src="@/assets/{current}.webp" alt="{photos[current]}" width="{1536 if current=='pool' else 1360}" height="{1024 if current=='pool' else 907}"><div class="wrap stage">
     <div class="intro"><div class="eyebrow">{tag}</div><h1>{heading}</h1><p>{esc(summary)}</p>
     <div class="actions"><a class="btn bright" href="#estimate">Get a free estimate</a>{call('hero')}</div></div>
     <div class="gallery" role="group" aria-label="Screening examples">{controls}</div></div></section>'''
 def cards():
     from tracker import day
     quick=f'''<div class="wrap more" id="quick-check"><a href="@/screen-repair/#panel-cost">One roof panel · {range_for([0,0,1])}</a><a href="@/rescreening/#by-size">Full rescreen costs by size</a><a href="@/orlando-pool-screen-companies/">Compare repair quotes</a></div><p class="wrap worklink">Roof panel example includes visit minimums from {len(latest['rates'])} other providers on {day(latest)}. <a class="textlink" href="@/pool-screen-price-tracker/">See the rate sheets</a>. Request a separate estimate from Orlando City Screening.</p>'''
-    links=''.join(f'''<a class="tile" href="@/{k}/"><div><img loading="lazy" alt="" src="@/assets/{services[k][1]}-card.webp"></div>
+    links=''.join(f'''<a class="tile" href="@/{k}/"><div><img loading="lazy" alt="{esc(services[k][0])}" width="620" height="413" src="@/assets/{services[k][1]}-card.webp"></div>
     <h3>{esc(services[k][0])}</h3><p>{esc(services[k][2])}</p></a>''' for k in list(services)[:4])
     return quick+f'''<section class="wrap pad" id="services"><div class="kicker">Our services</div><div class="sectiontitle"><h2>What do you need screened?</h2><a href="@/pool-screen-price-tracker/">Compare panel prices</a></div>
     <div class="cards">{links}</div><div class="more"><a href="@/pool-screen-price-tracker/">Pool screen price tracker</a><a href="@/projects/">Project photos &amp; reviews</a> <a href="@/lanai-screening/">Lanai screening</a><a href="@/storm-damage-screen-repair/">Storm damage repair</a></div></section>'''
@@ -123,13 +124,16 @@ def planner():
     <div class="advice" aria-live="polite"><small>Suggested service</small><h3 id="recommend">Pool screen repair</h3>
     <p id="explain">If the rest of the mesh is tight and intact, ask about replacing only the damaged sections. Count roof and side panels separately.</p><a class="textlink" id="use" href="#estimate">Use this for my estimate</a></div>
     </div></section>'''
-def faq(key):
+def faq_qa(key):
     qa=[('How much does pool screen repair cost in Orlando?', f'One standard side panel works out to {range_for([0,1,0])} across {len(latest["rates"])} independent price lists with minimums included. See the <a href="@/screen-repair/#panel-cost">price comparison and sources</a> for roof panels and larger jobs. Request a free estimate for Orlando City Screening pricing.'),
         ('Can you replace just one screen panel?', 'Yes. When the surrounding mesh and frame are in good condition, a <a href="@/screen-repair/">panel repair</a> can be enough. If the mesh is brittle in several places, compare it with a <a href="@/rescreening/">full rescreen</a>.'),
         ('Do I need exact measurements?', 'No. Start with your city, the type of screen and what you can see from the ground. Rough dimensions are useful if you already have them.'),
         ('Can I request an estimate outside Orlando?', 'Include your city in the estimate request or call to confirm coverage for your address before arranging a visit.')]
     if key in topics: qa=topics[key]
     if key in guides: qa=guide_faq[key]
+    return qa
+def faq(key):
+    qa=faq_qa(key)
     return '<section id="faq" class="wrap pad pair"><div><div class="kicker">FAQs</div><h2>Before you call</h2></div><div>'+''.join(f'<details><summary>{q}{icon("plus")}</summary><p>{a}</p></details>' for q,a in qa)+'</div></section>'
 def estimate(key):
     options=''.join(f'<option value="{k}" {"selected" if k==key else ""}>{esc(v[0])}</option>' for k,v in services.items())
@@ -189,6 +193,10 @@ def render(key=''):
           {'@type':'ListItem','position':1,'name':'Home','item':BASE_URL+'/'},
           {'@type':'ListItem','position':2,'name':subject,'item':BASE_URL+path}]}
         business=[business,crumb]
+    if ORIGIN:
+        plain=lambda s: re.sub(r'<[^>]+>','',s).replace('@/','/')
+        faqnode={'@context':'https://schema.org','@type':'FAQPage','mainEntity':[{'@type':'Question','name':plain(q),'acceptedAnswer':{'@type':'Answer','text':plain(a)}} for q,a in faq_qa(key)]}
+        business=business+[faqnode] if isinstance(business,list) else [business,faqnode]
     if key==SLUG:
         body=tracker()
     elif key==COMPARE:
@@ -261,7 +269,7 @@ def render_city(city):
           {'@type':'ListItem','position':1,'name':'Home','item':BASE_URL+'/'},
           {'@type':'ListItem','position':2,'name':display,'item':BASE_URL+path}]}]
     img=services[related][1] if related in services else guides[related][1]
-    hero_html=f"""<section class="hero sub"><img id="scene" fetchpriority="high" src="@/assets/{img}.webp" alt="{photos[img]}"><div class="wrap stage">
+    hero_html=f"""<section class="hero sub"><img id="scene" fetchpriority="high" src="@/assets/{img}.webp" alt="{photos[img]}" width="{1536 if img=='pool' else 1360}" height="{1024 if img=='pool' else 907}"><div class="wrap stage">
     <div class="intro"><div class="eyebrow"><a href="@/#areas">Area guides</a> <span class="slash">/</span> Florida</div><h1>{label} in {display}</h1><p>{esc(intro)}</p>
     <div class="actions"><a class="btn bright" href="#estimate">Get a free estimate</a>{call('hero')}</div></div></div></section>"""
     links=''.join(f'<a href="@/{k}/">{esc(v[0])}</a>' for k,v in services.items())
